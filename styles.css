@@ -1,0 +1,823 @@
+/* ==========================================================================
+   TECHNICAL / REGULATORY CARTOGRAPHY SKIN (v1)
+   - Print-like restraint, audit defensible
+   - Clear hierarchy, minimal glow, consistent strokes
+   - Accessible contrast + "instrument panel" UI
+   ========================================================================== */
+
+:root{
+  /* Neutral base (ink on slate) */
+  --bg:#0a0f1c;
+  --panel:#0e1626;
+  --card:#101a2d;
+  --stroke:#24324a;
+  --stroke2:#2f3f5d;
+
+  --text:#eef3ff;
+  --muted:#aab6cc;
+
+  /* Regulatory accents (kept sparse) */
+  --blue:#1d4ed8;        /* authority blue */
+  --cyan:#22d3ee;        /* technical highlight */
+  --red:#ef4444;         /* hazard / exclusion */
+  --yellow:#f59e0b;      /* caution marker */
+  --green:#22c55e;       /* OK / success */
+
+  /* Buttons */
+  --btn:#1d4ed8;
+  --btnHover:#2563eb;
+  --btnGreen:#0f766e;
+  --btnGreenHover:#0d9488;
+
+  /* Radii / shadow */
+  --r10:10px;
+  --r12:12px;
+  --r14:14px;
+  --shadow:0 16px 40px rgba(0,0,0,.42);
+  --shadowSoft:0 10px 24px rgba(0,0,0,.28);
+
+  /* Linework (map / UI) */
+  --hair:1px;
+  --line:2px;
+}
+
+*{box-sizing:border-box}
+html,body{height:100%}
+
+body{
+  margin:0;
+  font-family:system-ui,-apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif;
+  background:var(--bg);
+  color:var(--text);
+  display:grid;
+  grid-template-columns:380px 1fr;
+  height:100vh;
+  overflow:hidden;
+  position:relative;
+}
+
+/* Mobile: sidebar overlays map */
+@media (max-width: 768px) {
+  body {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* Sidebar ---------------------------------------------------------------- */
+.side{
+  padding:18px;
+  background:
+    radial-gradient(1200px 900px at 10% 10%, rgba(29,78,216,.10), transparent 55%),
+    linear-gradient(180deg, rgba(14,22,38,1) 0%, rgba(10,15,28,1) 100%);
+  border-right:1px solid rgba(255,255,255,.08);
+  overflow-y:auto;
+  z-index:1000;
+  transition: transform 0.3s ease-in-out;
+}
+
+/* Mobile: sidebar slides in from left */
+@media (max-width: 768px) {
+  .side {
+    position: fixed;
+    top: 0;
+    left: 0;
+    bottom: 0;
+    width: 90%;
+    max-width: 380px;
+    transform: translateX(-100%);
+    box-shadow: 2px 0 20px rgba(0,0,0,0.5);
+  }
+  
+  .side.open {
+    transform: translateX(0);
+  }
+}
+
+/* Toggle button for mobile */
+.sidebar-toggle {
+  display: none;
+  position: fixed;
+  top: 20px;
+  left: 20px;
+  z-index: 1001;
+  background: var(--btn);
+  border: none;
+  border-radius: var(--r12);
+  width: 48px;
+  height: 48px;
+  color: white;
+  font-size: 24px;
+  cursor: pointer;
+  box-shadow: var(--shadow);
+  transition: all 0.2s;
+}
+
+.sidebar-toggle:hover {
+  background: var(--btnHover);
+  transform: scale(1.05);
+}
+
+.sidebar-toggle:active {
+  transform: scale(0.95);
+}
+
+@media (max-width: 768px) {
+  .sidebar-toggle {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  
+  .side.open + .map-wrap .sidebar-toggle {
+    left: calc(90% - 28px);
+    max-width: calc(380px - 28px);
+  }
+}
+
+/* Cards: "technical dossier" look */
+.card{
+  background:
+    linear-gradient(180deg, rgba(16,26,45,.97) 0%, rgba(12,20,36,.97) 100%);
+  border:1px solid rgba(255,255,255,.08);
+  border-radius:var(--r14);
+  padding:0;
+  margin-bottom:14px;
+  box-shadow:var(--shadowSoft);
+  overflow:hidden;
+}
+
+/* Card header - clickable */
+.card-header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 16px 18px;
+  background: linear-gradient(180deg, rgba(29,78,216,.12) 0%, rgba(20,60,160,.08) 100%);
+  border-bottom: 1px solid rgba(255,255,255,.05);
+  cursor: pointer;
+  user-select: none;
+  transition: all 0.2s ease;
+}
+
+.card-header:hover {
+  background: linear-gradient(180deg, rgba(29,78,216,.18) 0%, rgba(20,60,160,.12) 100%);
+}
+
+.card-header:active {
+  transform: scale(0.98);
+}
+
+.card-number {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  background: var(--btn);
+  color: white;
+  border-radius: 50%;
+  font-weight: 900;
+  font-size: 14px;
+  flex-shrink: 0;
+}
+
+.card-title {
+  flex: 1;
+  font-weight: bold;
+  font-size: 15px;
+  color: var(--text);
+}
+
+.card-toggle {
+  font-size: 12px;
+  color: var(--muted);
+  transition: transform 0.3s ease;
+  flex-shrink: 0;
+}
+
+.card.collapsed .card-toggle {
+  transform: rotate(0deg);
+}
+
+.card:not(.collapsed) .card-toggle {
+  transform: rotate(180deg);
+}
+
+/* Card content - collapsible */
+.card-content {
+  padding: 14px 18px;
+  transition: all 0.3s ease;
+}
+
+.card.collapsed .card-content {
+  display: none;
+}
+
+/* Mobile: Larger card headers */
+@media (max-width: 768px) {
+  .card-header {
+    padding: 20px 18px;
+    min-height: 64px;
+  }
+  
+  .card-number {
+    width: 36px;
+    height: 36px;
+    font-size: 16px;
+  }
+  
+  .card-title {
+    font-size: 17px;
+  }
+  
+  .card-toggle {
+    font-size: 14px;
+  }
+  
+  .card-content {
+    padding: 18px;
+  }
+}
+
+/* Tight, audit-friendly small text */
+.mini{
+  font-size:11px;
+  color:rgba(238,243,255,.72);
+  line-height:1.45;
+  margin-top:6px;
+}
+.mini b{color:rgba(238,243,255,.92)}
+
+.fieldLabel{
+  font-size:11px;
+  color:rgba(238,243,255,.68);
+  margin-top:8px;
+  font-weight:800;
+  letter-spacing:.06em;
+  text-transform:uppercase;
+}
+
+.row3{
+  display:grid;
+  grid-template-columns:1fr 1fr 1fr;
+  gap:8px;
+}
+
+input[type="text"]{
+  width:100%;
+  padding:10px 10px;
+  margin:6px 0 0 0;
+  background:rgba(6,10,18,.82);
+  border:1px solid rgba(255,255,255,.12);
+  color:#ffffff;
+  border-radius:12px;
+  outline:none;
+  box-shadow:inset 0 0 0 1px rgba(0,0,0,.25);
+}
+input[type="text"]::placeholder{color:rgba(255,255,255,.40)}
+input[type="text"]:focus{
+  border-color:rgba(29,78,216,.70);
+  box-shadow:0 0 0 3px rgba(29,78,216,.22);
+}
+
+input[type="range"]{
+  width:100%;
+  margin-top:10px;
+  accent-color:var(--blue);
+}
+
+/* Buttons ---------------------------------------------------------------- */
+.btn{
+  width:100%;
+  padding:12px 12px;
+  border-radius:12px;
+  background:linear-gradient(180deg, rgba(29,78,216,1) 0%, rgba(30,64,175,1) 100%);
+  color:#fff;
+  border:1px solid rgba(255,255,255,.12);
+  cursor:pointer;
+  font-weight:900;
+  letter-spacing:.03em;
+  transition:transform .12s ease, filter .12s ease, box-shadow .12s ease;
+  margin-top:10px;
+  box-shadow:0 10px 22px rgba(0,0,0,.26);
+}
+.btn:hover{
+  filter:brightness(1.08);
+  box-shadow:0 14px 28px rgba(0,0,0,.30);
+  transform:translateY(-1px);
+}
+.btn:active{transform:translateY(0)}
+
+.btn-green{
+  background:linear-gradient(180deg, rgba(15,118,110,1) 0%, rgba(13,148,136,1) 100%);
+}
+.btn-green:hover{filter:brightness(1.07)}
+
+/* Status board ----------------------------------------------------------- */
+.status-board{
+  display:flex;
+  flex-direction:column;
+  gap:8px;
+  margin-top:10px;
+}
+
+/* Layer headings: subtle "instrument strip" */
+.layer-heading{
+  background:rgba(16,26,45,.78);
+  border:1px solid rgba(255,255,255,.08);
+  border-left:4px solid rgba(148,163,184,.55);
+  padding:10px 12px;
+  border-radius:12px;
+  color:rgba(238,243,255,.80);
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  font-size:13px;
+  transition:.25s;
+  box-shadow:0 6px 14px rgba(0,0,0,.22);
+}
+.layer-heading.loading{
+  border-left-color:rgba(245,158,11,.95);
+  color:rgba(245,158,11,.95);
+  animation:pulse 1.6s infinite;
+}
+.layer-heading.success{
+  border-left-color:rgba(34,197,94,.95);
+  color:rgba(238,243,255,.92);
+}
+.layer-heading.error{
+  border-left-color:rgba(239,68,68,.95);
+  color:rgba(239,68,68,.95);
+}
+
+.layer-ctrl{display:flex;align-items:center;gap:10px}
+.chk-box{
+  cursor:pointer;
+  width:16px;
+  height:16px;
+  accent-color:rgba(34,197,94,.95);
+  filter:drop-shadow(0 2px 6px rgba(0,0,0,.25));
+}
+@keyframes pulse{0%{opacity:1}50%{opacity:.55}100%{opacity:1}}
+
+/* Debug console ---------------------------------------------------------- */
+#debugBox{
+  background:rgba(3,6,12,.92);
+  color:#7CFF7C;
+  font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,"Liberation Mono","Courier New",monospace;
+  font-size:11px;
+  height:160px;
+  overflow-y:auto;
+  padding:10px;
+  border:1px solid rgba(255,255,255,.12);
+  border-radius:12px;
+  margin-top:14px;
+  line-height:1.5;
+  box-shadow:inset 0 0 0 1px rgba(0,0,0,.40);
+}
+
+/* Map wrap --------------------------------------------------------------- */
+.map-wrap{position:relative;height:100vh}
+#map{height:100vh;background:#0b0f18}
+
+/* Address bar ------------------------------------------------------------ */
+#addrBar{
+  position:absolute;
+  left:12px; right:12px; top:12px;
+  z-index:2000;
+  background:rgba(8,12,20,.82);
+  border:1px solid rgba(255,255,255,.12);
+  border-radius:14px;
+  padding:10px 12px;
+  box-shadow:var(--shadow);
+  backdrop-filter:blur(6px);
+  display:flex;
+  align-items:center;
+  gap:10px;
+  pointer-events:none;
+}
+#addrPill{
+  width:10px;height:10px;border-radius:999px;
+  background:#94a3b8;
+  box-shadow:0 0 0 3px rgba(148,163,184,.18);
+  flex:0 0 auto;
+}
+#addrText{
+  font-weight:900;
+  font-size:13px;
+  color:rgba(238,243,255,.95);
+  white-space:nowrap;
+  overflow:hidden;
+  text-overflow:ellipsis;
+  flex:1 1 auto;
+}
+#addrSub{
+  font-size:11px;
+  color:rgba(238,243,255,.72);
+  white-space:nowrap;
+  overflow:hidden;
+  text-overflow:ellipsis;
+  margin-left:auto;
+  flex:0 0 auto;
+}
+
+/* Hover box -------------------------------------------------------------- */
+#hoverBox{
+  position:absolute;
+  z-index:2500;
+  background:rgba(3,6,12,.86);
+  border:1px solid rgba(255,255,255,.14);
+  border-radius:12px;
+  padding:8px 10px;
+  font-size:12px;
+  line-height:1.35;
+  pointer-events:none;
+  transform:translate(10px,10px);
+  display:none;
+  max-width:460px;
+  box-shadow:0 14px 34px rgba(0,0,0,.42);
+  backdrop-filter:blur(5px);
+}
+#hoverBox .t1{
+  font-weight:900;
+  color:rgba(238,243,255,.95);
+  white-space:nowrap;
+  overflow:hidden;
+  text-overflow:ellipsis;
+}
+#hoverBox .t2{color:rgba(238,243,255,.74);font-size:11px}
+#hoverBox .badge{
+  display:inline-block;
+  font-size:10px;
+  padding:2px 6px;
+  border-radius:999px;
+  margin-top:6px;
+  border:1px solid rgba(255,255,255,.18);
+  background:rgba(255,255,255,.06);
+}
+
+/* Right-click hint ------------------------------------------------------- */
+#rcHint{
+  position:absolute;
+  left:12px; bottom:12px;
+  z-index:2600;
+  background:rgba(8,12,20,.74);
+  border:1px solid rgba(255,255,255,.12);
+  border-radius:14px;
+  padding:10px 12px;
+  font-size:12px;
+  color:rgba(238,243,255,.84);
+  box-shadow:0 14px 34px rgba(0,0,0,.38);
+  backdrop-filter:blur(5px);
+  max-width:420px;
+  pointer-events:none;
+}
+#rcHint b{color:rgba(238,243,255,.95)}
+
+/* Crosshair overlay (survey / audit feel) -------------------------------- */
+#crosshairLayer{
+  position:absolute;left:0;top:0;right:0;bottom:0;
+  z-index:2400;
+  pointer-events:none;
+}
+.crosshair-line{
+  position:absolute;
+  background:rgba(245,158,11,.55);
+  box-shadow:0 0 0 1px rgba(0,0,0,.22);
+}
+#crosshairV{ width:1px; top:0; bottom:0; left:-9999px; }
+#crosshairH{ height:1px; left:0; right:0; top:-9999px; }
+#crosshairDot{
+  position:absolute;
+  width:3px;height:3px;
+  border-radius:999px;
+  background:rgba(245,158,11,.92);
+  left:-9999px;top:-9999px;
+  transform:translate(-50%,-50%);
+  box-shadow:0 0 0 2px rgba(0,0,0,.22);
+}
+
+/* Photo marker numbers --------------------------------------------------- */
+.photo-marker-label {
+  width: 24px;
+  height: 24px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(135deg, #3b82f6 0%, #1d4ed8 100%);
+  border: 2px solid #ffffff;
+  border-radius: 50%;
+  color: #ffffff;
+  font-weight: 900;
+  font-size: 11px;
+  box-shadow: 0 4px 12px rgba(0,0,0,.45);
+  cursor: pointer;
+  transition: transform .15s ease, box-shadow .15s ease;
+}
+.photo-marker-label:hover {
+  transform: scale(1.15);
+  box-shadow: 0 6px 18px rgba(0,0,0,.55);
+}
+
+/* Photo hover preview (larger window) ------------------------------------ */
+#photoHoverPreview {
+  position: absolute;
+  z-index: 3000;
+  background: rgba(3,6,12,.92);
+  border: 2px solid rgba(59,130,246,.6);
+  border-radius: 14px;
+  padding: 12px;
+  pointer-events: none;
+  display: none;
+  min-width: 320px;
+  max-width: 480px;
+  box-shadow: 0 20px 50px rgba(0,0,0,.6);
+  backdrop-filter: blur(8px);
+}
+#photoHoverPreview .preview-header {
+  font-weight: 900;
+  color: rgba(238,243,255,.95);
+  margin-bottom: 8px;
+  font-size: 13px;
+}
+#photoHoverPreview .preview-info {
+  font-size: 11px;
+  color: rgba(238,243,255,.75);
+  margin-bottom: 10px;
+}
+#photoHoverPreview img {
+  width: 100%;
+  border-radius: 10px;
+  border: 1px solid rgba(255,255,255,.15);
+  display: block;
+}
+#photoHoverPreview .preview-loading {
+  width: 100%;
+  height: 180px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(16,26,45,.6);
+  border-radius: 10px;
+  color: rgba(238,243,255,.6);
+  font-size: 12px;
+}
+
+/* Photo arrow icon (divIcon) - pointing toward vegetation ---------------- */
+.photo-arrow{
+  width:18px;
+  height:18px;
+  display:flex;align-items:center;justify-content:center;
+  filter:drop-shadow(0 6px 12px rgba(0,0,0,.50));
+  pointer-events:none;
+}
+.photo-arrow span{
+  display:inline-block;
+  font-size:16px;
+  line-height:16px;
+  color:#60a5fa;
+  font-weight:900;
+  transform-origin:center center;
+}
+
+/* Distance measurement label --------------------------------------------- */
+.distance-label {
+  background: rgba(245,158,11,.95);
+  color: #000000;
+  padding: 3px 6px;
+  border-radius: 4px;
+  font-weight: 900;
+  font-size: 10px;
+  border: 1px solid rgba(0,0,0,.3);
+  box-shadow: 0 2px 8px rgba(0,0,0,.4);
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+/* ==========================================================================
+   Leaflet / Map vector styling overrides (technical hierarchy)
+   ========================================================================== */
+
+.leaflet-container{outline:none}
+.leaflet-container a{color:inherit}
+.leaflet-tile{ filter:saturate(.88) contrast(.90) brightness(.92); }
+
+/* Contour tooltip styling */
+.contour-tooltip {
+  background: rgba(245, 158, 11, 0.95);
+  border: 1px solid rgba(255, 255, 255, 0.4);
+  color: #000000;
+  font-size: 10px;
+  font-weight: 900;
+  padding: 2px 6px;
+  border-radius: 3px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.4);
+}
+
+/* Road parcel tooltip styling */
+.road-parcel-tooltip {
+  background: rgba(203, 213, 225, 0.95);
+  border: 1px solid rgba(255, 255, 255, 0.5);
+  color: #0a0f1c;
+  font-size: 10px;
+  font-weight: 700;
+  padding: 3px 7px;
+  border-radius: 4px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
+}
+
+/* Plot label styling */
+.plot-label-marker {
+  /* Remove default marker styling */
+}
+
+.plot-label-box {
+  background: rgba(255, 255, 255, 0.98);
+  border: 2px solid rgba(255, 255, 255, 1);
+  border-radius: 8px;
+  padding: 6px 10px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.5);
+  text-align: left;
+  min-width: 140px;
+  backdrop-filter: blur(4px);
+}
+
+.plot-label-number {
+  font-weight: 900;
+  font-size: 12px;
+  color: #0a0f1c;
+  margin-bottom: 4px;
+  letter-spacing: 0.02em;
+}
+
+.plot-label-class {
+  font-weight: 700;
+  font-size: 11px;
+  color: #0a0f1c;
+  margin-bottom: 4px;
+}
+
+.plot-label-slope {
+  font-weight: 600;
+  font-size: 10px;
+  margin-top: 2px;
+}
+
+.plot-label-slope.upslope {
+  color: #0f766e;  /* Teal for upslope */
+}
+
+.plot-label-slope.downslope {
+  color: #ef4444;  /* Red for downslope */
+}
+
+.plot-label-line {
+  pointer-events: none;
+}
+
+.leaflet-pane.leaflet-overlay-pane svg{shape-rendering:geometricPrecision}
+.leaflet-interactive{ stroke-linejoin:round; stroke-linecap:round; }
+
+.leaflet-control-zoom a{
+  background:rgba(8,12,20,.82);
+  color:rgba(238,243,255,.92);
+  border:1px solid rgba(255,255,255,.12);
+  box-shadow:0 12px 26px rgba(0,0,0,.36);
+  backdrop-filter:blur(5px);
+}
+.leaflet-control-zoom a:hover{filter:brightness(1.08)}
+
+.leaflet-popup-content-wrapper,
+.leaflet-popup-tip{
+  background:rgba(8,12,20,.90);
+  color:rgba(238,243,255,.94);
+  border:1px solid rgba(255,255,255,.12);
+  box-shadow:0 16px 40px rgba(0,0,0,.44);
+  backdrop-filter:blur(5px);
+}
+.leaflet-tooltip{
+  background:rgba(3,6,12,.86);
+  color:rgba(238,243,255,.94);
+  border:1px solid rgba(255,255,255,.14);
+  box-shadow:0 14px 34px rgba(0,0,0,.40);
+}
+
+/* Move zoom controls down so they don't hide behind the address bar */
+.leaflet-top.leaflet-left {
+  margin-top: 65px;
+  margin-left: 5px;
+}
+
+/* Mobile overlay for closing sidebar */
+.sidebar-overlay {
+  display: none;
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(0, 0, 0, 0.5);
+  z-index: 999;
+  opacity: 0;
+  transition: opacity 0.3s;
+}
+
+@media (max-width: 768px) {
+  .sidebar-overlay.active {
+    display: block;
+    opacity: 1;
+  }
+}
+
+/* ============================================================================
+   MOBILE RESPONSIVE STYLES
+   ============================================================================ */
+
+@media (max-width: 768px) {
+  /* Larger touch targets for buttons */
+  .btn {
+    padding: 16px;
+    font-size: 16px;
+    min-height: 52px;
+    margin-top: 12px;
+  }
+  
+  /* Larger input fields */
+  input[type="text"] {
+    padding: 14px 12px;
+    font-size: 16px;
+    min-height: 48px;
+  }
+  
+  /* Larger range slider */
+  input[type="range"] {
+    height: 44px;
+    margin: 10px 0;
+  }
+  
+  /* Larger checkboxes */
+  .chk-box {
+    width: 20px;
+    height: 20px;
+  }
+  
+  /* Larger layer headings */
+  .layer-heading {
+    padding: 14px 16px;
+    font-size: 15px;
+    min-height: 48px;
+  }
+  
+  /* More padding on cards */
+  .card {
+    padding: 18px;
+    margin-bottom: 16px;
+  }
+  
+  /* Larger field labels */
+  .fieldLabel {
+    font-size: 12px;
+    margin-top: 10px;
+  }
+  
+  /* Stack row3 grid on mobile */
+  .row3 {
+    grid-template-columns: 1fr;
+    gap: 10px;
+  }
+  
+  /* Larger debug text */
+  #debugBox {
+    font-size: 12px;
+    padding: 14px;
+  }
+  
+  /* Zoom controls position on mobile */
+  .leaflet-top.leaflet-left {
+    margin-top: 80px;
+    margin-left: 10px;
+  }
+  
+  /* Larger address bar */
+  #addrBar {
+    padding: 12px 16px;
+    font-size: 14px;
+    min-height: 48px;
+  }
+}
+
+/* Tablet styles */
+@media (min-width: 769px) and (max-width: 1024px) {
+  body {
+    grid-template-columns: 320px 1fr;
+  }
+  
+  .side {
+    padding: 16px;
+  }
+  
+  .btn {
+    padding: 12px;
+    font-size: 14px;
+  }
+}

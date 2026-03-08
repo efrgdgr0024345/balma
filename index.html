@@ -1,0 +1,220 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>GIS Pro | BAL Audit v2.1 (Mobile-Friendly)</title>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+  <link rel="stylesheet" href="styles.css?v=2.1">
+</head>
+<body>
+
+<!-- Mobile sidebar overlay -->
+<div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+<div class="side" id="sidebar">
+  <div class="card collapsible">
+    <div class="card-header" data-card="location">
+      <span class="card-number">1</span>
+      <span class="card-title">Primary Location</span>
+      <span class="card-toggle">▼</span>
+    </div>
+    <div class="card-content" data-content="location">
+      <input type="text" id="lat" value="-31.90135" placeholder="Latitude">
+      <input type="text" id="lng" value="116.04742" placeholder="Longitude">
+      <button class="btn" id="analyzeBtn">BAL AUDIT</button>
+      <div class="mini">
+        Also pulls <b>road parcels</b> via: <span style="opacity:.9">/natasha/liveapi/road.php</span>
+      </div>
+      <div class="mini" style="margin-top:8px">
+        <b>Clicks:</b><br>
+        • <b>Right-click</b> = set GPS target (updates boxes).<br>
+        • <b>Left-click a lot</b> = first click removes red for that lot; click the <b>same lot again</b> (now "no red") to load the audit there.
+      </div>
+    </div>
+  </div>
+
+  <div class="card collapsible">
+    <div class="card-header" data-card="spectral">
+      <span class="card-number">2</span>
+      <span class="card-title">Spectral Adjustment</span>
+      <span class="card-toggle">▼</span>
+    </div>
+    <div class="card-content" data-content="spectral">
+
+      <div style="margin-bottom:10px">
+        <label id="sensVal" style="font-size:11px;color:#888">VEG SENSITIVITY (GLI): 18</label>
+        <input type="range" id="sensSlider" min="5" max="50" value="18" style="width:100%">
+      </div>
+
+      <div class="row3">
+        <div>
+          <div class="fieldLabel">MIN LOT AREA (m²)</div>
+          <input type="text" id="minLotArea" value="1200" placeholder="1200">
+        </div>
+        <div>
+          <div class="fieldLabel">MIN VEG PLOT (m²)</div>
+          <input type="text" id="minVegPlotArea" value="50" placeholder="50">
+        </div>
+        <div>
+          <div class="fieldLabel">MERGE DIST (m)</div>
+          <input type="text" id="mergeDistM" value="1.5" placeholder="1.5">
+        </div>
+      </div>
+
+      <div class="row3" style="margin-top:6px">
+        <div>
+          <div class="fieldLabel">PHOTO EDGE MAX (m)</div>
+          <input type="text" id="photoMaxDistM" value="20" placeholder="20">
+        </div>
+        <div>
+          <div class="fieldLabel">PHOTO SEARCH R (m)</div>
+          <input type="text" id="photoSearchRM" value="150" placeholder="150">
+        </div>
+        <div>
+          <div class="fieldLabel">AUTO POPUPS</div>
+          <input type="text" id="photoAutoPop" value="0" placeholder="0 or 1">
+        </div>
+      </div>
+
+      <button class="btn btn-green" id="traceBtn">CALCULATE RISK BLOCKS</button>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:6px">
+        <button class="btn" id="saveProjectBtn">💾 SAVE</button>
+        <button class="btn" id="loadProjectBtn">📂 LOAD</button>
+      </div>
+      <button class="btn" id="reportBtn" style="margin-top:6px;background:linear-gradient(180deg, rgba(220,38,38,1) 0%, rgba(185,28,28,1) 100%)">📋 GENERATE REPORT</button>
+      <div style="font-size:10px;color:#666;margin-top:5px;">
+        * Changes to <b>MIN LOT AREA</b> and <b>MIN VEG PLOT</b> auto-redraw red pixels.<br>
+        * <b>MERGE DIST</b> change requires clicking "CALCULATE RISK BLOCKS" to apply.<br>
+        * Then filter photos to within PHOTO EDGE MAX of vegetation boundary.
+      </div>
+    </div>
+  </div>
+
+  <!-- NEW: manual vegetation editing -->
+  <div class="card collapsible collapsed">
+    <div class="card-header" data-card="vegEdit">
+      <span class="card-number">3</span>
+      <span class="card-title">Manual Vegetation Edit</span>
+      <span class="card-toggle">▶</span>
+    </div>
+    <div class="card-content" data-content="vegEdit" style="display:none">
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px">
+        <button class="btn" id="vegPaintBtn">🖍 Add Vegetation</button>
+        <button class="btn" id="vegEraseBtn">🩹 Erase Vegetation</button>
+      </div>
+
+      <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;margin-top:6px">
+        <button class="btn" id="vegEditOffBtn">✕ Exit</button>
+        <button class="btn" id="vegUndoBtn">↶ Undo</button>
+        <button class="btn" id="vegClearBtn">🗑 Clear</button>
+      </div>
+
+      <div style="margin-top:8px">
+        <label id="vegBrushSizeLabel" style="font-size:11px;color:#888">BRUSH SIZE: 14</label>
+        <input type="range" id="vegBrushSize" min="4" max="40" value="14" style="width:100%">
+      </div>
+
+      <div id="vegEditStatus" style="font-size:11px;color:#94a3b8;margin-top:8px">
+        Edit mode off.
+      </div>
+
+      <div class="mini" style="margin-top:8px">
+        Use this only for missed vegetation or false red areas in the current view. Then click <b>CALCULATE RISK BLOCKS</b>.
+      </div>
+    </div>
+  </div>
+
+  <div class="card collapsible collapsed">
+    <div class="card-header" data-card="layers">
+      <span class="card-number">4</span>
+      <span class="card-title">Map Layers</span>
+      <span class="card-toggle">▶</span>
+    </div>
+    <div class="card-content" data-content="layers" style="display:none">
+      <div class="status-board">
+        <div id="h-cadastre" class="layer-heading"><span>WA Cadastre Overlay</span><div class="layer-ctrl"><input type="checkbox" class="chk-box" data-layer="cadastre" checked></div></div>
+        <div id="h-contours" class="layer-heading"><span>Contour Lines (2m WA)</span><div class="layer-ctrl"><input type="checkbox" class="chk-box" data-layer="contours"></div></div>
+        <div id="h-lot" class="layer-heading"><span>Lot & Buffers</span><div class="layer-ctrl"><input type="checkbox" class="chk-box" data-layer="lot" checked></div></div>
+        <div id="h-mask" class="layer-heading"><span>Focus Mask</span><div class="layer-ctrl"><input type="checkbox" class="chk-box" data-layer="mask" checked></div></div>
+        <div id="h-veg" class="layer-heading"><span>Spectral Red Glow</span><div class="layer-ctrl"><input type="checkbox" class="chk-box" data-layer="veg" checked></div></div>
+        <div id="h-vblocks" class="layer-heading"><span>Risk Polygons (Green)</span><div class="layer-ctrl"><input type="checkbox" class="chk-box" data-layer="vblocks" checked></div></div>
+        <div id="h-plotLabels" class="layer-heading"><span>Plot Labels (Auto)</span><div class="layer-ctrl"><input type="checkbox" class="chk-box" data-layer="plotLabels" checked></div></div>
+        <div id="h-roads" class="layer-heading"><span>Road Parcels (grey) + Lines</span><div class="layer-ctrl"><input type="checkbox" class="chk-box" data-layer="roads" checked></div></div>
+        <div id="h-neighbors" class="layer-heading"><span>Neighbors / Contours</span><div class="layer-ctrl"><input type="checkbox" class="chk-box" data-layer="neighbors" checked></div></div>
+        <div id="h-photos" class="layer-heading"><span>Street Photos (Blue)</span><div class="layer-ctrl"><input type="checkbox" class="chk-box" data-layer="photos" checked></div></div>
+        <div id="h-parrows" class="layer-heading"><span>Photo Arrows</span><div class="layer-ctrl"><input type="checkbox" class="chk-box" data-layer="parrows" checked></div></div>
+        <div id="h-measurements" class="layer-heading"><span>Distance Measurements</span><div class="layer-ctrl"><input type="checkbox" class="chk-box" data-layer="measurements" checked></div></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card collapsible collapsed">
+    <div class="card-header" data-card="debug">
+      <span class="card-number">5</span>
+      <span class="card-title">Debug Console</span>
+      <span class="card-toggle">▶</span>
+    </div>
+    <div class="card-content" data-content="debug" style="display:none">
+      <div id="debugBox">> System Ready.</div>
+    </div>
+  </div>
+</div>
+
+<div class="map-wrap">
+  <!-- Mobile sidebar toggle button -->
+  <button class="sidebar-toggle" id="sidebarToggle">☰</button>
+
+  <div id="addrBar" title="Main lot address">
+    <div id="addrPill"></div>
+    <div id="addrText">Address: (waiting for lot…)</div>
+    <div id="addrSub"></div>
+  </div>
+
+  <div id="crosshairLayer">
+    <div id="crosshairV" class="crosshair-line"></div>
+    <div id="crosshairH" class="crosshair-line"></div>
+    <div id="crosshairDot"></div>
+  </div>
+
+  <div id="hoverBox">
+    <div class="t1" id="hbTitle">...</div>
+    <div class="t2" id="hbSub">...</div>
+    <div class="badge" id="hbBadge" style="display:none">...</div>
+  </div>
+
+  <div id="rcHint">
+    <b>Tip:</b> Right-click anywhere on the map to set a new GPS target, then press <b>INITIALIZE AUDIT</b>.
+  </div>
+
+  <!-- NEW: manual vegetation edit overlay -->
+  <canvas id="vegEditCanvas"></canvas>
+  <div id="vegEditCursor"></div>
+
+  <div id="map"></div>
+</div>
+
+<!-- Load Project Modal -->
+<div id="loadProjectModal" style="display:none;position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(0,0,0,0.8);z-index:10000;align-items:center;justify-content:center">
+  <div style="background:var(--card);border:1px solid var(--stroke);border-radius:var(--r14);padding:24px;width:600px;max-height:80vh;overflow:auto">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:20px">
+      <h2 style="margin:0;font-size:18px">Load Saved Project</h2>
+      <button id="closeLoadModal" style="background:none;border:none;color:var(--text);font-size:24px;cursor:pointer;padding:0;width:32px;height:32px">&times;</button>
+    </div>
+    <div id="projectList" style="display:grid;gap:12px">
+      <!-- Projects will be loaded here -->
+    </div>
+  </div>
+</div>
+
+<!-- Load libraries first -->
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="https://unpkg.com/@turf/turf@6/turf.min.js"></script>
+<script src="https://unpkg.com/esri-leaflet@3.0.10/dist/esri-leaflet.js"></script>
+
+<!-- Load app modules in dependency order -->
+<script src="/bal/app-core.js?v=2.1"></script>
+<script src="/bal/app-map.js?v=2.1"></script>
+<script src="/bal/app-api.js?v=2.1"></script>
+</body>
+</html>

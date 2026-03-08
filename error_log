@@ -1,0 +1,2400 @@
+[30-Jan-2026 09:03:09 Australia/Perth] === SAVE PROJECT DEBUG ===
+[30-Jan-2026 09:03:09 Australia/Perth] Input length: 53417 bytes
+[30-Jan-2026 09:03:09 Australia/Perth] Input preview: {"manifest":{"projectName":"2_BROWNFIELD_DR__SWAN_VIEW","generatedAt":"2026-01-30T01:03:07.208Z","address":"2 BROWNFIELD DR, SWAN VIEW","coordinates":{"lat":-31.89004,"lng":116.055036},"settings":{"mi
+[30-Jan-2026 09:03:09 Australia/Perth] Decoded data keys: manifest
+[30-Jan-2026 09:03:09 Australia/Perth] Has manifest: YES
+[30-Jan-2026 09:05:43 Australia/Perth] === SAVE PROJECT DEBUG ===
+[30-Jan-2026 09:05:43 Australia/Perth] Input length: 93398 bytes
+[30-Jan-2026 09:05:43 Australia/Perth] Input preview: {"manifest":{"projectName":"195_HORWOOD_RD__SWAN_VIEW","generatedAt":"2026-01-30T01:05:41.230Z","address":"195 HORWOOD RD, SWAN VIEW","coordinates":{"lat":-31.88734,"lng":116.053529},"settings":{"minL
+[30-Jan-2026 09:05:43 Australia/Perth] Decoded data keys: manifest
+[30-Jan-2026 09:05:43 Australia/Perth] Has manifest: YES
+[30-Jan-2026 09:14:01 Australia/Perth] === SAVE PROJECT DEBUG ===
+[30-Jan-2026 09:14:01 Australia/Perth] Input length: 95278 bytes
+[30-Jan-2026 09:14:01 Australia/Perth] Input preview: {"manifest":{"projectName":"195_HORWOOD_RD__SWAN_VIEW","generatedAt":"2026-01-30T01:13:58.932Z","address":"195 HORWOOD RD, SWAN VIEW","coordinates":{"lat":-31.88734,"lng":116.053529},"settings":{"minL
+[30-Jan-2026 09:14:01 Australia/Perth] Decoded data keys: manifest
+[30-Jan-2026 09:14:01 Australia/Perth] Has manifest: YES
+[30-Jan-2026 09:35:19 Australia/Perth] === SAVE PROJECT DEBUG ===
+[30-Jan-2026 09:35:19 Australia/Perth] Input length: 109205 bytes
+[30-Jan-2026 09:35:19 Australia/Perth] Input preview: {"manifest":{"projectName":"7_MCINTYRE_ST__MIDVALE","generatedAt":"2026-01-30T01:35:17.600Z","address":"7 MCINTYRE ST, MIDVALE","coordinates":{"lat":-31.876879,"lng":116.032559},"settings":{"minLotAre
+[30-Jan-2026 09:35:19 Australia/Perth] Decoded data keys: manifest
+[30-Jan-2026 09:35:19 Australia/Perth] Has manifest: YES
+[30-Jan-2026 09:36:06 Australia/Perth] === SAVE PROJECT DEBUG ===
+[30-Jan-2026 09:36:06 Australia/Perth] Input length: 109205 bytes
+[30-Jan-2026 09:36:06 Australia/Perth] Input preview: {"manifest":{"projectName":"7_MCINTYRE_ST__MIDVALE","generatedAt":"2026-01-30T01:36:04.166Z","address":"7 MCINTYRE ST, MIDVALE","coordinates":{"lat":-31.876879,"lng":116.032559},"settings":{"minLotAre
+[30-Jan-2026 09:36:06 Australia/Perth] Decoded data keys: manifest
+[30-Jan-2026 09:36:06 Australia/Perth] Has manifest: YES
+[30-Jan-2026 10:06:45 Australia/Perth] === SAVE PROJECT DEBUG ===
+[30-Jan-2026 10:06:45 Australia/Perth] Input length: 104938 bytes
+[30-Jan-2026 10:06:45 Australia/Perth] Input preview: {"manifest":{"projectName":"9_ARUNDLE_AV__GREENMOUNT","generatedAt":"2026-01-30T02:06:43.814Z","address":"9 ARUNDLE AV, GREENMOUNT","coordinates":{"lat":-31.900458,"lng":116.046821},"settings":{"minLo
+[30-Jan-2026 10:06:45 Australia/Perth] Decoded data keys: manifest
+[30-Jan-2026 10:06:45 Australia/Perth] Has manifest: YES
+[31-Jan-2026 10:16:16 Australia/Perth] === SAVE PROJECT DEBUG ===
+[31-Jan-2026 10:16:16 Australia/Perth] Input length: 73737 bytes
+[31-Jan-2026 10:16:16 Australia/Perth] Input preview: {"manifest":{"projectName":"41_JINDA_RD__KOONGAMIA","generatedAt":"2026-01-31T02:16:15.748Z","address":"41 JINDA RD, KOONGAMIA","coordinates":{"lat":-31.906196,"lng":116.044696},"settings":{"minLotAre
+[31-Jan-2026 10:16:16 Australia/Perth] Decoded data keys: manifest
+[31-Jan-2026 10:16:16 Australia/Perth] Has manifest: YES
+[31-Jan-2026 11:35:05 Australia/Perth] === SAVE PROJECT DEBUG ===
+[31-Jan-2026 11:35:05 Australia/Perth] Input length: 106024 bytes
+[31-Jan-2026 11:35:05 Australia/Perth] Input preview: {"manifest":{"projectName":"18_ARUNDLE_AV__GREENMOUNT","generatedAt":"2026-01-31T03:35:05.172Z","address":"18 ARUNDLE AV, GREENMOUNT","coordinates":{"lat":-31.90135,"lng":116.04742},"settings":{"minLo
+[31-Jan-2026 11:35:05 Australia/Perth] Decoded data keys: manifest
+[31-Jan-2026 11:35:05 Australia/Perth] Has manifest: YES
+[31-Jan-2026 11:48:42 Australia/Perth] === SAVE PROJECT DEBUG ===
+[31-Jan-2026 11:48:42 Australia/Perth] Input length: 105190 bytes
+[31-Jan-2026 11:48:42 Australia/Perth] Input preview: {"manifest":{"projectName":"18_ARUNDLE_AV__GREENMOUNT","generatedAt":"2026-01-31T03:48:39.033Z","address":"18 ARUNDLE AV, GREENMOUNT","coordinates":{"lat":-31.90135,"lng":116.04742},"settings":{"minLo
+[31-Jan-2026 11:48:42 Australia/Perth] Decoded data keys: manifest
+[31-Jan-2026 11:48:42 Australia/Perth] Has manifest: YES
+[31-Jan-2026 11:48:47 Australia/Perth] === SAVE PROJECT DEBUG ===
+[31-Jan-2026 11:48:47 Australia/Perth] Input length: 105190 bytes
+[31-Jan-2026 11:48:47 Australia/Perth] Input preview: {"manifest":{"projectName":"18_ARUNDLE_AV__GREENMOUNT","generatedAt":"2026-01-31T03:48:47.056Z","address":"18 ARUNDLE AV, GREENMOUNT","coordinates":{"lat":-31.90135,"lng":116.04742},"settings":{"minLo
+[31-Jan-2026 11:48:47 Australia/Perth] Decoded data keys: manifest
+[31-Jan-2026 11:48:47 Australia/Perth] Has manifest: YES
+[31-Jan-2026 12:31:05 Australia/Perth] === SAVE PROJECT DEBUG ===
+[31-Jan-2026 12:31:05 Australia/Perth] Input length: 121189 bytes
+[31-Jan-2026 12:31:05 Australia/Perth] Input preview: {"manifest":{"projectName":"7_ARUNDLE_AV__GREENMOUNT","generatedAt":"2026-01-31T04:31:03.586Z","address":"7 ARUNDLE AV, GREENMOUNT","coordinates":{"lat":-31.90031,"lng":116.046629},"settings":{"minLot
+[31-Jan-2026 12:31:05 Australia/Perth] Decoded data keys: manifest
+[31-Jan-2026 12:31:05 Australia/Perth] Has manifest: YES
+[31-Jan-2026 12:36:33 Australia/Perth] === SAVE PROJECT DEBUG ===
+[31-Jan-2026 12:36:33 Australia/Perth] Input length: 171269 bytes
+[31-Jan-2026 12:36:33 Australia/Perth] Input preview: {"manifest":{"projectName":"7_ARUNDLE_AV__GREENMOUNT","generatedAt":"2026-01-31T04:36:32.533Z","address":"7 ARUNDLE AV, GREENMOUNT","coordinates":{"lat":-31.90031,"lng":116.046629},"settings":{"minLot
+[31-Jan-2026 12:36:33 Australia/Perth] Decoded data keys: manifest
+[31-Jan-2026 12:36:33 Australia/Perth] Has manifest: YES
+[02-Feb-2026 07:08:35 Australia/Perth] === SAVE PROJECT DEBUG ===
+[02-Feb-2026 07:08:35 Australia/Perth] Input length: 73196 bytes
+[02-Feb-2026 07:08:35 Australia/Perth] Input preview: {"manifest":{"projectName":"227_MORRISON_RD__MIDVALE","generatedAt":"2026-02-01T23:08:35.534Z","address":"227 MORRISON RD, MIDVALE","coordinates":{"lat":-31.884825,"lng":116.030361},"settings":{"minLo
+[02-Feb-2026 07:08:35 Australia/Perth] Decoded data keys: manifest
+[02-Feb-2026 07:08:35 Australia/Perth] Has manifest: YES
+[02-Feb-2026 07:26:07 Australia/Perth] === SAVE PROJECT DEBUG ===
+[02-Feb-2026 07:26:07 Australia/Perth] Input length: 87356 bytes
+[02-Feb-2026 07:26:07 Australia/Perth] Input preview: {"manifest":{"projectName":"256_MORRISON_RD__MIDVALE","generatedAt":"2026-02-01T23:26:06.252Z","address":"256 MORRISON RD, MIDVALE","coordinates":{"lat":-31.886177,"lng":116.034512},"settings":{"minLo
+[02-Feb-2026 07:26:07 Australia/Perth] Decoded data keys: manifest
+[02-Feb-2026 07:26:07 Australia/Perth] Has manifest: YES
+[02-Feb-2026 07:55:52 Australia/Perth] === SAVE PROJECT DEBUG ===
+[02-Feb-2026 07:55:52 Australia/Perth] Input length: 135012 bytes
+[02-Feb-2026 07:55:52 Australia/Perth] Input preview: {"manifest":{"projectName":"11_BULLARRA_RD__GREENMOUNT","generatedAt":"2026-02-01T23:55:51.900Z","address":"11 BULLARRA RD, GREENMOUNT","coordinates":{"lat":-31.898527,"lng":116.040156},"settings":{"m
+[02-Feb-2026 07:55:52 Australia/Perth] Decoded data keys: manifest
+[02-Feb-2026 07:55:52 Australia/Perth] Has manifest: YES
+[02-Feb-2026 07:55:56 Australia/Perth] Processing vegetation plots: 12 plots found
+[02-Feb-2026 07:55:56 Australia/Perth] Processing plot 1
+[02-Feb-2026 07:55:56 Australia/Perth] Processing plot 2
+[02-Feb-2026 07:55:56 Australia/Perth] Processing plot 3
+[02-Feb-2026 07:55:56 Australia/Perth] Processing plot 4
+[02-Feb-2026 07:55:56 Australia/Perth] Processing plot 5
+[02-Feb-2026 07:55:56 Australia/Perth] Processing plot 6
+[02-Feb-2026 07:55:56 Australia/Perth] Total plots processed: 6, Total plots in array: 6
+[02-Feb-2026 07:55:56 Australia/Perth] Final plot count after filling: 6
+[02-Feb-2026 07:56:44 Australia/Perth] === SAVE PROJECT DEBUG ===
+[02-Feb-2026 07:56:44 Australia/Perth] Input length: 144123 bytes
+[02-Feb-2026 07:56:44 Australia/Perth] Input preview: {"manifest":{"projectName":"459_GREAT_EASTERN_HWY__GREENMOUNT","generatedAt":"2026-02-01T23:56:44.121Z","address":"459 GREAT EASTERN HWY, GREENMOUNT","coordinates":{"lat":-31.898527,"lng":116.040156},
+[02-Feb-2026 07:56:44 Australia/Perth] Decoded data keys: manifest
+[02-Feb-2026 07:56:44 Australia/Perth] Has manifest: YES
+[02-Feb-2026 07:56:48 Australia/Perth] Processing vegetation plots: 11 plots found
+[02-Feb-2026 07:56:48 Australia/Perth] Processing plot 1
+[02-Feb-2026 07:56:48 Australia/Perth] Processing plot 2
+[02-Feb-2026 07:56:48 Australia/Perth] Processing plot 3
+[02-Feb-2026 07:56:48 Australia/Perth] Processing plot 4
+[02-Feb-2026 07:56:48 Australia/Perth] Processing plot 5
+[02-Feb-2026 07:56:48 Australia/Perth] Processing plot 6
+[02-Feb-2026 07:56:48 Australia/Perth] Total plots processed: 6, Total plots in array: 6
+[02-Feb-2026 07:56:48 Australia/Perth] Final plot count after filling: 6
+[02-Feb-2026 08:01:22 Australia/Perth] Processing vegetation plots: 11 plots found
+[02-Feb-2026 08:01:22 Australia/Perth] Processing plot 1
+[02-Feb-2026 08:01:22 Australia/Perth] Processing plot 2
+[02-Feb-2026 08:01:22 Australia/Perth] Processing plot 3
+[02-Feb-2026 08:01:22 Australia/Perth] Processing plot 4
+[02-Feb-2026 08:01:22 Australia/Perth] Processing plot 5
+[02-Feb-2026 08:01:22 Australia/Perth] Processing plot 6
+[02-Feb-2026 08:01:22 Australia/Perth] Total plots processed: 6, Total plots in array: 6
+[02-Feb-2026 08:01:22 Australia/Perth] Final plot count after filling: 6
+[02-Feb-2026 09:01:33 Australia/Perth] === SAVE PROJECT DEBUG ===
+[02-Feb-2026 09:01:33 Australia/Perth] Input length: 82744 bytes
+[02-Feb-2026 09:01:33 Australia/Perth] Input preview: {"manifest":{"projectName":"580_COULSTON_RD__BOYA","generatedAt":"2026-02-02T01:01:33.473Z","address":"580 COULSTON RD, BOYA","coordinates":{"lat":-31.910217,"lng":116.049674},"settings":{"minLotArea"
+[02-Feb-2026 09:01:33 Australia/Perth] Decoded data keys: manifest
+[02-Feb-2026 09:01:33 Australia/Perth] Has manifest: YES
+[02-Feb-2026 09:01:48 Australia/Perth] Processing vegetation plots: 3 plots found
+[02-Feb-2026 09:01:48 Australia/Perth] Processing plot 1
+[02-Feb-2026 09:01:48 Australia/Perth] Processing plot 2
+[02-Feb-2026 09:01:48 Australia/Perth] Processing plot 3
+[02-Feb-2026 09:01:48 Australia/Perth] Total plots processed: 3, Total plots in array: 3
+[02-Feb-2026 09:01:48 Australia/Perth] Final plot count after filling: 6
+[02-Feb-2026 09:05:39 Australia/Perth] Processing vegetation plots: 11 plots found
+[02-Feb-2026 09:05:39 Australia/Perth] Processing plot 1
+[02-Feb-2026 09:05:39 Australia/Perth] Processing plot 2
+[02-Feb-2026 09:05:39 Australia/Perth] Processing plot 3
+[02-Feb-2026 09:05:39 Australia/Perth] Processing plot 4
+[02-Feb-2026 09:05:39 Australia/Perth] Processing plot 5
+[02-Feb-2026 09:05:39 Australia/Perth] Processing plot 6
+[02-Feb-2026 09:05:39 Australia/Perth] Total plots processed: 6, Total plots in array: 6
+[02-Feb-2026 09:05:39 Australia/Perth] Final plot count after filling: 6
+[02-Feb-2026 11:36:25 Australia/Perth] === SAVE PROJECT DEBUG ===
+[02-Feb-2026 11:36:25 Australia/Perth] Input length: 164478 bytes
+[02-Feb-2026 11:36:25 Australia/Perth] Input preview: {"manifest":{"projectName":"17_BULLARRA_RD__GREENMOUNT","generatedAt":"2026-02-02T03:36:22.251Z","address":"17 BULLARRA RD, GREENMOUNT","coordinates":{"lat":-31.897725,"lng":116.041546},"settings":{"m
+[02-Feb-2026 11:36:25 Australia/Perth] Decoded data keys: manifest
+[02-Feb-2026 11:36:25 Australia/Perth] Has manifest: YES
+[02-Feb-2026 11:36:29 Australia/Perth] Processing vegetation plots: 9 plots found
+[02-Feb-2026 11:36:29 Australia/Perth] Processing plot 1
+[02-Feb-2026 11:36:29 Australia/Perth] Processing plot 2
+[02-Feb-2026 11:36:29 Australia/Perth] Processing plot 3
+[02-Feb-2026 11:36:29 Australia/Perth] Processing plot 4
+[02-Feb-2026 11:36:29 Australia/Perth] Processing plot 5
+[02-Feb-2026 11:36:29 Australia/Perth] Processing plot 6
+[02-Feb-2026 11:36:29 Australia/Perth] Total plots processed: 6, Total plots in array: 6
+[02-Feb-2026 11:36:29 Australia/Perth] Final plot count after filling: 6
+[02-Feb-2026 11:41:10 Australia/Perth] === SAVE PROJECT DEBUG ===
+[02-Feb-2026 11:41:10 Australia/Perth] Input length: 94971 bytes
+[02-Feb-2026 11:41:10 Australia/Perth] Input preview: {"manifest":{"projectName":"3_BUCKNELL_PL__SWAN_VIEW","generatedAt":"2026-02-02T03:41:10.057Z","address":"3 BUCKNELL PL, SWAN VIEW","coordinates":{"lat":-31.892362,"lng":116.041868},"settings":{"minLo
+[02-Feb-2026 11:41:10 Australia/Perth] Decoded data keys: manifest
+[02-Feb-2026 11:41:10 Australia/Perth] Has manifest: YES
+[02-Feb-2026 11:41:15 Australia/Perth] Processing vegetation plots: 4 plots found
+[02-Feb-2026 11:41:15 Australia/Perth] Processing plot 1
+[02-Feb-2026 11:41:15 Australia/Perth] Processing plot 2
+[02-Feb-2026 11:41:15 Australia/Perth] Processing plot 3
+[02-Feb-2026 11:41:15 Australia/Perth] Processing plot 4
+[02-Feb-2026 11:41:15 Australia/Perth] Total plots processed: 4, Total plots in array: 4
+[02-Feb-2026 11:41:15 Australia/Perth] Final plot count after filling: 6
+[02-Feb-2026 14:08:48 Australia/Perth] === SAVE PROJECT DEBUG ===
+[02-Feb-2026 14:08:48 Australia/Perth] Input length: 75136 bytes
+[02-Feb-2026 14:08:48 Australia/Perth] Input preview: {"manifest":{"projectName":"9_MARLBORO_RD__SWAN_VIEW","generatedAt":"2026-02-02T06:08:46.545Z","address":"9 MARLBORO RD, SWAN VIEW","coordinates":{"lat":-31.891795,"lng":116.04618},"settings":{"minLot
+[02-Feb-2026 14:08:48 Australia/Perth] Decoded data keys: manifest
+[02-Feb-2026 14:08:48 Australia/Perth] Has manifest: YES
+[02-Feb-2026 14:08:49 Australia/Perth] Processing vegetation plots: 1 plots found
+[02-Feb-2026 14:08:49 Australia/Perth] Processing plot 1
+[02-Feb-2026 14:08:49 Australia/Perth] Total plots processed: 1, Total plots in array: 1
+[02-Feb-2026 14:08:49 Australia/Perth] Final plot count after filling: 6
+[02-Feb-2026 14:10:22 Australia/Perth] === SAVE PROJECT DEBUG ===
+[02-Feb-2026 14:10:22 Australia/Perth] Input length: 78684 bytes
+[02-Feb-2026 14:10:22 Australia/Perth] Input preview: {"manifest":{"projectName":"122_SALISBURY_RD__SWAN_VIEW","generatedAt":"2026-02-02T06:10:20.578Z","address":"122 SALISBURY RD, SWAN VIEW","coordinates":{"lat":-31.889327,"lng":116.05434},"settings":{"
+[02-Feb-2026 14:10:22 Australia/Perth] Decoded data keys: manifest
+[02-Feb-2026 14:10:22 Australia/Perth] Has manifest: YES
+[02-Feb-2026 14:10:23 Australia/Perth] Processing vegetation plots: 3 plots found
+[02-Feb-2026 14:10:23 Australia/Perth] Processing plot 1
+[02-Feb-2026 14:10:23 Australia/Perth] Processing plot 2
+[02-Feb-2026 14:10:23 Australia/Perth] Processing plot 3
+[02-Feb-2026 14:10:23 Australia/Perth] Total plots processed: 3, Total plots in array: 3
+[02-Feb-2026 14:10:23 Australia/Perth] Final plot count after filling: 6
+[02-Feb-2026 21:18:29 Australia/Perth] === SAVE PROJECT DEBUG ===
+[02-Feb-2026 21:18:29 Australia/Perth] Input length: 136930 bytes
+[02-Feb-2026 21:18:29 Australia/Perth] Input preview: {"manifest":{"projectName":"8_FRASER_DR__GREENMOUNT","generatedAt":"2026-02-02T13:18:27.856Z","address":"8 FRASER DR, GREENMOUNT","coordinates":{"lat":-31.899965,"lng":116.046587},"settings":{"minLotA
+[02-Feb-2026 21:18:29 Australia/Perth] Decoded data keys: manifest
+[02-Feb-2026 21:18:29 Australia/Perth] Has manifest: YES
+[02-Feb-2026 21:18:33 Australia/Perth] Processing vegetation plots: 5 plots found
+[02-Feb-2026 21:18:33 Australia/Perth] Processing plot 1
+[02-Feb-2026 21:18:33 Australia/Perth] Processing plot 2
+[02-Feb-2026 21:18:33 Australia/Perth] Processing plot 3
+[02-Feb-2026 21:18:33 Australia/Perth] Processing plot 4
+[02-Feb-2026 21:18:33 Australia/Perth] Processing plot 5
+[02-Feb-2026 21:18:33 Australia/Perth] Total plots processed: 5, Total plots in array: 5
+[02-Feb-2026 21:18:33 Australia/Perth] Final plot count after filling: 6
+[03-Feb-2026 09:15:22 Australia/Perth] === SAVE PROJECT DEBUG ===
+[03-Feb-2026 09:15:22 Australia/Perth] Input length: 108967 bytes
+[03-Feb-2026 09:15:22 Australia/Perth] Input preview: {"manifest":{"projectName":"9_BALMAIN_RD__GREENMOUNT","generatedAt":"2026-02-03T01:15:22.240Z","address":"9 BALMAIN RD, GREENMOUNT","coordinates":{"lat":-31.897051,"lng":116.040708},"settings":{"minLo
+[03-Feb-2026 09:15:22 Australia/Perth] Decoded data keys: manifest
+[03-Feb-2026 09:15:22 Australia/Perth] Has manifest: YES
+[03-Feb-2026 09:15:31 Australia/Perth] Processing vegetation plots: 6 plots found
+[03-Feb-2026 09:15:31 Australia/Perth] Processing plot 1
+[03-Feb-2026 09:15:31 Australia/Perth] Processing plot 2
+[03-Feb-2026 09:15:31 Australia/Perth] Processing plot 3
+[03-Feb-2026 09:15:31 Australia/Perth] Processing plot 4
+[03-Feb-2026 09:15:31 Australia/Perth] Processing plot 5
+[03-Feb-2026 09:15:31 Australia/Perth] Processing plot 6
+[03-Feb-2026 09:15:31 Australia/Perth] Total plots processed: 6, Total plots in array: 6
+[03-Feb-2026 09:15:31 Australia/Perth] Final plot count after filling: 6
+[03-Feb-2026 09:57:03 Australia/Perth] === SAVE PROJECT DEBUG ===
+[03-Feb-2026 09:57:03 Australia/Perth] Input length: 118922 bytes
+[03-Feb-2026 09:57:03 Australia/Perth] Input preview: {"manifest":{"projectName":"12_PYRMONT_PL__GREENMOUNT","generatedAt":"2026-02-03T01:57:03.333Z","address":"12 PYRMONT PL, GREENMOUNT","coordinates":{"lat":-31.89739,"lng":116.040634},"settings":{"minL
+[03-Feb-2026 09:57:03 Australia/Perth] Decoded data keys: manifest
+[03-Feb-2026 09:57:03 Australia/Perth] Has manifest: YES
+[03-Feb-2026 10:03:49 Australia/Perth] PHP Parse error:  Unmatched '}' in /home/learning/easyai.com.au/bal/generate_report_data.php on line 363
+[03-Feb-2026 10:04:07 Australia/Perth] === SAVE PROJECT DEBUG ===
+[03-Feb-2026 10:04:07 Australia/Perth] Input length: 118922 bytes
+[03-Feb-2026 10:04:07 Australia/Perth] Input preview: {"manifest":{"projectName":"12_PYRMONT_PL__GREENMOUNT","generatedAt":"2026-02-03T02:04:04.498Z","address":"12 PYRMONT PL, GREENMOUNT","coordinates":{"lat":-31.89739,"lng":116.040634},"settings":{"minL
+[03-Feb-2026 10:04:07 Australia/Perth] Decoded data keys: manifest
+[03-Feb-2026 10:04:07 Australia/Perth] Has manifest: YES
+[03-Feb-2026 10:04:07 Australia/Perth] PHP Parse error:  Unmatched '}' in /home/learning/easyai.com.au/bal/generate_report_data.php on line 363
+[03-Feb-2026 10:04:20 Australia/Perth] PHP Parse error:  Unmatched '}' in /home/learning/easyai.com.au/bal/generate_report_data.php on line 363
+[03-Feb-2026 10:07:16 Australia/Perth] Processing vegetation plots: 5 plots found
+[03-Feb-2026 10:07:16 Australia/Perth] Processing plot 1
+[03-Feb-2026 10:07:16 Australia/Perth] Plot 1 has 13 photos
+[03-Feb-2026 10:07:16 Australia/Perth]   - Photo 1 (ref: jcKtQDlQMDJ7seKd3hTIfQ)
+[03-Feb-2026 10:07:16 Australia/Perth]   - Photo 2 (ref: dBOm4wl-0ZA-FcpdlR_aeQ)
+[03-Feb-2026 10:07:16 Australia/Perth]   - Photo 3 (ref: VrtGDC3XQB1_jsaJ70cSCg)
+[03-Feb-2026 10:07:16 Australia/Perth]   - Photo 4 (ref: Gx0Cw0Oe3_y4a4ExxQChbg)
+[03-Feb-2026 10:07:16 Australia/Perth]   - Photo 5 (ref: XEFaMouv7V1FSELlbm7PRA)
+[03-Feb-2026 10:07:16 Australia/Perth]   - Photo 6 (ref: XvsBcbbqu_518dnHoCjmrg)
+[03-Feb-2026 10:07:16 Australia/Perth]   - Photo 7 (ref: Wocal5lR8OA7BaNUwRfiqQ)
+[03-Feb-2026 10:07:16 Australia/Perth]   - Photo 8 (ref: CgVRv1L7HO7zKEmj1X0Ziw)
+[03-Feb-2026 10:07:16 Australia/Perth]   - Photo 9 (ref: rM3yhCZAXQkjqki9FjkbuA)
+[03-Feb-2026 10:07:16 Australia/Perth]   - Photo 10 (ref: 7QgkYMatDhEma3qtRnmI4w)
+[03-Feb-2026 10:07:16 Australia/Perth]   - Photo 11 (ref: hJYy14AEBQREOEBlR9RwPA)
+[03-Feb-2026 10:07:16 Australia/Perth]   - Photo 12 (ref: QDVB1CiaRf657N71s6lNyg)
+[03-Feb-2026 10:07:16 Australia/Perth]   - Photo 13 (ref: 8dOD4N8C-h4n9QDfilqaIw)
+[03-Feb-2026 10:07:16 Australia/Perth] Plot 1 photo numbers: 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13
+[03-Feb-2026 10:07:16 Australia/Perth] Processing plot 2
+[03-Feb-2026 10:07:16 Australia/Perth] Plot 2 has 13 photos
+[03-Feb-2026 10:07:16 Australia/Perth]   - Photo 1 (ref: jcKtQDlQMDJ7seKd3hTIfQ)
+[03-Feb-2026 10:07:16 Australia/Perth]   - Photo 2 (ref: dBOm4wl-0ZA-FcpdlR_aeQ)
+[03-Feb-2026 10:07:16 Australia/Perth]   - Photo 3 (ref: VrtGDC3XQB1_jsaJ70cSCg)
+[03-Feb-2026 10:07:16 Australia/Perth]   - Photo 4 (ref: Gx0Cw0Oe3_y4a4ExxQChbg)
+[03-Feb-2026 10:07:16 Australia/Perth]   - Photo 5 (ref: XEFaMouv7V1FSELlbm7PRA)
+[03-Feb-2026 10:07:16 Australia/Perth]   - Photo 6 (ref: XvsBcbbqu_518dnHoCjmrg)
+[03-Feb-2026 10:07:16 Australia/Perth]   - Photo 7 (ref: Wocal5lR8OA7BaNUwRfiqQ)
+[03-Feb-2026 10:07:16 Australia/Perth]   - Photo 8 (ref: CgVRv1L7HO7zKEmj1X0Ziw)
+[03-Feb-2026 10:07:16 Australia/Perth]   - Photo 9 (ref: rM3yhCZAXQkjqki9FjkbuA)
+[03-Feb-2026 10:07:16 Australia/Perth]   - Photo 10 (ref: 7QgkYMatDhEma3qtRnmI4w)
+[03-Feb-2026 10:07:16 Australia/Perth]   - Photo 11 (ref: hJYy14AEBQREOEBlR9RwPA)
+[03-Feb-2026 10:07:16 Australia/Perth]   - Photo 12 (ref: QDVB1CiaRf657N71s6lNyg)
+[03-Feb-2026 10:07:16 Australia/Perth]   - Photo 13 (ref: 8dOD4N8C-h4n9QDfilqaIw)
+[03-Feb-2026 10:07:16 Australia/Perth] Plot 2 photo numbers: 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13
+[03-Feb-2026 10:07:16 Australia/Perth] Processing plot 3
+[03-Feb-2026 10:07:16 Australia/Perth] Plot 3 has 13 photos
+[03-Feb-2026 10:07:16 Australia/Perth]   - Photo 1 (ref: jcKtQDlQMDJ7seKd3hTIfQ)
+[03-Feb-2026 10:07:16 Australia/Perth]   - Photo 2 (ref: dBOm4wl-0ZA-FcpdlR_aeQ)
+[03-Feb-2026 10:07:16 Australia/Perth]   - Photo 3 (ref: VrtGDC3XQB1_jsaJ70cSCg)
+[03-Feb-2026 10:07:16 Australia/Perth]   - Photo 4 (ref: Gx0Cw0Oe3_y4a4ExxQChbg)
+[03-Feb-2026 10:07:16 Australia/Perth]   - Photo 5 (ref: XEFaMouv7V1FSELlbm7PRA)
+[03-Feb-2026 10:07:16 Australia/Perth]   - Photo 6 (ref: XvsBcbbqu_518dnHoCjmrg)
+[03-Feb-2026 10:07:16 Australia/Perth]   - Photo 7 (ref: Wocal5lR8OA7BaNUwRfiqQ)
+[03-Feb-2026 10:07:16 Australia/Perth]   - Photo 8 (ref: CgVRv1L7HO7zKEmj1X0Ziw)
+[03-Feb-2026 10:07:16 Australia/Perth]   - Photo 9 (ref: rM3yhCZAXQkjqki9FjkbuA)
+[03-Feb-2026 10:07:16 Australia/Perth]   - Photo 10 (ref: 7QgkYMatDhEma3qtRnmI4w)
+[03-Feb-2026 10:07:16 Australia/Perth]   - Photo 11 (ref: hJYy14AEBQREOEBlR9RwPA)
+[03-Feb-2026 10:07:16 Australia/Perth]   - Photo 12 (ref: QDVB1CiaRf657N71s6lNyg)
+[03-Feb-2026 10:07:16 Australia/Perth]   - Photo 13 (ref: 8dOD4N8C-h4n9QDfilqaIw)
+[03-Feb-2026 10:07:16 Australia/Perth] Plot 3 photo numbers: 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13
+[03-Feb-2026 10:07:16 Australia/Perth] Processing plot 4
+[03-Feb-2026 10:07:16 Australia/Perth] Plot 4 has 13 photos
+[03-Feb-2026 10:07:16 Australia/Perth]   - Photo 1 (ref: jcKtQDlQMDJ7seKd3hTIfQ)
+[03-Feb-2026 10:07:16 Australia/Perth]   - Photo 2 (ref: dBOm4wl-0ZA-FcpdlR_aeQ)
+[03-Feb-2026 10:07:16 Australia/Perth]   - Photo 3 (ref: VrtGDC3XQB1_jsaJ70cSCg)
+[03-Feb-2026 10:07:16 Australia/Perth]   - Photo 4 (ref: Gx0Cw0Oe3_y4a4ExxQChbg)
+[03-Feb-2026 10:07:16 Australia/Perth]   - Photo 5 (ref: XEFaMouv7V1FSELlbm7PRA)
+[03-Feb-2026 10:07:16 Australia/Perth]   - Photo 6 (ref: XvsBcbbqu_518dnHoCjmrg)
+[03-Feb-2026 10:07:16 Australia/Perth]   - Photo 7 (ref: Wocal5lR8OA7BaNUwRfiqQ)
+[03-Feb-2026 10:07:16 Australia/Perth]   - Photo 8 (ref: CgVRv1L7HO7zKEmj1X0Ziw)
+[03-Feb-2026 10:07:16 Australia/Perth]   - Photo 9 (ref: rM3yhCZAXQkjqki9FjkbuA)
+[03-Feb-2026 10:07:16 Australia/Perth]   - Photo 10 (ref: 7QgkYMatDhEma3qtRnmI4w)
+[03-Feb-2026 10:07:16 Australia/Perth]   - Photo 11 (ref: hJYy14AEBQREOEBlR9RwPA)
+[03-Feb-2026 10:07:16 Australia/Perth]   - Photo 12 (ref: QDVB1CiaRf657N71s6lNyg)
+[03-Feb-2026 10:07:16 Australia/Perth]   - Photo 13 (ref: 8dOD4N8C-h4n9QDfilqaIw)
+[03-Feb-2026 10:07:16 Australia/Perth] Plot 4 photo numbers: 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13
+[03-Feb-2026 10:07:16 Australia/Perth] Processing plot 5
+[03-Feb-2026 10:07:16 Australia/Perth] Plot 5 has 13 photos
+[03-Feb-2026 10:07:16 Australia/Perth]   - Photo 1 (ref: jcKtQDlQMDJ7seKd3hTIfQ)
+[03-Feb-2026 10:07:16 Australia/Perth]   - Photo 2 (ref: dBOm4wl-0ZA-FcpdlR_aeQ)
+[03-Feb-2026 10:07:16 Australia/Perth]   - Photo 3 (ref: VrtGDC3XQB1_jsaJ70cSCg)
+[03-Feb-2026 10:07:16 Australia/Perth]   - Photo 4 (ref: Gx0Cw0Oe3_y4a4ExxQChbg)
+[03-Feb-2026 10:07:16 Australia/Perth]   - Photo 5 (ref: XEFaMouv7V1FSELlbm7PRA)
+[03-Feb-2026 10:07:16 Australia/Perth]   - Photo 6 (ref: XvsBcbbqu_518dnHoCjmrg)
+[03-Feb-2026 10:07:16 Australia/Perth]   - Photo 7 (ref: Wocal5lR8OA7BaNUwRfiqQ)
+[03-Feb-2026 10:07:16 Australia/Perth]   - Photo 8 (ref: CgVRv1L7HO7zKEmj1X0Ziw)
+[03-Feb-2026 10:07:16 Australia/Perth]   - Photo 9 (ref: rM3yhCZAXQkjqki9FjkbuA)
+[03-Feb-2026 10:07:16 Australia/Perth]   - Photo 10 (ref: 7QgkYMatDhEma3qtRnmI4w)
+[03-Feb-2026 10:07:16 Australia/Perth]   - Photo 11 (ref: hJYy14AEBQREOEBlR9RwPA)
+[03-Feb-2026 10:07:16 Australia/Perth]   - Photo 12 (ref: QDVB1CiaRf657N71s6lNyg)
+[03-Feb-2026 10:07:16 Australia/Perth]   - Photo 13 (ref: 8dOD4N8C-h4n9QDfilqaIw)
+[03-Feb-2026 10:07:16 Australia/Perth] Plot 5 photo numbers: 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13
+[03-Feb-2026 10:07:16 Australia/Perth] Total plots processed: 5, Total plots in array: 5
+[03-Feb-2026 10:07:16 Australia/Perth] Final plot count after filling: 6
+[03-Feb-2026 10:15:48 Australia/Perth] === SAVE PROJECT DEBUG ===
+[03-Feb-2026 10:15:48 Australia/Perth] Input length: 162644 bytes
+[03-Feb-2026 10:15:48 Australia/Perth] Input preview: {"manifest":{"projectName":"5_ARUNDLE_AV__GREENMOUNT","generatedAt":"2026-02-03T02:15:48.093Z","address":"5 ARUNDLE AV, GREENMOUNT","coordinates":{"lat":-31.900219,"lng":116.046224},"settings":{"minLo
+[03-Feb-2026 10:15:48 Australia/Perth] Decoded data keys: manifest
+[03-Feb-2026 10:15:48 Australia/Perth] Has manifest: YES
+[03-Feb-2026 10:16:02 Australia/Perth] Processing vegetation plots: 10 plots found
+[03-Feb-2026 10:16:02 Australia/Perth] Processing plot 1
+[03-Feb-2026 10:16:02 Australia/Perth] Processing plot 2
+[03-Feb-2026 10:16:02 Australia/Perth] Processing plot 3
+[03-Feb-2026 10:16:02 Australia/Perth] Processing plot 4
+[03-Feb-2026 10:16:02 Australia/Perth] Processing plot 5
+[03-Feb-2026 10:16:02 Australia/Perth] Processing plot 6
+[03-Feb-2026 10:16:02 Australia/Perth] Total plots processed: 6, Total plots in array: 6
+[03-Feb-2026 10:16:02 Australia/Perth] Final plot count after filling: 6
+[03-Feb-2026 10:30:03 Australia/Perth] === SAVE PROJECT DEBUG ===
+[03-Feb-2026 10:30:03 Australia/Perth] Input length: 113428 bytes
+[03-Feb-2026 10:30:03 Australia/Perth] Input preview: {"manifest":{"projectName":"18_ARUNDLE_AV__GREENMOUNT","generatedAt":"2026-02-03T02:30:02.881Z","address":"18 ARUNDLE AV, GREENMOUNT","coordinates":{"lat":-31.90135,"lng":116.04742},"settings":{"minLo
+[03-Feb-2026 10:30:03 Australia/Perth] Decoded data keys: manifest
+[03-Feb-2026 10:30:03 Australia/Perth] Has manifest: YES
+[03-Feb-2026 10:30:07 Australia/Perth] Processing vegetation plots: 7 plots found
+[03-Feb-2026 10:30:07 Australia/Perth] Processing plot 1
+[03-Feb-2026 10:30:07 Australia/Perth] Plot 1 has 12 photos
+[03-Feb-2026 10:30:07 Australia/Perth]   - Photo 1 (ref: rEyZ8f9I7sSw9LxzzWBLsQ)
+[03-Feb-2026 10:30:07 Australia/Perth]   - Photo 2 (ref: C7Cy8pyEY551gWhjWYCmTQ)
+[03-Feb-2026 10:30:07 Australia/Perth]   - Photo 3 (ref: lLF-kqcXFLwP1zV7ylYVnw)
+[03-Feb-2026 10:30:07 Australia/Perth]   - Photo 4 (ref: dEe5k9GabCBQc98Z5jFA6g)
+[03-Feb-2026 10:30:07 Australia/Perth]   - Photo 5 (ref: eYGiESt6Dx5VQ2PYoc15Cw)
+[03-Feb-2026 10:30:07 Australia/Perth]   - Photo 6 (ref: UsdNWGpAOg6bHUyJQqxwrQ)
+[03-Feb-2026 10:30:07 Australia/Perth]   - Photo 7 (ref: T_DBqsbO6ot8vNMtRv_oig)
+[03-Feb-2026 10:30:07 Australia/Perth]   - Photo 8 (ref: aN3AoTlGXTAZBZekvZ_EhA)
+[03-Feb-2026 10:30:07 Australia/Perth]   - Photo 9 (ref: ABZW-3TpSOvsJmeow42VKQ)
+[03-Feb-2026 10:30:07 Australia/Perth]   - Photo 10 (ref: jLOGgMmGvPq7hjvCEr8NzQ)
+[03-Feb-2026 10:30:07 Australia/Perth]   - Photo 11 (ref: gHI9-HeW44-eVQAUB2HP7A)
+[03-Feb-2026 10:30:07 Australia/Perth]   - Photo 12 (ref: RyCnHwpW9bv7vFQnaXx7DA)
+[03-Feb-2026 10:30:07 Australia/Perth] Plot 1 photo numbers: 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12
+[03-Feb-2026 10:30:07 Australia/Perth] Processing plot 2
+[03-Feb-2026 10:30:07 Australia/Perth] Plot 2 has 12 photos
+[03-Feb-2026 10:30:07 Australia/Perth]   - Photo 1 (ref: rEyZ8f9I7sSw9LxzzWBLsQ)
+[03-Feb-2026 10:30:07 Australia/Perth]   - Photo 2 (ref: C7Cy8pyEY551gWhjWYCmTQ)
+[03-Feb-2026 10:30:07 Australia/Perth]   - Photo 3 (ref: lLF-kqcXFLwP1zV7ylYVnw)
+[03-Feb-2026 10:30:07 Australia/Perth]   - Photo 4 (ref: dEe5k9GabCBQc98Z5jFA6g)
+[03-Feb-2026 10:30:07 Australia/Perth]   - Photo 5 (ref: eYGiESt6Dx5VQ2PYoc15Cw)
+[03-Feb-2026 10:30:07 Australia/Perth]   - Photo 6 (ref: UsdNWGpAOg6bHUyJQqxwrQ)
+[03-Feb-2026 10:30:07 Australia/Perth]   - Photo 7 (ref: T_DBqsbO6ot8vNMtRv_oig)
+[03-Feb-2026 10:30:07 Australia/Perth]   - Photo 8 (ref: aN3AoTlGXTAZBZekvZ_EhA)
+[03-Feb-2026 10:30:07 Australia/Perth]   - Photo 9 (ref: ABZW-3TpSOvsJmeow42VKQ)
+[03-Feb-2026 10:30:07 Australia/Perth]   - Photo 10 (ref: jLOGgMmGvPq7hjvCEr8NzQ)
+[03-Feb-2026 10:30:07 Australia/Perth]   - Photo 11 (ref: gHI9-HeW44-eVQAUB2HP7A)
+[03-Feb-2026 10:30:07 Australia/Perth]   - Photo 12 (ref: RyCnHwpW9bv7vFQnaXx7DA)
+[03-Feb-2026 10:30:07 Australia/Perth] Plot 2 photo numbers: 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12
+[03-Feb-2026 10:30:07 Australia/Perth] Processing plot 3
+[03-Feb-2026 10:30:07 Australia/Perth] Plot 3 has 12 photos
+[03-Feb-2026 10:30:07 Australia/Perth]   - Photo 1 (ref: rEyZ8f9I7sSw9LxzzWBLsQ)
+[03-Feb-2026 10:30:07 Australia/Perth]   - Photo 2 (ref: C7Cy8pyEY551gWhjWYCmTQ)
+[03-Feb-2026 10:30:07 Australia/Perth]   - Photo 3 (ref: lLF-kqcXFLwP1zV7ylYVnw)
+[03-Feb-2026 10:30:07 Australia/Perth]   - Photo 4 (ref: dEe5k9GabCBQc98Z5jFA6g)
+[03-Feb-2026 10:30:07 Australia/Perth]   - Photo 5 (ref: eYGiESt6Dx5VQ2PYoc15Cw)
+[03-Feb-2026 10:30:07 Australia/Perth]   - Photo 6 (ref: UsdNWGpAOg6bHUyJQqxwrQ)
+[03-Feb-2026 10:30:07 Australia/Perth]   - Photo 7 (ref: T_DBqsbO6ot8vNMtRv_oig)
+[03-Feb-2026 10:30:07 Australia/Perth]   - Photo 8 (ref: aN3AoTlGXTAZBZekvZ_EhA)
+[03-Feb-2026 10:30:07 Australia/Perth]   - Photo 9 (ref: ABZW-3TpSOvsJmeow42VKQ)
+[03-Feb-2026 10:30:07 Australia/Perth]   - Photo 10 (ref: jLOGgMmGvPq7hjvCEr8NzQ)
+[03-Feb-2026 10:30:07 Australia/Perth]   - Photo 11 (ref: gHI9-HeW44-eVQAUB2HP7A)
+[03-Feb-2026 10:30:07 Australia/Perth]   - Photo 12 (ref: RyCnHwpW9bv7vFQnaXx7DA)
+[03-Feb-2026 10:30:07 Australia/Perth] Plot 3 photo numbers: 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12
+[03-Feb-2026 10:30:07 Australia/Perth] Processing plot 4
+[03-Feb-2026 10:30:07 Australia/Perth] Plot 4 has 12 photos
+[03-Feb-2026 10:30:07 Australia/Perth]   - Photo 1 (ref: rEyZ8f9I7sSw9LxzzWBLsQ)
+[03-Feb-2026 10:30:07 Australia/Perth]   - Photo 2 (ref: C7Cy8pyEY551gWhjWYCmTQ)
+[03-Feb-2026 10:30:07 Australia/Perth]   - Photo 3 (ref: lLF-kqcXFLwP1zV7ylYVnw)
+[03-Feb-2026 10:30:07 Australia/Perth]   - Photo 4 (ref: dEe5k9GabCBQc98Z5jFA6g)
+[03-Feb-2026 10:30:07 Australia/Perth]   - Photo 5 (ref: eYGiESt6Dx5VQ2PYoc15Cw)
+[03-Feb-2026 10:30:07 Australia/Perth]   - Photo 6 (ref: UsdNWGpAOg6bHUyJQqxwrQ)
+[03-Feb-2026 10:30:07 Australia/Perth]   - Photo 7 (ref: T_DBqsbO6ot8vNMtRv_oig)
+[03-Feb-2026 10:30:07 Australia/Perth]   - Photo 8 (ref: aN3AoTlGXTAZBZekvZ_EhA)
+[03-Feb-2026 10:30:07 Australia/Perth]   - Photo 9 (ref: ABZW-3TpSOvsJmeow42VKQ)
+[03-Feb-2026 10:30:07 Australia/Perth]   - Photo 10 (ref: jLOGgMmGvPq7hjvCEr8NzQ)
+[03-Feb-2026 10:30:07 Australia/Perth]   - Photo 11 (ref: gHI9-HeW44-eVQAUB2HP7A)
+[03-Feb-2026 10:30:07 Australia/Perth]   - Photo 12 (ref: RyCnHwpW9bv7vFQnaXx7DA)
+[03-Feb-2026 10:30:07 Australia/Perth] Plot 4 photo numbers: 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12
+[03-Feb-2026 10:30:07 Australia/Perth] Processing plot 5
+[03-Feb-2026 10:30:07 Australia/Perth] Plot 5 has 12 photos
+[03-Feb-2026 10:30:07 Australia/Perth]   - Photo 1 (ref: rEyZ8f9I7sSw9LxzzWBLsQ)
+[03-Feb-2026 10:30:07 Australia/Perth]   - Photo 2 (ref: C7Cy8pyEY551gWhjWYCmTQ)
+[03-Feb-2026 10:30:07 Australia/Perth]   - Photo 3 (ref: lLF-kqcXFLwP1zV7ylYVnw)
+[03-Feb-2026 10:30:07 Australia/Perth]   - Photo 4 (ref: dEe5k9GabCBQc98Z5jFA6g)
+[03-Feb-2026 10:30:07 Australia/Perth]   - Photo 5 (ref: eYGiESt6Dx5VQ2PYoc15Cw)
+[03-Feb-2026 10:30:07 Australia/Perth]   - Photo 6 (ref: UsdNWGpAOg6bHUyJQqxwrQ)
+[03-Feb-2026 10:30:07 Australia/Perth]   - Photo 7 (ref: T_DBqsbO6ot8vNMtRv_oig)
+[03-Feb-2026 10:30:07 Australia/Perth]   - Photo 8 (ref: aN3AoTlGXTAZBZekvZ_EhA)
+[03-Feb-2026 10:30:07 Australia/Perth]   - Photo 9 (ref: ABZW-3TpSOvsJmeow42VKQ)
+[03-Feb-2026 10:30:07 Australia/Perth]   - Photo 10 (ref: jLOGgMmGvPq7hjvCEr8NzQ)
+[03-Feb-2026 10:30:07 Australia/Perth]   - Photo 11 (ref: gHI9-HeW44-eVQAUB2HP7A)
+[03-Feb-2026 10:30:07 Australia/Perth]   - Photo 12 (ref: RyCnHwpW9bv7vFQnaXx7DA)
+[03-Feb-2026 10:30:07 Australia/Perth] Plot 5 photo numbers: 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12
+[03-Feb-2026 10:30:07 Australia/Perth] Processing plot 6
+[03-Feb-2026 10:30:07 Australia/Perth] Plot 6 has 12 photos
+[03-Feb-2026 10:30:07 Australia/Perth]   - Photo 1 (ref: rEyZ8f9I7sSw9LxzzWBLsQ)
+[03-Feb-2026 10:30:07 Australia/Perth]   - Photo 2 (ref: C7Cy8pyEY551gWhjWYCmTQ)
+[03-Feb-2026 10:30:07 Australia/Perth]   - Photo 3 (ref: lLF-kqcXFLwP1zV7ylYVnw)
+[03-Feb-2026 10:30:07 Australia/Perth]   - Photo 4 (ref: dEe5k9GabCBQc98Z5jFA6g)
+[03-Feb-2026 10:30:07 Australia/Perth]   - Photo 5 (ref: eYGiESt6Dx5VQ2PYoc15Cw)
+[03-Feb-2026 10:30:07 Australia/Perth]   - Photo 6 (ref: UsdNWGpAOg6bHUyJQqxwrQ)
+[03-Feb-2026 10:30:07 Australia/Perth]   - Photo 7 (ref: T_DBqsbO6ot8vNMtRv_oig)
+[03-Feb-2026 10:30:07 Australia/Perth]   - Photo 8 (ref: aN3AoTlGXTAZBZekvZ_EhA)
+[03-Feb-2026 10:30:07 Australia/Perth]   - Photo 9 (ref: ABZW-3TpSOvsJmeow42VKQ)
+[03-Feb-2026 10:30:07 Australia/Perth]   - Photo 10 (ref: jLOGgMmGvPq7hjvCEr8NzQ)
+[03-Feb-2026 10:30:07 Australia/Perth]   - Photo 11 (ref: gHI9-HeW44-eVQAUB2HP7A)
+[03-Feb-2026 10:30:07 Australia/Perth]   - Photo 12 (ref: RyCnHwpW9bv7vFQnaXx7DA)
+[03-Feb-2026 10:30:07 Australia/Perth] Plot 6 photo numbers: 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12
+[03-Feb-2026 10:30:07 Australia/Perth] Total plots processed: 6, Total plots in array: 6
+[03-Feb-2026 10:30:07 Australia/Perth] Final plot count after filling: 6
+[03-Feb-2026 11:19:44 Australia/Perth] === SAVE PROJECT DEBUG ===
+[03-Feb-2026 11:19:44 Australia/Perth] Input length: 228136 bytes
+[03-Feb-2026 11:19:44 Australia/Perth] Input preview: {"manifest":{"projectName":"4_FRASER_DR__GREENMOUNT","generatedAt":"2026-02-03T03:19:42.970Z","address":"4 FRASER DR, GREENMOUNT","coordinates":{"lat":-31.899757,"lng":116.046276},"settings":{"minLotA
+[03-Feb-2026 11:19:44 Australia/Perth] Decoded data keys: manifest
+[03-Feb-2026 11:19:44 Australia/Perth] Has manifest: YES
+[03-Feb-2026 11:21:02 Australia/Perth] === SAVE PROJECT DEBUG ===
+[03-Feb-2026 11:21:02 Australia/Perth] Input length: 323535 bytes
+[03-Feb-2026 11:21:02 Australia/Perth] Input preview: {"manifest":{"projectName":"18_ARUNDLE_AV__GREENMOUNT","generatedAt":"2026-02-03T03:21:00.949Z","address":"18 ARUNDLE AV, GREENMOUNT","coordinates":{"lat":-31.90135,"lng":116.04742},"settings":{"minLo
+[03-Feb-2026 11:21:02 Australia/Perth] Decoded data keys: manifest
+[03-Feb-2026 11:21:02 Australia/Perth] Has manifest: YES
+[03-Feb-2026 11:29:32 Australia/Perth] === SAVE PROJECT DEBUG ===
+[03-Feb-2026 11:29:32 Australia/Perth] Input length: 86529 bytes
+[03-Feb-2026 11:29:32 Australia/Perth] Input preview: {"manifest":{"projectName":"18_ARUNDLE_AV__GREENMOUNT","generatedAt":"2026-02-03T03:29:31.067Z","address":"18 ARUNDLE AV, GREENMOUNT","coordinates":{"lat":-31.90135,"lng":116.04742},"settings":{"minLo
+[03-Feb-2026 11:29:32 Australia/Perth] Decoded data keys: manifest
+[03-Feb-2026 11:29:32 Australia/Perth] Has manifest: YES
+[03-Feb-2026 11:29:40 Australia/Perth] === SAVE PROJECT DEBUG ===
+[03-Feb-2026 11:29:40 Australia/Perth] Input length: 113428 bytes
+[03-Feb-2026 11:29:40 Australia/Perth] Input preview: {"manifest":{"projectName":"18_ARUNDLE_AV__GREENMOUNT","generatedAt":"2026-02-03T03:29:39.669Z","address":"18 ARUNDLE AV, GREENMOUNT","coordinates":{"lat":-31.90135,"lng":116.04742},"settings":{"minLo
+[03-Feb-2026 11:29:40 Australia/Perth] Decoded data keys: manifest
+[03-Feb-2026 11:29:40 Australia/Perth] Has manifest: YES
+[03-Feb-2026 15:02:47 Australia/Perth] === SAVE PROJECT DEBUG ===
+[03-Feb-2026 15:02:47 Australia/Perth] Input length: 120924 bytes
+[03-Feb-2026 15:02:47 Australia/Perth] Input preview: {"manifest":{"projectName":"12_ARUNDLE_AV__GREENMOUNT","generatedAt":"2026-02-03T07:02:45.046Z","address":"12 ARUNDLE AV, GREENMOUNT","coordinates":{"lat":-31.901095,"lng":116.046845},"settings":{"min
+[03-Feb-2026 15:02:47 Australia/Perth] Decoded data keys: manifest
+[03-Feb-2026 15:02:47 Australia/Perth] Has manifest: YES
+[03-Feb-2026 15:02:51 Australia/Perth] Processing vegetation plots: 8 plots found
+[03-Feb-2026 15:02:51 Australia/Perth] Processing plot 1
+[03-Feb-2026 15:02:51 Australia/Perth] Plot 1 has 10 photos
+[03-Feb-2026 15:02:51 Australia/Perth]   - Photo 1 (ref: oyPtvrJT8pdVUJSV_RHJgg)
+[03-Feb-2026 15:02:51 Australia/Perth]   - Photo 2 (ref: zKhm-vVvl3F0ASjY18knng)
+[03-Feb-2026 15:02:51 Australia/Perth]   - Photo 3 (ref: LICxjDd9AT6cPkaW9OOKMg)
+[03-Feb-2026 15:02:51 Australia/Perth]   - Photo 4 (ref: 24UPb54_pwDFYbW_AGbbAg)
+[03-Feb-2026 15:02:51 Australia/Perth]   - Photo 5 (ref: aN3AoTlGXTAZBZekvZ_EhA)
+[03-Feb-2026 15:02:51 Australia/Perth]   - Photo 6 (ref: ABZW-3TpSOvsJmeow42VKQ)
+[03-Feb-2026 15:02:51 Australia/Perth]   - Photo 7 (ref: IaLY5gACl8dGg4WLo5TcUw)
+[03-Feb-2026 15:02:51 Australia/Perth]   - Photo 8 (ref: YGvyzO07zNnSm0Jk1xSBKw)
+[03-Feb-2026 15:02:51 Australia/Perth]   - Photo 9 (ref: RyCnHwpW9bv7vFQnaXx7DA)
+[03-Feb-2026 15:02:51 Australia/Perth]   - Photo 10 (ref: dGQPETwp35SHfRJqDZz6wQ)
+[03-Feb-2026 15:02:51 Australia/Perth] Plot 1 photo numbers: 1, 2, 3, 4, 5, 6, 7, 8, 9, 10
+[03-Feb-2026 15:02:51 Australia/Perth] Processing plot 2
+[03-Feb-2026 15:02:51 Australia/Perth] Plot 2 has 10 photos
+[03-Feb-2026 15:02:51 Australia/Perth]   - Photo 1 (ref: oyPtvrJT8pdVUJSV_RHJgg)
+[03-Feb-2026 15:02:51 Australia/Perth]   - Photo 2 (ref: zKhm-vVvl3F0ASjY18knng)
+[03-Feb-2026 15:02:51 Australia/Perth]   - Photo 3 (ref: LICxjDd9AT6cPkaW9OOKMg)
+[03-Feb-2026 15:02:51 Australia/Perth]   - Photo 4 (ref: 24UPb54_pwDFYbW_AGbbAg)
+[03-Feb-2026 15:02:51 Australia/Perth]   - Photo 5 (ref: aN3AoTlGXTAZBZekvZ_EhA)
+[03-Feb-2026 15:02:51 Australia/Perth]   - Photo 6 (ref: ABZW-3TpSOvsJmeow42VKQ)
+[03-Feb-2026 15:02:51 Australia/Perth]   - Photo 7 (ref: IaLY5gACl8dGg4WLo5TcUw)
+[03-Feb-2026 15:02:51 Australia/Perth]   - Photo 8 (ref: YGvyzO07zNnSm0Jk1xSBKw)
+[03-Feb-2026 15:02:51 Australia/Perth]   - Photo 9 (ref: RyCnHwpW9bv7vFQnaXx7DA)
+[03-Feb-2026 15:02:51 Australia/Perth]   - Photo 10 (ref: dGQPETwp35SHfRJqDZz6wQ)
+[03-Feb-2026 15:02:51 Australia/Perth] Plot 2 photo numbers: 1, 2, 3, 4, 5, 6, 7, 8, 9, 10
+[03-Feb-2026 15:02:51 Australia/Perth] Processing plot 3
+[03-Feb-2026 15:02:51 Australia/Perth] Plot 3 has 10 photos
+[03-Feb-2026 15:02:51 Australia/Perth]   - Photo 1 (ref: oyPtvrJT8pdVUJSV_RHJgg)
+[03-Feb-2026 15:02:51 Australia/Perth]   - Photo 2 (ref: zKhm-vVvl3F0ASjY18knng)
+[03-Feb-2026 15:02:51 Australia/Perth]   - Photo 3 (ref: LICxjDd9AT6cPkaW9OOKMg)
+[03-Feb-2026 15:02:51 Australia/Perth]   - Photo 4 (ref: 24UPb54_pwDFYbW_AGbbAg)
+[03-Feb-2026 15:02:51 Australia/Perth]   - Photo 5 (ref: aN3AoTlGXTAZBZekvZ_EhA)
+[03-Feb-2026 15:02:51 Australia/Perth]   - Photo 6 (ref: ABZW-3TpSOvsJmeow42VKQ)
+[03-Feb-2026 15:02:51 Australia/Perth]   - Photo 7 (ref: IaLY5gACl8dGg4WLo5TcUw)
+[03-Feb-2026 15:02:51 Australia/Perth]   - Photo 8 (ref: YGvyzO07zNnSm0Jk1xSBKw)
+[03-Feb-2026 15:02:51 Australia/Perth]   - Photo 9 (ref: RyCnHwpW9bv7vFQnaXx7DA)
+[03-Feb-2026 15:02:51 Australia/Perth]   - Photo 10 (ref: dGQPETwp35SHfRJqDZz6wQ)
+[03-Feb-2026 15:02:51 Australia/Perth] Plot 3 photo numbers: 1, 2, 3, 4, 5, 6, 7, 8, 9, 10
+[03-Feb-2026 15:02:51 Australia/Perth] Processing plot 4
+[03-Feb-2026 15:02:51 Australia/Perth] Plot 4 has 10 photos
+[03-Feb-2026 15:02:51 Australia/Perth]   - Photo 1 (ref: oyPtvrJT8pdVUJSV_RHJgg)
+[03-Feb-2026 15:02:51 Australia/Perth]   - Photo 2 (ref: zKhm-vVvl3F0ASjY18knng)
+[03-Feb-2026 15:02:51 Australia/Perth]   - Photo 3 (ref: LICxjDd9AT6cPkaW9OOKMg)
+[03-Feb-2026 15:02:51 Australia/Perth]   - Photo 4 (ref: 24UPb54_pwDFYbW_AGbbAg)
+[03-Feb-2026 15:02:51 Australia/Perth]   - Photo 5 (ref: aN3AoTlGXTAZBZekvZ_EhA)
+[03-Feb-2026 15:02:51 Australia/Perth]   - Photo 6 (ref: ABZW-3TpSOvsJmeow42VKQ)
+[03-Feb-2026 15:02:51 Australia/Perth]   - Photo 7 (ref: IaLY5gACl8dGg4WLo5TcUw)
+[03-Feb-2026 15:02:51 Australia/Perth]   - Photo 8 (ref: YGvyzO07zNnSm0Jk1xSBKw)
+[03-Feb-2026 15:02:51 Australia/Perth]   - Photo 9 (ref: RyCnHwpW9bv7vFQnaXx7DA)
+[03-Feb-2026 15:02:51 Australia/Perth]   - Photo 10 (ref: dGQPETwp35SHfRJqDZz6wQ)
+[03-Feb-2026 15:02:51 Australia/Perth] Plot 4 photo numbers: 1, 2, 3, 4, 5, 6, 7, 8, 9, 10
+[03-Feb-2026 15:02:51 Australia/Perth] Processing plot 5
+[03-Feb-2026 15:02:51 Australia/Perth] Plot 5 has 10 photos
+[03-Feb-2026 15:02:51 Australia/Perth]   - Photo 1 (ref: oyPtvrJT8pdVUJSV_RHJgg)
+[03-Feb-2026 15:02:51 Australia/Perth]   - Photo 2 (ref: zKhm-vVvl3F0ASjY18knng)
+[03-Feb-2026 15:02:51 Australia/Perth]   - Photo 3 (ref: LICxjDd9AT6cPkaW9OOKMg)
+[03-Feb-2026 15:02:51 Australia/Perth]   - Photo 4 (ref: 24UPb54_pwDFYbW_AGbbAg)
+[03-Feb-2026 15:02:51 Australia/Perth]   - Photo 5 (ref: aN3AoTlGXTAZBZekvZ_EhA)
+[03-Feb-2026 15:02:51 Australia/Perth]   - Photo 6 (ref: ABZW-3TpSOvsJmeow42VKQ)
+[03-Feb-2026 15:02:51 Australia/Perth]   - Photo 7 (ref: IaLY5gACl8dGg4WLo5TcUw)
+[03-Feb-2026 15:02:51 Australia/Perth]   - Photo 8 (ref: YGvyzO07zNnSm0Jk1xSBKw)
+[03-Feb-2026 15:02:51 Australia/Perth]   - Photo 9 (ref: RyCnHwpW9bv7vFQnaXx7DA)
+[03-Feb-2026 15:02:51 Australia/Perth]   - Photo 10 (ref: dGQPETwp35SHfRJqDZz6wQ)
+[03-Feb-2026 15:02:51 Australia/Perth] Plot 5 photo numbers: 1, 2, 3, 4, 5, 6, 7, 8, 9, 10
+[03-Feb-2026 15:02:51 Australia/Perth] Processing plot 6
+[03-Feb-2026 15:02:51 Australia/Perth] Plot 6 has 10 photos
+[03-Feb-2026 15:02:51 Australia/Perth]   - Photo 1 (ref: oyPtvrJT8pdVUJSV_RHJgg)
+[03-Feb-2026 15:02:51 Australia/Perth]   - Photo 2 (ref: zKhm-vVvl3F0ASjY18knng)
+[03-Feb-2026 15:02:51 Australia/Perth]   - Photo 3 (ref: LICxjDd9AT6cPkaW9OOKMg)
+[03-Feb-2026 15:02:51 Australia/Perth]   - Photo 4 (ref: 24UPb54_pwDFYbW_AGbbAg)
+[03-Feb-2026 15:02:51 Australia/Perth]   - Photo 5 (ref: aN3AoTlGXTAZBZekvZ_EhA)
+[03-Feb-2026 15:02:51 Australia/Perth]   - Photo 6 (ref: ABZW-3TpSOvsJmeow42VKQ)
+[03-Feb-2026 15:02:51 Australia/Perth]   - Photo 7 (ref: IaLY5gACl8dGg4WLo5TcUw)
+[03-Feb-2026 15:02:51 Australia/Perth]   - Photo 8 (ref: YGvyzO07zNnSm0Jk1xSBKw)
+[03-Feb-2026 15:02:51 Australia/Perth]   - Photo 9 (ref: RyCnHwpW9bv7vFQnaXx7DA)
+[03-Feb-2026 15:02:51 Australia/Perth]   - Photo 10 (ref: dGQPETwp35SHfRJqDZz6wQ)
+[03-Feb-2026 15:02:51 Australia/Perth] Plot 6 photo numbers: 1, 2, 3, 4, 5, 6, 7, 8, 9, 10
+[03-Feb-2026 15:02:51 Australia/Perth] Total plots processed: 6, Total plots in array: 6
+[03-Feb-2026 15:02:51 Australia/Perth] ========================================
+[03-Feb-2026 15:02:51 Australia/Perth] REPORT DATA - PLOTS SUMMARY
+[03-Feb-2026 15:02:51 Australia/Perth] ========================================
+[03-Feb-2026 15:02:51 Australia/Perth] plot1:
+[03-Feb-2026 15:02:51 Australia/Perth]   Classification: Exclusion 2.2.3.2 A
+[03-Feb-2026 15:02:51 Australia/Perth]   Separation: 179m
+[03-Feb-2026 15:02:51 Australia/Perth]   Photo numbers: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]
+[03-Feb-2026 15:02:51 Australia/Perth]   Photo count: 10
+[03-Feb-2026 15:02:51 Australia/Perth]   Primary photo URL: https://easyai.com.au/natasha/liveapi/photoapi.php?ref=oyPtv...
+[03-Feb-2026 15:02:51 Australia/Perth] plot2:
+[03-Feb-2026 15:02:51 Australia/Perth]   Classification: Exclusion 2.2.3.2 A
+[03-Feb-2026 15:02:51 Australia/Perth]   Separation: 179m
+[03-Feb-2026 15:02:51 Australia/Perth]   Photo numbers: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]
+[03-Feb-2026 15:02:51 Australia/Perth]   Photo count: 10
+[03-Feb-2026 15:02:51 Australia/Perth]   Primary photo URL: https://easyai.com.au/natasha/liveapi/photoapi.php?ref=oyPtv...
+[03-Feb-2026 15:02:51 Australia/Perth] plot3:
+[03-Feb-2026 15:02:51 Australia/Perth]   Classification: Exclusion 2.2.3.2 A
+[03-Feb-2026 15:02:51 Australia/Perth]   Separation: 179m
+[03-Feb-2026 15:02:51 Australia/Perth]   Photo numbers: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]
+[03-Feb-2026 15:02:51 Australia/Perth]   Photo count: 10
+[03-Feb-2026 15:02:51 Australia/Perth]   Primary photo URL: https://easyai.com.au/natasha/liveapi/photoapi.php?ref=oyPtv...
+[03-Feb-2026 15:02:51 Australia/Perth] plot4:
+[03-Feb-2026 15:02:51 Australia/Perth]   Classification: Exclusion 2.2.3.2 A
+[03-Feb-2026 15:02:51 Australia/Perth]   Separation: 179m
+[03-Feb-2026 15:02:51 Australia/Perth]   Photo numbers: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]
+[03-Feb-2026 15:02:51 Australia/Perth]   Photo count: 10
+[03-Feb-2026 15:02:51 Australia/Perth]   Primary photo URL: https://easyai.com.au/natasha/liveapi/photoapi.php?ref=oyPtv...
+[03-Feb-2026 15:02:51 Australia/Perth] plot5:
+[03-Feb-2026 15:02:51 Australia/Perth]   Classification: Exclusion 2.2.3.2 A
+[03-Feb-2026 15:02:51 Australia/Perth]   Separation: 179m
+[03-Feb-2026 15:02:51 Australia/Perth]   Photo numbers: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]
+[03-Feb-2026 15:02:51 Australia/Perth]   Photo count: 10
+[03-Feb-2026 15:02:51 Australia/Perth]   Primary photo URL: https://easyai.com.au/natasha/liveapi/photoapi.php?ref=oyPtv...
+[03-Feb-2026 15:02:51 Australia/Perth] plot6:
+[03-Feb-2026 15:02:51 Australia/Perth]   Classification: Exclusion 2.2.3.2 A
+[03-Feb-2026 15:02:51 Australia/Perth]   Separation: 179m
+[03-Feb-2026 15:02:51 Australia/Perth]   Photo numbers: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]
+[03-Feb-2026 15:02:51 Australia/Perth]   Photo count: 10
+[03-Feb-2026 15:02:51 Australia/Perth]   Primary photo URL: https://easyai.com.au/natasha/liveapi/photoapi.php?ref=oyPtv...
+[03-Feb-2026 15:02:51 Australia/Perth] ========================================
+[03-Feb-2026 15:02:51 Australia/Perth] Final plot count after filling: 6
+[03-Feb-2026 15:18:33 Australia/Perth] === SAVE PROJECT DEBUG ===
+[03-Feb-2026 15:18:33 Australia/Perth] Input length: 112208 bytes
+[03-Feb-2026 15:18:33 Australia/Perth] Input preview: {"manifest":{"projectName":"10_BARUSSELA_AV__GREENMOUNT","generatedAt":"2026-02-03T07:18:30.353Z","address":"10 BARUSSELA AV, GREENMOUNT","coordinates":{"lat":-31.89849,"lng":116.04326},"settings":{"m
+[03-Feb-2026 15:18:33 Australia/Perth] Decoded data keys: manifest
+[03-Feb-2026 15:18:33 Australia/Perth] Has manifest: YES
+[03-Feb-2026 15:18:40 Australia/Perth] Processing vegetation plots: 3 plots found
+[03-Feb-2026 15:18:40 Australia/Perth] Processing plot 1
+[03-Feb-2026 15:18:40 Australia/Perth] Plot 1 has 10 photos
+[03-Feb-2026 15:18:40 Australia/Perth]   - Photo 1 (ref: VFB6PZDP3T6GS9S4ixoxyg)
+[03-Feb-2026 15:18:40 Australia/Perth]   - Photo 2 (ref: IC-iXwVXVyGal_IKWPy0TQ)
+[03-Feb-2026 15:18:40 Australia/Perth]   - Photo 3 (ref: 5QmNQCYDNewtcaqqvdoMRA)
+[03-Feb-2026 15:18:40 Australia/Perth]   - Photo 4 (ref: IskiOHIhfp-i_N6KNxbSIg)
+[03-Feb-2026 15:18:40 Australia/Perth]   - Photo 5 (ref: l2-wIhs0UZoU4yn5pURe1Q)
+[03-Feb-2026 15:18:40 Australia/Perth]   - Photo 6 (ref: Q1tEf_5WBDfCbjNMnEoVtg)
+[03-Feb-2026 15:18:40 Australia/Perth]   - Photo 7 (ref: fcehmL7taRQ1Qanv6Xu5hA)
+[03-Feb-2026 15:18:40 Australia/Perth]   - Photo 8 (ref: Bt2Ng0GKWlqLeLbKbYK9dw)
+[03-Feb-2026 15:18:40 Australia/Perth]   - Photo 9 (ref: Y0HiCmLDcO95Ej5Ui6axCA)
+[03-Feb-2026 15:18:40 Australia/Perth]   - Photo 10 (ref: prn83UlYfpnjd-1DxQ7sQA)
+[03-Feb-2026 15:18:40 Australia/Perth] Plot 1 photo numbers: 1, 2, 3, 4, 5, 6, 7, 8, 9, 10
+[03-Feb-2026 15:18:40 Australia/Perth] Processing plot 2
+[03-Feb-2026 15:18:40 Australia/Perth] Plot 2 has 10 photos
+[03-Feb-2026 15:18:40 Australia/Perth]   - Photo 1 (ref: VFB6PZDP3T6GS9S4ixoxyg)
+[03-Feb-2026 15:18:40 Australia/Perth]   - Photo 2 (ref: IC-iXwVXVyGal_IKWPy0TQ)
+[03-Feb-2026 15:18:40 Australia/Perth]   - Photo 3 (ref: 5QmNQCYDNewtcaqqvdoMRA)
+[03-Feb-2026 15:18:40 Australia/Perth]   - Photo 4 (ref: IskiOHIhfp-i_N6KNxbSIg)
+[03-Feb-2026 15:18:40 Australia/Perth]   - Photo 5 (ref: l2-wIhs0UZoU4yn5pURe1Q)
+[03-Feb-2026 15:18:40 Australia/Perth]   - Photo 6 (ref: Q1tEf_5WBDfCbjNMnEoVtg)
+[03-Feb-2026 15:18:40 Australia/Perth]   - Photo 7 (ref: fcehmL7taRQ1Qanv6Xu5hA)
+[03-Feb-2026 15:18:40 Australia/Perth]   - Photo 8 (ref: Bt2Ng0GKWlqLeLbKbYK9dw)
+[03-Feb-2026 15:18:40 Australia/Perth]   - Photo 9 (ref: Y0HiCmLDcO95Ej5Ui6axCA)
+[03-Feb-2026 15:18:40 Australia/Perth]   - Photo 10 (ref: prn83UlYfpnjd-1DxQ7sQA)
+[03-Feb-2026 15:18:40 Australia/Perth] Plot 2 photo numbers: 1, 2, 3, 4, 5, 6, 7, 8, 9, 10
+[03-Feb-2026 15:18:40 Australia/Perth] Processing plot 3
+[03-Feb-2026 15:18:40 Australia/Perth] Plot 3 has 10 photos
+[03-Feb-2026 15:18:40 Australia/Perth]   - Photo 1 (ref: VFB6PZDP3T6GS9S4ixoxyg)
+[03-Feb-2026 15:18:40 Australia/Perth]   - Photo 2 (ref: IC-iXwVXVyGal_IKWPy0TQ)
+[03-Feb-2026 15:18:40 Australia/Perth]   - Photo 3 (ref: 5QmNQCYDNewtcaqqvdoMRA)
+[03-Feb-2026 15:18:40 Australia/Perth]   - Photo 4 (ref: IskiOHIhfp-i_N6KNxbSIg)
+[03-Feb-2026 15:18:40 Australia/Perth]   - Photo 5 (ref: l2-wIhs0UZoU4yn5pURe1Q)
+[03-Feb-2026 15:18:40 Australia/Perth]   - Photo 6 (ref: Q1tEf_5WBDfCbjNMnEoVtg)
+[03-Feb-2026 15:18:40 Australia/Perth]   - Photo 7 (ref: fcehmL7taRQ1Qanv6Xu5hA)
+[03-Feb-2026 15:18:40 Australia/Perth]   - Photo 8 (ref: Bt2Ng0GKWlqLeLbKbYK9dw)
+[03-Feb-2026 15:18:40 Australia/Perth]   - Photo 9 (ref: Y0HiCmLDcO95Ej5Ui6axCA)
+[03-Feb-2026 15:18:40 Australia/Perth]   - Photo 10 (ref: prn83UlYfpnjd-1DxQ7sQA)
+[03-Feb-2026 15:18:40 Australia/Perth] Plot 3 photo numbers: 1, 2, 3, 4, 5, 6, 7, 8, 9, 10
+[03-Feb-2026 15:18:40 Australia/Perth] Total plots processed: 3, Total plots in array: 3
+[03-Feb-2026 15:18:40 Australia/Perth] ========================================
+[03-Feb-2026 15:18:40 Australia/Perth] REPORT DATA - PLOTS SUMMARY
+[03-Feb-2026 15:18:40 Australia/Perth] ========================================
+[03-Feb-2026 15:18:40 Australia/Perth] plot1:
+[03-Feb-2026 15:18:40 Australia/Perth]   Classification: Group A - Forest
+[03-Feb-2026 15:18:40 Australia/Perth]   Separation: 98m
+[03-Feb-2026 15:18:40 Australia/Perth]   Photo numbers: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]
+[03-Feb-2026 15:18:40 Australia/Perth]   Photo count: 10
+[03-Feb-2026 15:18:40 Australia/Perth]   Primary photo URL: https://easyai.com.au/natasha/liveapi/photoapi.php?ref=VFB6P...
+[03-Feb-2026 15:18:40 Australia/Perth] plot2:
+[03-Feb-2026 15:18:40 Australia/Perth]   Classification: Group A - Forest
+[03-Feb-2026 15:18:40 Australia/Perth]   Separation: 98m
+[03-Feb-2026 15:18:40 Australia/Perth]   Photo numbers: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]
+[03-Feb-2026 15:18:40 Australia/Perth]   Photo count: 10
+[03-Feb-2026 15:18:40 Australia/Perth]   Primary photo URL: https://easyai.com.au/natasha/liveapi/photoapi.php?ref=VFB6P...
+[03-Feb-2026 15:18:40 Australia/Perth] plot3:
+[03-Feb-2026 15:18:40 Australia/Perth]   Classification: Group A - Forest
+[03-Feb-2026 15:18:40 Australia/Perth]   Separation: 98m
+[03-Feb-2026 15:18:40 Australia/Perth]   Photo numbers: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]
+[03-Feb-2026 15:18:40 Australia/Perth]   Photo count: 10
+[03-Feb-2026 15:18:40 Australia/Perth]   Primary photo URL: https://easyai.com.au/natasha/liveapi/photoapi.php?ref=VFB6P...
+[03-Feb-2026 15:18:40 Australia/Perth] ========================================
+[03-Feb-2026 15:18:40 Australia/Perth] Final plot count after filling: 6
+[03-Feb-2026 16:00:33 Australia/Perth] === SAVE PROJECT DEBUG ===
+[03-Feb-2026 16:00:33 Australia/Perth] Input length: 99613 bytes
+[03-Feb-2026 16:00:33 Australia/Perth] Input preview: {"manifest":{"projectName":"16_CARA_RD__GREENMOUNT","generatedAt":"2026-02-03T08:00:31.501Z","address":"16 CARA RD, GREENMOUNT","coordinates":{"lat":-31.900092,"lng":116.042895},"settings":{"minLotAre
+[03-Feb-2026 16:00:33 Australia/Perth] Decoded data keys: manifest
+[03-Feb-2026 16:00:33 Australia/Perth] Has manifest: YES
+[03-Feb-2026 16:00:37 Australia/Perth] Processing vegetation plots: 5 plots found
+[03-Feb-2026 16:00:37 Australia/Perth] Processing plot 1
+[03-Feb-2026 16:00:37 Australia/Perth] Plot 1 has 6 photos
+[03-Feb-2026 16:00:37 Australia/Perth]   - Photo 1 (ref: hsyNnB6WCtvp3rLomC0ksw)
+[03-Feb-2026 16:00:37 Australia/Perth]   - Photo 2 (ref: Y-_gE9SCHBlgtpImCT2mjQ)
+[03-Feb-2026 16:00:37 Australia/Perth]   - Photo 3 (ref: UtrCMgloW0WvVY-FJql6Eg)
+[03-Feb-2026 16:00:37 Australia/Perth]   - Photo 4 (ref: 2X5Qb3tFyEynN-ydfasSnA)
+[03-Feb-2026 16:00:37 Australia/Perth]   - Photo 5 (ref: UwwWae_LydUxNnkSFW9LOg)
+[03-Feb-2026 16:00:37 Australia/Perth]   - Photo 6 (ref: 6G1C0PjsxtMa3i3HEDMG5A)
+[03-Feb-2026 16:00:37 Australia/Perth] Plot 1 photo numbers: 1, 2, 3, 4, 5, 6
+[03-Feb-2026 16:00:37 Australia/Perth] Processing plot 2
+[03-Feb-2026 16:00:37 Australia/Perth] Plot 2 has 6 photos
+[03-Feb-2026 16:00:37 Australia/Perth]   - Photo 1 (ref: hsyNnB6WCtvp3rLomC0ksw)
+[03-Feb-2026 16:00:37 Australia/Perth]   - Photo 2 (ref: Y-_gE9SCHBlgtpImCT2mjQ)
+[03-Feb-2026 16:00:37 Australia/Perth]   - Photo 3 (ref: UtrCMgloW0WvVY-FJql6Eg)
+[03-Feb-2026 16:00:37 Australia/Perth]   - Photo 4 (ref: 2X5Qb3tFyEynN-ydfasSnA)
+[03-Feb-2026 16:00:37 Australia/Perth]   - Photo 5 (ref: UwwWae_LydUxNnkSFW9LOg)
+[03-Feb-2026 16:00:37 Australia/Perth]   - Photo 6 (ref: 6G1C0PjsxtMa3i3HEDMG5A)
+[03-Feb-2026 16:00:37 Australia/Perth] Plot 2 photo numbers: 1, 2, 3, 4, 5, 6
+[03-Feb-2026 16:00:37 Australia/Perth] Processing plot 3
+[03-Feb-2026 16:00:37 Australia/Perth] Plot 3 has 6 photos
+[03-Feb-2026 16:00:37 Australia/Perth]   - Photo 1 (ref: hsyNnB6WCtvp3rLomC0ksw)
+[03-Feb-2026 16:00:37 Australia/Perth]   - Photo 2 (ref: Y-_gE9SCHBlgtpImCT2mjQ)
+[03-Feb-2026 16:00:37 Australia/Perth]   - Photo 3 (ref: UtrCMgloW0WvVY-FJql6Eg)
+[03-Feb-2026 16:00:37 Australia/Perth]   - Photo 4 (ref: 2X5Qb3tFyEynN-ydfasSnA)
+[03-Feb-2026 16:00:37 Australia/Perth]   - Photo 5 (ref: UwwWae_LydUxNnkSFW9LOg)
+[03-Feb-2026 16:00:37 Australia/Perth]   - Photo 6 (ref: 6G1C0PjsxtMa3i3HEDMG5A)
+[03-Feb-2026 16:00:37 Australia/Perth] Plot 3 photo numbers: 1, 2, 3, 4, 5, 6
+[03-Feb-2026 16:00:37 Australia/Perth] Processing plot 4
+[03-Feb-2026 16:00:37 Australia/Perth] Plot 4 has 6 photos
+[03-Feb-2026 16:00:37 Australia/Perth]   - Photo 1 (ref: hsyNnB6WCtvp3rLomC0ksw)
+[03-Feb-2026 16:00:37 Australia/Perth]   - Photo 2 (ref: Y-_gE9SCHBlgtpImCT2mjQ)
+[03-Feb-2026 16:00:37 Australia/Perth]   - Photo 3 (ref: UtrCMgloW0WvVY-FJql6Eg)
+[03-Feb-2026 16:00:37 Australia/Perth]   - Photo 4 (ref: 2X5Qb3tFyEynN-ydfasSnA)
+[03-Feb-2026 16:00:37 Australia/Perth]   - Photo 5 (ref: UwwWae_LydUxNnkSFW9LOg)
+[03-Feb-2026 16:00:37 Australia/Perth]   - Photo 6 (ref: 6G1C0PjsxtMa3i3HEDMG5A)
+[03-Feb-2026 16:00:37 Australia/Perth] Plot 4 photo numbers: 1, 2, 3, 4, 5, 6
+[03-Feb-2026 16:00:37 Australia/Perth] Processing plot 5
+[03-Feb-2026 16:00:37 Australia/Perth] Plot 5 has 6 photos
+[03-Feb-2026 16:00:37 Australia/Perth]   - Photo 1 (ref: hsyNnB6WCtvp3rLomC0ksw)
+[03-Feb-2026 16:00:37 Australia/Perth]   - Photo 2 (ref: Y-_gE9SCHBlgtpImCT2mjQ)
+[03-Feb-2026 16:00:37 Australia/Perth]   - Photo 3 (ref: UtrCMgloW0WvVY-FJql6Eg)
+[03-Feb-2026 16:00:37 Australia/Perth]   - Photo 4 (ref: 2X5Qb3tFyEynN-ydfasSnA)
+[03-Feb-2026 16:00:37 Australia/Perth]   - Photo 5 (ref: UwwWae_LydUxNnkSFW9LOg)
+[03-Feb-2026 16:00:37 Australia/Perth]   - Photo 6 (ref: 6G1C0PjsxtMa3i3HEDMG5A)
+[03-Feb-2026 16:00:37 Australia/Perth] Plot 5 photo numbers: 1, 2, 3, 4, 5, 6
+[03-Feb-2026 16:00:37 Australia/Perth] Total plots processed: 5, Total plots in array: 5
+[03-Feb-2026 16:00:37 Australia/Perth] ========================================
+[03-Feb-2026 16:00:37 Australia/Perth] REPORT DATA - PLOTS SUMMARY
+[03-Feb-2026 16:00:37 Australia/Perth] ========================================
+[03-Feb-2026 16:00:37 Australia/Perth] plot1:
+[03-Feb-2026 16:00:37 Australia/Perth]   Classification: Exclusion 2.2.3.2 A
+[03-Feb-2026 16:00:37 Australia/Perth]   Separation: 164m
+[03-Feb-2026 16:00:37 Australia/Perth]   Photo numbers: [1, 2, 3, 4, 5, 6]
+[03-Feb-2026 16:00:37 Australia/Perth]   Photo count: 6
+[03-Feb-2026 16:00:37 Australia/Perth]   Primary photo URL: https://easyai.com.au/natasha/liveapi/photoapi.php?ref=hsyNn...
+[03-Feb-2026 16:00:37 Australia/Perth] plot2:
+[03-Feb-2026 16:00:37 Australia/Perth]   Classification: Exclusion 2.2.3.2 A
+[03-Feb-2026 16:00:37 Australia/Perth]   Separation: 164m
+[03-Feb-2026 16:00:37 Australia/Perth]   Photo numbers: [1, 2, 3, 4, 5, 6]
+[03-Feb-2026 16:00:37 Australia/Perth]   Photo count: 6
+[03-Feb-2026 16:00:37 Australia/Perth]   Primary photo URL: https://easyai.com.au/natasha/liveapi/photoapi.php?ref=hsyNn...
+[03-Feb-2026 16:00:37 Australia/Perth] plot3:
+[03-Feb-2026 16:00:37 Australia/Perth]   Classification: Exclusion 2.2.3.2 A
+[03-Feb-2026 16:00:37 Australia/Perth]   Separation: 164m
+[03-Feb-2026 16:00:37 Australia/Perth]   Photo numbers: [1, 2, 3, 4, 5, 6]
+[03-Feb-2026 16:00:37 Australia/Perth]   Photo count: 6
+[03-Feb-2026 16:00:37 Australia/Perth]   Primary photo URL: https://easyai.com.au/natasha/liveapi/photoapi.php?ref=hsyNn...
+[03-Feb-2026 16:00:37 Australia/Perth] plot4:
+[03-Feb-2026 16:00:37 Australia/Perth]   Classification: Exclusion 2.2.3.2 A
+[03-Feb-2026 16:00:37 Australia/Perth]   Separation: 164m
+[03-Feb-2026 16:00:37 Australia/Perth]   Photo numbers: [1, 2, 3, 4, 5, 6]
+[03-Feb-2026 16:00:37 Australia/Perth]   Photo count: 6
+[03-Feb-2026 16:00:37 Australia/Perth]   Primary photo URL: https://easyai.com.au/natasha/liveapi/photoapi.php?ref=hsyNn...
+[03-Feb-2026 16:00:37 Australia/Perth] plot5:
+[03-Feb-2026 16:00:37 Australia/Perth]   Classification: Exclusion 2.2.3.2 A
+[03-Feb-2026 16:00:37 Australia/Perth]   Separation: 164m
+[03-Feb-2026 16:00:37 Australia/Perth]   Photo numbers: [1, 2, 3, 4, 5, 6]
+[03-Feb-2026 16:00:37 Australia/Perth]   Photo count: 6
+[03-Feb-2026 16:00:37 Australia/Perth]   Primary photo URL: https://easyai.com.au/natasha/liveapi/photoapi.php?ref=hsyNn...
+[03-Feb-2026 16:00:37 Australia/Perth] ========================================
+[03-Feb-2026 16:00:37 Australia/Perth] Final plot count after filling: 6
+[03-Feb-2026 16:11:39 Australia/Perth] === SAVE PROJECT DEBUG ===
+[03-Feb-2026 16:11:39 Australia/Perth] Input length: 80804 bytes
+[03-Feb-2026 16:11:39 Australia/Perth] Input preview: {"manifest":{"projectName":"13_CARA_RD__GREENMOUNT","generatedAt":"2026-02-03T08:11:37.718Z","address":"13 CARA RD, GREENMOUNT","coordinates":{"lat":-31.899236,"lng":116.042745},"settings":{"minLotAre
+[03-Feb-2026 16:11:39 Australia/Perth] Decoded data keys: manifest
+[03-Feb-2026 16:11:39 Australia/Perth] Has manifest: YES
+[03-Feb-2026 16:11:52 Australia/Perth] Processing vegetation plots: 4 plots found
+[03-Feb-2026 16:11:52 Australia/Perth] Processing plot 1
+[03-Feb-2026 16:11:52 Australia/Perth] Plot 1 has 2 photos
+[03-Feb-2026 16:11:52 Australia/Perth]   - Photo 1 (ref: gTcrz39b4BI11oT8Vm2Nag)
+[03-Feb-2026 16:11:52 Australia/Perth]   - Photo 2 (ref: j7d8Vnr_pYMhj1O7lcxH8Q)
+[03-Feb-2026 16:11:52 Australia/Perth] Plot 1 photo numbers: 1, 2
+[03-Feb-2026 16:11:52 Australia/Perth] Processing plot 2
+[03-Feb-2026 16:11:52 Australia/Perth] Plot 2 has 2 photos
+[03-Feb-2026 16:11:52 Australia/Perth]   - Photo 1 (ref: gTcrz39b4BI11oT8Vm2Nag)
+[03-Feb-2026 16:11:52 Australia/Perth]   - Photo 2 (ref: j7d8Vnr_pYMhj1O7lcxH8Q)
+[03-Feb-2026 16:11:52 Australia/Perth] Plot 2 photo numbers: 1, 2
+[03-Feb-2026 16:11:52 Australia/Perth] Processing plot 3
+[03-Feb-2026 16:11:52 Australia/Perth] Plot 3 has 2 photos
+[03-Feb-2026 16:11:52 Australia/Perth]   - Photo 1 (ref: gTcrz39b4BI11oT8Vm2Nag)
+[03-Feb-2026 16:11:52 Australia/Perth]   - Photo 2 (ref: j7d8Vnr_pYMhj1O7lcxH8Q)
+[03-Feb-2026 16:11:52 Australia/Perth] Plot 3 photo numbers: 1, 2
+[03-Feb-2026 16:11:52 Australia/Perth] Processing plot 4
+[03-Feb-2026 16:11:52 Australia/Perth] Plot 4 has 2 photos
+[03-Feb-2026 16:11:52 Australia/Perth]   - Photo 1 (ref: gTcrz39b4BI11oT8Vm2Nag)
+[03-Feb-2026 16:11:52 Australia/Perth]   - Photo 2 (ref: j7d8Vnr_pYMhj1O7lcxH8Q)
+[03-Feb-2026 16:11:52 Australia/Perth] Plot 4 photo numbers: 1, 2
+[03-Feb-2026 16:11:52 Australia/Perth] Total plots processed: 4, Total plots in array: 4
+[03-Feb-2026 16:11:52 Australia/Perth] ========================================
+[03-Feb-2026 16:11:52 Australia/Perth] REPORT DATA - PLOTS SUMMARY
+[03-Feb-2026 16:11:52 Australia/Perth] ========================================
+[03-Feb-2026 16:11:52 Australia/Perth] plot1:
+[03-Feb-2026 16:11:52 Australia/Perth]   Classification: Exclusion 2.2.3.2 A
+[03-Feb-2026 16:11:52 Australia/Perth]   Separation: 162m
+[03-Feb-2026 16:11:52 Australia/Perth]   Photo numbers: [1, 2]
+[03-Feb-2026 16:11:52 Australia/Perth]   Photo count: 2
+[03-Feb-2026 16:11:52 Australia/Perth]   Primary photo URL: https://easyai.com.au/natasha/liveapi/photoapi.php?ref=gTcrz...
+[03-Feb-2026 16:11:52 Australia/Perth] plot2:
+[03-Feb-2026 16:11:52 Australia/Perth]   Classification: Exclusion 2.2.3.2 A
+[03-Feb-2026 16:11:52 Australia/Perth]   Separation: 162m
+[03-Feb-2026 16:11:52 Australia/Perth]   Photo numbers: [1, 2]
+[03-Feb-2026 16:11:52 Australia/Perth]   Photo count: 2
+[03-Feb-2026 16:11:52 Australia/Perth]   Primary photo URL: https://easyai.com.au/natasha/liveapi/photoapi.php?ref=gTcrz...
+[03-Feb-2026 16:11:52 Australia/Perth] plot3:
+[03-Feb-2026 16:11:52 Australia/Perth]   Classification: Exclusion 2.2.3.2 A
+[03-Feb-2026 16:11:52 Australia/Perth]   Separation: 162m
+[03-Feb-2026 16:11:52 Australia/Perth]   Photo numbers: [1, 2]
+[03-Feb-2026 16:11:52 Australia/Perth]   Photo count: 2
+[03-Feb-2026 16:11:52 Australia/Perth]   Primary photo URL: https://easyai.com.au/natasha/liveapi/photoapi.php?ref=gTcrz...
+[03-Feb-2026 16:11:52 Australia/Perth] plot4:
+[03-Feb-2026 16:11:52 Australia/Perth]   Classification: Exclusion 2.2.3.2 A
+[03-Feb-2026 16:11:52 Australia/Perth]   Separation: 162m
+[03-Feb-2026 16:11:52 Australia/Perth]   Photo numbers: [1, 2]
+[03-Feb-2026 16:11:52 Australia/Perth]   Photo count: 2
+[03-Feb-2026 16:11:52 Australia/Perth]   Primary photo URL: https://easyai.com.au/natasha/liveapi/photoapi.php?ref=gTcrz...
+[03-Feb-2026 16:11:52 Australia/Perth] ========================================
+[03-Feb-2026 16:11:52 Australia/Perth] Final plot count after filling: 6
+[03-Feb-2026 16:13:44 Australia/Perth] === SAVE PROJECT DEBUG ===
+[03-Feb-2026 16:13:44 Australia/Perth] Input length: 66150 bytes
+[03-Feb-2026 16:13:44 Australia/Perth] Input preview: {"manifest":{"projectName":"131_INNAMINCKA_RD__GREENMOUNT","generatedAt":"2026-02-03T08:13:42.319Z","address":"131 INNAMINCKA RD, GREENMOUNT","coordinates":{"lat":-31.894917,"lng":116.040682},"setting
+[03-Feb-2026 16:13:44 Australia/Perth] Decoded data keys: manifest
+[03-Feb-2026 16:13:44 Australia/Perth] Has manifest: YES
+[03-Feb-2026 16:13:56 Australia/Perth] === SAVE PROJECT DEBUG ===
+[03-Feb-2026 16:13:56 Australia/Perth] Input length: 107932 bytes
+[03-Feb-2026 16:13:56 Australia/Perth] Input preview: {"manifest":{"projectName":"131_INNAMINCKA_RD__GREENMOUNT","generatedAt":"2026-02-03T08:13:53.835Z","address":"131 INNAMINCKA RD, GREENMOUNT","coordinates":{"lat":-31.894917,"lng":116.040682},"setting
+[03-Feb-2026 16:13:56 Australia/Perth] Decoded data keys: manifest
+[03-Feb-2026 16:13:56 Australia/Perth] Has manifest: YES
+[03-Feb-2026 16:14:00 Australia/Perth] Processing vegetation plots: 5 plots found
+[03-Feb-2026 16:14:00 Australia/Perth] Processing plot 1
+[03-Feb-2026 16:14:00 Australia/Perth] Plot 1 has 17 photos
+[03-Feb-2026 16:14:00 Australia/Perth]   - Photo 1 (ref: b4WYp5fu2-EAG0DxkGPaGw)
+[03-Feb-2026 16:14:00 Australia/Perth]   - Photo 2 (ref: lXthYcn_QRTVFfAeOdYA5g)
+[03-Feb-2026 16:14:00 Australia/Perth]   - Photo 3 (ref: A3mSCKRs-VMWkNPpTAJqFw)
+[03-Feb-2026 16:14:00 Australia/Perth]   - Photo 4 (ref: 5R7Tr8xxJo3ZEl1T4Aru5A)
+[03-Feb-2026 16:14:00 Australia/Perth]   - Photo 5 (ref: KMT-p9uDzurE7AtTRrvkoA)
+[03-Feb-2026 16:14:00 Australia/Perth]   - Photo 6 (ref: xH6pOyhcXEoIvN8SWKq-hQ)
+[03-Feb-2026 16:14:00 Australia/Perth]   - Photo 7 (ref: waZfQUFSClpUq48w9ePMwA)
+[03-Feb-2026 16:14:00 Australia/Perth]   - Photo 8 (ref: 19waHX_h2Xwi6LfKUDGiaQ)
+[03-Feb-2026 16:14:00 Australia/Perth]   - Photo 9 (ref: bNTlWLXReyjAXFEy2Vh-_g)
+[03-Feb-2026 16:14:00 Australia/Perth]   - Photo 10 (ref: Bev1Fq61CHEi2czW9uuABw)
+[03-Feb-2026 16:14:00 Australia/Perth]   - Photo 11 (ref: wJxDCBKqSvaIo-mR-j18yw)
+[03-Feb-2026 16:14:00 Australia/Perth]   - Photo 12 (ref: qA1bynxNVLVqsBUw7A87oA)
+[03-Feb-2026 16:14:00 Australia/Perth]   - Photo 13 (ref: H07_QKkh1ysE0vfyWbMHsg)
+[03-Feb-2026 16:14:00 Australia/Perth]   - Photo 14 (ref: Lyi0B0RHOq8o7Zr1LFIdxw)
+[03-Feb-2026 16:14:00 Australia/Perth]   - Photo 15 (ref: qCSftRF0tF9mYEGinK_ikw)
+[03-Feb-2026 16:14:00 Australia/Perth]   - Photo 16 (ref: zSIf6xnnAbMEGgAFfC7H6A)
+[03-Feb-2026 16:14:00 Australia/Perth]   - Photo 17 (ref: B1_uzPe0nAEVnHVAiYbdCQ)
+[03-Feb-2026 16:14:00 Australia/Perth] Plot 1 photo numbers: 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17
+[03-Feb-2026 16:14:00 Australia/Perth] Processing plot 2
+[03-Feb-2026 16:14:00 Australia/Perth] Plot 2 has 17 photos
+[03-Feb-2026 16:14:00 Australia/Perth]   - Photo 1 (ref: b4WYp5fu2-EAG0DxkGPaGw)
+[03-Feb-2026 16:14:00 Australia/Perth]   - Photo 2 (ref: lXthYcn_QRTVFfAeOdYA5g)
+[03-Feb-2026 16:14:00 Australia/Perth]   - Photo 3 (ref: A3mSCKRs-VMWkNPpTAJqFw)
+[03-Feb-2026 16:14:00 Australia/Perth]   - Photo 4 (ref: 5R7Tr8xxJo3ZEl1T4Aru5A)
+[03-Feb-2026 16:14:00 Australia/Perth]   - Photo 5 (ref: KMT-p9uDzurE7AtTRrvkoA)
+[03-Feb-2026 16:14:00 Australia/Perth]   - Photo 6 (ref: xH6pOyhcXEoIvN8SWKq-hQ)
+[03-Feb-2026 16:14:00 Australia/Perth]   - Photo 7 (ref: waZfQUFSClpUq48w9ePMwA)
+[03-Feb-2026 16:14:00 Australia/Perth]   - Photo 8 (ref: 19waHX_h2Xwi6LfKUDGiaQ)
+[03-Feb-2026 16:14:00 Australia/Perth]   - Photo 9 (ref: bNTlWLXReyjAXFEy2Vh-_g)
+[03-Feb-2026 16:14:00 Australia/Perth]   - Photo 10 (ref: Bev1Fq61CHEi2czW9uuABw)
+[03-Feb-2026 16:14:00 Australia/Perth]   - Photo 11 (ref: wJxDCBKqSvaIo-mR-j18yw)
+[03-Feb-2026 16:14:00 Australia/Perth]   - Photo 12 (ref: qA1bynxNVLVqsBUw7A87oA)
+[03-Feb-2026 16:14:00 Australia/Perth]   - Photo 13 (ref: H07_QKkh1ysE0vfyWbMHsg)
+[03-Feb-2026 16:14:00 Australia/Perth]   - Photo 14 (ref: Lyi0B0RHOq8o7Zr1LFIdxw)
+[03-Feb-2026 16:14:00 Australia/Perth]   - Photo 15 (ref: qCSftRF0tF9mYEGinK_ikw)
+[03-Feb-2026 16:14:00 Australia/Perth]   - Photo 16 (ref: zSIf6xnnAbMEGgAFfC7H6A)
+[03-Feb-2026 16:14:00 Australia/Perth]   - Photo 17 (ref: B1_uzPe0nAEVnHVAiYbdCQ)
+[03-Feb-2026 16:14:00 Australia/Perth] Plot 2 photo numbers: 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17
+[03-Feb-2026 16:14:00 Australia/Perth] Processing plot 3
+[03-Feb-2026 16:14:00 Australia/Perth] Plot 3 has 17 photos
+[03-Feb-2026 16:14:00 Australia/Perth]   - Photo 1 (ref: b4WYp5fu2-EAG0DxkGPaGw)
+[03-Feb-2026 16:14:00 Australia/Perth]   - Photo 2 (ref: lXthYcn_QRTVFfAeOdYA5g)
+[03-Feb-2026 16:14:00 Australia/Perth]   - Photo 3 (ref: A3mSCKRs-VMWkNPpTAJqFw)
+[03-Feb-2026 16:14:00 Australia/Perth]   - Photo 4 (ref: 5R7Tr8xxJo3ZEl1T4Aru5A)
+[03-Feb-2026 16:14:00 Australia/Perth]   - Photo 5 (ref: KMT-p9uDzurE7AtTRrvkoA)
+[03-Feb-2026 16:14:00 Australia/Perth]   - Photo 6 (ref: xH6pOyhcXEoIvN8SWKq-hQ)
+[03-Feb-2026 16:14:00 Australia/Perth]   - Photo 7 (ref: waZfQUFSClpUq48w9ePMwA)
+[03-Feb-2026 16:14:00 Australia/Perth]   - Photo 8 (ref: 19waHX_h2Xwi6LfKUDGiaQ)
+[03-Feb-2026 16:14:00 Australia/Perth]   - Photo 9 (ref: bNTlWLXReyjAXFEy2Vh-_g)
+[03-Feb-2026 16:14:00 Australia/Perth]   - Photo 10 (ref: Bev1Fq61CHEi2czW9uuABw)
+[03-Feb-2026 16:14:00 Australia/Perth]   - Photo 11 (ref: wJxDCBKqSvaIo-mR-j18yw)
+[03-Feb-2026 16:14:00 Australia/Perth]   - Photo 12 (ref: qA1bynxNVLVqsBUw7A87oA)
+[03-Feb-2026 16:14:00 Australia/Perth]   - Photo 13 (ref: H07_QKkh1ysE0vfyWbMHsg)
+[03-Feb-2026 16:14:00 Australia/Perth]   - Photo 14 (ref: Lyi0B0RHOq8o7Zr1LFIdxw)
+[03-Feb-2026 16:14:00 Australia/Perth]   - Photo 15 (ref: qCSftRF0tF9mYEGinK_ikw)
+[03-Feb-2026 16:14:00 Australia/Perth]   - Photo 16 (ref: zSIf6xnnAbMEGgAFfC7H6A)
+[03-Feb-2026 16:14:00 Australia/Perth]   - Photo 17 (ref: B1_uzPe0nAEVnHVAiYbdCQ)
+[03-Feb-2026 16:14:00 Australia/Perth] Plot 3 photo numbers: 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17
+[03-Feb-2026 16:14:00 Australia/Perth] Processing plot 4
+[03-Feb-2026 16:14:00 Australia/Perth] Plot 4 has 17 photos
+[03-Feb-2026 16:14:00 Australia/Perth]   - Photo 1 (ref: b4WYp5fu2-EAG0DxkGPaGw)
+[03-Feb-2026 16:14:00 Australia/Perth]   - Photo 2 (ref: lXthYcn_QRTVFfAeOdYA5g)
+[03-Feb-2026 16:14:00 Australia/Perth]   - Photo 3 (ref: A3mSCKRs-VMWkNPpTAJqFw)
+[03-Feb-2026 16:14:00 Australia/Perth]   - Photo 4 (ref: 5R7Tr8xxJo3ZEl1T4Aru5A)
+[03-Feb-2026 16:14:00 Australia/Perth]   - Photo 5 (ref: KMT-p9uDzurE7AtTRrvkoA)
+[03-Feb-2026 16:14:00 Australia/Perth]   - Photo 6 (ref: xH6pOyhcXEoIvN8SWKq-hQ)
+[03-Feb-2026 16:14:00 Australia/Perth]   - Photo 7 (ref: waZfQUFSClpUq48w9ePMwA)
+[03-Feb-2026 16:14:00 Australia/Perth]   - Photo 8 (ref: 19waHX_h2Xwi6LfKUDGiaQ)
+[03-Feb-2026 16:14:00 Australia/Perth]   - Photo 9 (ref: bNTlWLXReyjAXFEy2Vh-_g)
+[03-Feb-2026 16:14:00 Australia/Perth]   - Photo 10 (ref: Bev1Fq61CHEi2czW9uuABw)
+[03-Feb-2026 16:14:00 Australia/Perth]   - Photo 11 (ref: wJxDCBKqSvaIo-mR-j18yw)
+[03-Feb-2026 16:14:00 Australia/Perth]   - Photo 12 (ref: qA1bynxNVLVqsBUw7A87oA)
+[03-Feb-2026 16:14:00 Australia/Perth]   - Photo 13 (ref: H07_QKkh1ysE0vfyWbMHsg)
+[03-Feb-2026 16:14:00 Australia/Perth]   - Photo 14 (ref: Lyi0B0RHOq8o7Zr1LFIdxw)
+[03-Feb-2026 16:14:00 Australia/Perth]   - Photo 15 (ref: qCSftRF0tF9mYEGinK_ikw)
+[03-Feb-2026 16:14:00 Australia/Perth]   - Photo 16 (ref: zSIf6xnnAbMEGgAFfC7H6A)
+[03-Feb-2026 16:14:00 Australia/Perth]   - Photo 17 (ref: B1_uzPe0nAEVnHVAiYbdCQ)
+[03-Feb-2026 16:14:00 Australia/Perth] Plot 4 photo numbers: 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17
+[03-Feb-2026 16:14:00 Australia/Perth] Processing plot 5
+[03-Feb-2026 16:14:00 Australia/Perth] Plot 5 has 17 photos
+[03-Feb-2026 16:14:00 Australia/Perth]   - Photo 1 (ref: b4WYp5fu2-EAG0DxkGPaGw)
+[03-Feb-2026 16:14:00 Australia/Perth]   - Photo 2 (ref: lXthYcn_QRTVFfAeOdYA5g)
+[03-Feb-2026 16:14:00 Australia/Perth]   - Photo 3 (ref: A3mSCKRs-VMWkNPpTAJqFw)
+[03-Feb-2026 16:14:00 Australia/Perth]   - Photo 4 (ref: 5R7Tr8xxJo3ZEl1T4Aru5A)
+[03-Feb-2026 16:14:00 Australia/Perth]   - Photo 5 (ref: KMT-p9uDzurE7AtTRrvkoA)
+[03-Feb-2026 16:14:00 Australia/Perth]   - Photo 6 (ref: xH6pOyhcXEoIvN8SWKq-hQ)
+[03-Feb-2026 16:14:00 Australia/Perth]   - Photo 7 (ref: waZfQUFSClpUq48w9ePMwA)
+[03-Feb-2026 16:14:00 Australia/Perth]   - Photo 8 (ref: 19waHX_h2Xwi6LfKUDGiaQ)
+[03-Feb-2026 16:14:00 Australia/Perth]   - Photo 9 (ref: bNTlWLXReyjAXFEy2Vh-_g)
+[03-Feb-2026 16:14:00 Australia/Perth]   - Photo 10 (ref: Bev1Fq61CHEi2czW9uuABw)
+[03-Feb-2026 16:14:00 Australia/Perth]   - Photo 11 (ref: wJxDCBKqSvaIo-mR-j18yw)
+[03-Feb-2026 16:14:00 Australia/Perth]   - Photo 12 (ref: qA1bynxNVLVqsBUw7A87oA)
+[03-Feb-2026 16:14:00 Australia/Perth]   - Photo 13 (ref: H07_QKkh1ysE0vfyWbMHsg)
+[03-Feb-2026 16:14:00 Australia/Perth]   - Photo 14 (ref: Lyi0B0RHOq8o7Zr1LFIdxw)
+[03-Feb-2026 16:14:00 Australia/Perth]   - Photo 15 (ref: qCSftRF0tF9mYEGinK_ikw)
+[03-Feb-2026 16:14:00 Australia/Perth]   - Photo 16 (ref: zSIf6xnnAbMEGgAFfC7H6A)
+[03-Feb-2026 16:14:00 Australia/Perth]   - Photo 17 (ref: B1_uzPe0nAEVnHVAiYbdCQ)
+[03-Feb-2026 16:14:00 Australia/Perth] Plot 5 photo numbers: 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17
+[03-Feb-2026 16:14:00 Australia/Perth] Total plots processed: 5, Total plots in array: 5
+[03-Feb-2026 16:14:00 Australia/Perth] ========================================
+[03-Feb-2026 16:14:00 Australia/Perth] REPORT DATA - PLOTS SUMMARY
+[03-Feb-2026 16:14:00 Australia/Perth] ========================================
+[03-Feb-2026 16:14:00 Australia/Perth] plot1:
+[03-Feb-2026 16:14:00 Australia/Perth]   Classification: Exclusion 2.2.3.2 A
+[03-Feb-2026 16:14:00 Australia/Perth]   Separation: 151m
+[03-Feb-2026 16:14:00 Australia/Perth]   Photo numbers: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17]
+[03-Feb-2026 16:14:00 Australia/Perth]   Photo count: 17
+[03-Feb-2026 16:14:00 Australia/Perth]   Primary photo URL: https://easyai.com.au/natasha/liveapi/photoapi.php?ref=b4WYp...
+[03-Feb-2026 16:14:00 Australia/Perth] plot2:
+[03-Feb-2026 16:14:00 Australia/Perth]   Classification: Exclusion 2.2.3.2 A
+[03-Feb-2026 16:14:00 Australia/Perth]   Separation: 151m
+[03-Feb-2026 16:14:00 Australia/Perth]   Photo numbers: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17]
+[03-Feb-2026 16:14:00 Australia/Perth]   Photo count: 17
+[03-Feb-2026 16:14:00 Australia/Perth]   Primary photo URL: https://easyai.com.au/natasha/liveapi/photoapi.php?ref=b4WYp...
+[03-Feb-2026 16:14:00 Australia/Perth] plot3:
+[03-Feb-2026 16:14:00 Australia/Perth]   Classification: Exclusion 2.2.3.2 A
+[03-Feb-2026 16:14:00 Australia/Perth]   Separation: 151m
+[03-Feb-2026 16:14:00 Australia/Perth]   Photo numbers: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17]
+[03-Feb-2026 16:14:00 Australia/Perth]   Photo count: 17
+[03-Feb-2026 16:14:00 Australia/Perth]   Primary photo URL: https://easyai.com.au/natasha/liveapi/photoapi.php?ref=b4WYp...
+[03-Feb-2026 16:14:00 Australia/Perth] plot4:
+[03-Feb-2026 16:14:00 Australia/Perth]   Classification: Exclusion 2.2.3.2 A
+[03-Feb-2026 16:14:00 Australia/Perth]   Separation: 151m
+[03-Feb-2026 16:14:00 Australia/Perth]   Photo numbers: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17]
+[03-Feb-2026 16:14:00 Australia/Perth]   Photo count: 17
+[03-Feb-2026 16:14:00 Australia/Perth]   Primary photo URL: https://easyai.com.au/natasha/liveapi/photoapi.php?ref=b4WYp...
+[03-Feb-2026 16:14:00 Australia/Perth] plot5:
+[03-Feb-2026 16:14:00 Australia/Perth]   Classification: Exclusion 2.2.3.2 A
+[03-Feb-2026 16:14:00 Australia/Perth]   Separation: 151m
+[03-Feb-2026 16:14:00 Australia/Perth]   Photo numbers: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17]
+[03-Feb-2026 16:14:00 Australia/Perth]   Photo count: 17
+[03-Feb-2026 16:14:00 Australia/Perth]   Primary photo URL: https://easyai.com.au/natasha/liveapi/photoapi.php?ref=b4WYp...
+[03-Feb-2026 16:14:00 Australia/Perth] ========================================
+[03-Feb-2026 16:14:00 Australia/Perth] Final plot count after filling: 6
+[03-Feb-2026 16:14:20 Australia/Perth] Processing vegetation plots: 5 plots found
+[03-Feb-2026 16:14:20 Australia/Perth] Processing plot 1
+[03-Feb-2026 16:14:20 Australia/Perth] Plot 1 has 17 photos
+[03-Feb-2026 16:14:20 Australia/Perth]   - Photo 1 (ref: b4WYp5fu2-EAG0DxkGPaGw)
+[03-Feb-2026 16:14:20 Australia/Perth]   - Photo 2 (ref: lXthYcn_QRTVFfAeOdYA5g)
+[03-Feb-2026 16:14:20 Australia/Perth]   - Photo 3 (ref: A3mSCKRs-VMWkNPpTAJqFw)
+[03-Feb-2026 16:14:20 Australia/Perth]   - Photo 4 (ref: 5R7Tr8xxJo3ZEl1T4Aru5A)
+[03-Feb-2026 16:14:20 Australia/Perth]   - Photo 5 (ref: KMT-p9uDzurE7AtTRrvkoA)
+[03-Feb-2026 16:14:20 Australia/Perth]   - Photo 6 (ref: xH6pOyhcXEoIvN8SWKq-hQ)
+[03-Feb-2026 16:14:20 Australia/Perth]   - Photo 7 (ref: waZfQUFSClpUq48w9ePMwA)
+[03-Feb-2026 16:14:20 Australia/Perth]   - Photo 8 (ref: 19waHX_h2Xwi6LfKUDGiaQ)
+[03-Feb-2026 16:14:20 Australia/Perth]   - Photo 9 (ref: bNTlWLXReyjAXFEy2Vh-_g)
+[03-Feb-2026 16:14:20 Australia/Perth]   - Photo 10 (ref: Bev1Fq61CHEi2czW9uuABw)
+[03-Feb-2026 16:14:20 Australia/Perth]   - Photo 11 (ref: wJxDCBKqSvaIo-mR-j18yw)
+[03-Feb-2026 16:14:20 Australia/Perth]   - Photo 12 (ref: qA1bynxNVLVqsBUw7A87oA)
+[03-Feb-2026 16:14:20 Australia/Perth]   - Photo 13 (ref: H07_QKkh1ysE0vfyWbMHsg)
+[03-Feb-2026 16:14:20 Australia/Perth]   - Photo 14 (ref: Lyi0B0RHOq8o7Zr1LFIdxw)
+[03-Feb-2026 16:14:20 Australia/Perth]   - Photo 15 (ref: qCSftRF0tF9mYEGinK_ikw)
+[03-Feb-2026 16:14:20 Australia/Perth]   - Photo 16 (ref: zSIf6xnnAbMEGgAFfC7H6A)
+[03-Feb-2026 16:14:20 Australia/Perth]   - Photo 17 (ref: B1_uzPe0nAEVnHVAiYbdCQ)
+[03-Feb-2026 16:14:20 Australia/Perth] Plot 1 photo numbers: 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17
+[03-Feb-2026 16:14:20 Australia/Perth] Processing plot 2
+[03-Feb-2026 16:14:20 Australia/Perth] Plot 2 has 17 photos
+[03-Feb-2026 16:14:20 Australia/Perth]   - Photo 1 (ref: b4WYp5fu2-EAG0DxkGPaGw)
+[03-Feb-2026 16:14:20 Australia/Perth]   - Photo 2 (ref: lXthYcn_QRTVFfAeOdYA5g)
+[03-Feb-2026 16:14:20 Australia/Perth]   - Photo 3 (ref: A3mSCKRs-VMWkNPpTAJqFw)
+[03-Feb-2026 16:14:20 Australia/Perth]   - Photo 4 (ref: 5R7Tr8xxJo3ZEl1T4Aru5A)
+[03-Feb-2026 16:14:20 Australia/Perth]   - Photo 5 (ref: KMT-p9uDzurE7AtTRrvkoA)
+[03-Feb-2026 16:14:20 Australia/Perth]   - Photo 6 (ref: xH6pOyhcXEoIvN8SWKq-hQ)
+[03-Feb-2026 16:14:20 Australia/Perth]   - Photo 7 (ref: waZfQUFSClpUq48w9ePMwA)
+[03-Feb-2026 16:14:20 Australia/Perth]   - Photo 8 (ref: 19waHX_h2Xwi6LfKUDGiaQ)
+[03-Feb-2026 16:14:20 Australia/Perth]   - Photo 9 (ref: bNTlWLXReyjAXFEy2Vh-_g)
+[03-Feb-2026 16:14:20 Australia/Perth]   - Photo 10 (ref: Bev1Fq61CHEi2czW9uuABw)
+[03-Feb-2026 16:14:20 Australia/Perth]   - Photo 11 (ref: wJxDCBKqSvaIo-mR-j18yw)
+[03-Feb-2026 16:14:20 Australia/Perth]   - Photo 12 (ref: qA1bynxNVLVqsBUw7A87oA)
+[03-Feb-2026 16:14:20 Australia/Perth]   - Photo 13 (ref: H07_QKkh1ysE0vfyWbMHsg)
+[03-Feb-2026 16:14:20 Australia/Perth]   - Photo 14 (ref: Lyi0B0RHOq8o7Zr1LFIdxw)
+[03-Feb-2026 16:14:20 Australia/Perth]   - Photo 15 (ref: qCSftRF0tF9mYEGinK_ikw)
+[03-Feb-2026 16:14:20 Australia/Perth]   - Photo 16 (ref: zSIf6xnnAbMEGgAFfC7H6A)
+[03-Feb-2026 16:14:20 Australia/Perth]   - Photo 17 (ref: B1_uzPe0nAEVnHVAiYbdCQ)
+[03-Feb-2026 16:14:20 Australia/Perth] Plot 2 photo numbers: 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17
+[03-Feb-2026 16:14:20 Australia/Perth] Processing plot 3
+[03-Feb-2026 16:14:20 Australia/Perth] Plot 3 has 17 photos
+[03-Feb-2026 16:14:20 Australia/Perth]   - Photo 1 (ref: b4WYp5fu2-EAG0DxkGPaGw)
+[03-Feb-2026 16:14:20 Australia/Perth]   - Photo 2 (ref: lXthYcn_QRTVFfAeOdYA5g)
+[03-Feb-2026 16:14:20 Australia/Perth]   - Photo 3 (ref: A3mSCKRs-VMWkNPpTAJqFw)
+[03-Feb-2026 16:14:20 Australia/Perth]   - Photo 4 (ref: 5R7Tr8xxJo3ZEl1T4Aru5A)
+[03-Feb-2026 16:14:20 Australia/Perth]   - Photo 5 (ref: KMT-p9uDzurE7AtTRrvkoA)
+[03-Feb-2026 16:14:20 Australia/Perth]   - Photo 6 (ref: xH6pOyhcXEoIvN8SWKq-hQ)
+[03-Feb-2026 16:14:20 Australia/Perth]   - Photo 7 (ref: waZfQUFSClpUq48w9ePMwA)
+[03-Feb-2026 16:14:20 Australia/Perth]   - Photo 8 (ref: 19waHX_h2Xwi6LfKUDGiaQ)
+[03-Feb-2026 16:14:20 Australia/Perth]   - Photo 9 (ref: bNTlWLXReyjAXFEy2Vh-_g)
+[03-Feb-2026 16:14:20 Australia/Perth]   - Photo 10 (ref: Bev1Fq61CHEi2czW9uuABw)
+[03-Feb-2026 16:14:20 Australia/Perth]   - Photo 11 (ref: wJxDCBKqSvaIo-mR-j18yw)
+[03-Feb-2026 16:14:20 Australia/Perth]   - Photo 12 (ref: qA1bynxNVLVqsBUw7A87oA)
+[03-Feb-2026 16:14:20 Australia/Perth]   - Photo 13 (ref: H07_QKkh1ysE0vfyWbMHsg)
+[03-Feb-2026 16:14:20 Australia/Perth]   - Photo 14 (ref: Lyi0B0RHOq8o7Zr1LFIdxw)
+[03-Feb-2026 16:14:20 Australia/Perth]   - Photo 15 (ref: qCSftRF0tF9mYEGinK_ikw)
+[03-Feb-2026 16:14:20 Australia/Perth]   - Photo 16 (ref: zSIf6xnnAbMEGgAFfC7H6A)
+[03-Feb-2026 16:14:20 Australia/Perth]   - Photo 17 (ref: B1_uzPe0nAEVnHVAiYbdCQ)
+[03-Feb-2026 16:14:20 Australia/Perth] Plot 3 photo numbers: 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17
+[03-Feb-2026 16:14:20 Australia/Perth] Processing plot 4
+[03-Feb-2026 16:14:20 Australia/Perth] Plot 4 has 17 photos
+[03-Feb-2026 16:14:20 Australia/Perth]   - Photo 1 (ref: b4WYp5fu2-EAG0DxkGPaGw)
+[03-Feb-2026 16:14:20 Australia/Perth]   - Photo 2 (ref: lXthYcn_QRTVFfAeOdYA5g)
+[03-Feb-2026 16:14:20 Australia/Perth]   - Photo 3 (ref: A3mSCKRs-VMWkNPpTAJqFw)
+[03-Feb-2026 16:14:20 Australia/Perth]   - Photo 4 (ref: 5R7Tr8xxJo3ZEl1T4Aru5A)
+[03-Feb-2026 16:14:20 Australia/Perth]   - Photo 5 (ref: KMT-p9uDzurE7AtTRrvkoA)
+[03-Feb-2026 16:14:20 Australia/Perth]   - Photo 6 (ref: xH6pOyhcXEoIvN8SWKq-hQ)
+[03-Feb-2026 16:14:20 Australia/Perth]   - Photo 7 (ref: waZfQUFSClpUq48w9ePMwA)
+[03-Feb-2026 16:14:20 Australia/Perth]   - Photo 8 (ref: 19waHX_h2Xwi6LfKUDGiaQ)
+[03-Feb-2026 16:14:20 Australia/Perth]   - Photo 9 (ref: bNTlWLXReyjAXFEy2Vh-_g)
+[03-Feb-2026 16:14:20 Australia/Perth]   - Photo 10 (ref: Bev1Fq61CHEi2czW9uuABw)
+[03-Feb-2026 16:14:20 Australia/Perth]   - Photo 11 (ref: wJxDCBKqSvaIo-mR-j18yw)
+[03-Feb-2026 16:14:20 Australia/Perth]   - Photo 12 (ref: qA1bynxNVLVqsBUw7A87oA)
+[03-Feb-2026 16:14:20 Australia/Perth]   - Photo 13 (ref: H07_QKkh1ysE0vfyWbMHsg)
+[03-Feb-2026 16:14:20 Australia/Perth]   - Photo 14 (ref: Lyi0B0RHOq8o7Zr1LFIdxw)
+[03-Feb-2026 16:14:20 Australia/Perth]   - Photo 15 (ref: qCSftRF0tF9mYEGinK_ikw)
+[03-Feb-2026 16:14:20 Australia/Perth]   - Photo 16 (ref: zSIf6xnnAbMEGgAFfC7H6A)
+[03-Feb-2026 16:14:20 Australia/Perth]   - Photo 17 (ref: B1_uzPe0nAEVnHVAiYbdCQ)
+[03-Feb-2026 16:14:20 Australia/Perth] Plot 4 photo numbers: 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17
+[03-Feb-2026 16:14:20 Australia/Perth] Processing plot 5
+[03-Feb-2026 16:14:20 Australia/Perth] Plot 5 has 17 photos
+[03-Feb-2026 16:14:20 Australia/Perth]   - Photo 1 (ref: b4WYp5fu2-EAG0DxkGPaGw)
+[03-Feb-2026 16:14:20 Australia/Perth]   - Photo 2 (ref: lXthYcn_QRTVFfAeOdYA5g)
+[03-Feb-2026 16:14:20 Australia/Perth]   - Photo 3 (ref: A3mSCKRs-VMWkNPpTAJqFw)
+[03-Feb-2026 16:14:20 Australia/Perth]   - Photo 4 (ref: 5R7Tr8xxJo3ZEl1T4Aru5A)
+[03-Feb-2026 16:14:20 Australia/Perth]   - Photo 5 (ref: KMT-p9uDzurE7AtTRrvkoA)
+[03-Feb-2026 16:14:20 Australia/Perth]   - Photo 6 (ref: xH6pOyhcXEoIvN8SWKq-hQ)
+[03-Feb-2026 16:14:20 Australia/Perth]   - Photo 7 (ref: waZfQUFSClpUq48w9ePMwA)
+[03-Feb-2026 16:14:20 Australia/Perth]   - Photo 8 (ref: 19waHX_h2Xwi6LfKUDGiaQ)
+[03-Feb-2026 16:14:20 Australia/Perth]   - Photo 9 (ref: bNTlWLXReyjAXFEy2Vh-_g)
+[03-Feb-2026 16:14:20 Australia/Perth]   - Photo 10 (ref: Bev1Fq61CHEi2czW9uuABw)
+[03-Feb-2026 16:14:20 Australia/Perth]   - Photo 11 (ref: wJxDCBKqSvaIo-mR-j18yw)
+[03-Feb-2026 16:14:20 Australia/Perth]   - Photo 12 (ref: qA1bynxNVLVqsBUw7A87oA)
+[03-Feb-2026 16:14:20 Australia/Perth]   - Photo 13 (ref: H07_QKkh1ysE0vfyWbMHsg)
+[03-Feb-2026 16:14:20 Australia/Perth]   - Photo 14 (ref: Lyi0B0RHOq8o7Zr1LFIdxw)
+[03-Feb-2026 16:14:20 Australia/Perth]   - Photo 15 (ref: qCSftRF0tF9mYEGinK_ikw)
+[03-Feb-2026 16:14:20 Australia/Perth]   - Photo 16 (ref: zSIf6xnnAbMEGgAFfC7H6A)
+[03-Feb-2026 16:14:20 Australia/Perth]   - Photo 17 (ref: B1_uzPe0nAEVnHVAiYbdCQ)
+[03-Feb-2026 16:14:20 Australia/Perth] Plot 5 photo numbers: 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17
+[03-Feb-2026 16:14:20 Australia/Perth] Total plots processed: 5, Total plots in array: 5
+[03-Feb-2026 16:14:20 Australia/Perth] ========================================
+[03-Feb-2026 16:14:20 Australia/Perth] REPORT DATA - PLOTS SUMMARY
+[03-Feb-2026 16:14:20 Australia/Perth] ========================================
+[03-Feb-2026 16:14:20 Australia/Perth] plot1:
+[03-Feb-2026 16:14:20 Australia/Perth]   Classification: Exclusion 2.2.3.2 A
+[03-Feb-2026 16:14:20 Australia/Perth]   Separation: 151m
+[03-Feb-2026 16:14:20 Australia/Perth]   Photo numbers: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17]
+[03-Feb-2026 16:14:20 Australia/Perth]   Photo count: 17
+[03-Feb-2026 16:14:20 Australia/Perth]   Primary photo URL: https://easyai.com.au/natasha/liveapi/photoapi.php?ref=b4WYp...
+[03-Feb-2026 16:14:20 Australia/Perth] plot2:
+[03-Feb-2026 16:14:20 Australia/Perth]   Classification: Exclusion 2.2.3.2 A
+[03-Feb-2026 16:14:20 Australia/Perth]   Separation: 151m
+[03-Feb-2026 16:14:20 Australia/Perth]   Photo numbers: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17]
+[03-Feb-2026 16:14:20 Australia/Perth]   Photo count: 17
+[03-Feb-2026 16:14:20 Australia/Perth]   Primary photo URL: https://easyai.com.au/natasha/liveapi/photoapi.php?ref=b4WYp...
+[03-Feb-2026 16:14:20 Australia/Perth] plot3:
+[03-Feb-2026 16:14:20 Australia/Perth]   Classification: Exclusion 2.2.3.2 A
+[03-Feb-2026 16:14:20 Australia/Perth]   Separation: 151m
+[03-Feb-2026 16:14:20 Australia/Perth]   Photo numbers: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17]
+[03-Feb-2026 16:14:20 Australia/Perth]   Photo count: 17
+[03-Feb-2026 16:14:20 Australia/Perth]   Primary photo URL: https://easyai.com.au/natasha/liveapi/photoapi.php?ref=b4WYp...
+[03-Feb-2026 16:14:20 Australia/Perth] plot4:
+[03-Feb-2026 16:14:20 Australia/Perth]   Classification: Exclusion 2.2.3.2 A
+[03-Feb-2026 16:14:20 Australia/Perth]   Separation: 151m
+[03-Feb-2026 16:14:20 Australia/Perth]   Photo numbers: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17]
+[03-Feb-2026 16:14:20 Australia/Perth]   Photo count: 17
+[03-Feb-2026 16:14:20 Australia/Perth]   Primary photo URL: https://easyai.com.au/natasha/liveapi/photoapi.php?ref=b4WYp...
+[03-Feb-2026 16:14:20 Australia/Perth] plot5:
+[03-Feb-2026 16:14:20 Australia/Perth]   Classification: Exclusion 2.2.3.2 A
+[03-Feb-2026 16:14:20 Australia/Perth]   Separation: 151m
+[03-Feb-2026 16:14:20 Australia/Perth]   Photo numbers: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17]
+[03-Feb-2026 16:14:20 Australia/Perth]   Photo count: 17
+[03-Feb-2026 16:14:20 Australia/Perth]   Primary photo URL: https://easyai.com.au/natasha/liveapi/photoapi.php?ref=b4WYp...
+[03-Feb-2026 16:14:20 Australia/Perth] ========================================
+[03-Feb-2026 16:14:20 Australia/Perth] Final plot count after filling: 6
+[03-Feb-2026 17:05:36 Australia/Perth] === SAVE PROJECT DEBUG ===
+[03-Feb-2026 17:05:36 Australia/Perth] Input length: 102831 bytes
+[03-Feb-2026 17:05:36 Australia/Perth] Input preview: {"manifest":{"projectName":"75_77_GREAT_NORTHERN_HWY__MIDLAND","generatedAt":"2026-02-03T09:05:33.151Z","address":"75-77 GREAT NORTHERN HWY, MIDLAND","coordinates":{"lat":-31.883421,"lng":116.006556},
+[03-Feb-2026 17:05:36 Australia/Perth] Decoded data keys: manifest
+[03-Feb-2026 17:05:36 Australia/Perth] Has manifest: YES
+[03-Feb-2026 17:05:37 Australia/Perth] Processing vegetation plots: 2 plots found
+[03-Feb-2026 17:05:37 Australia/Perth] Processing plot 1
+[03-Feb-2026 17:05:37 Australia/Perth] Plot 1 has 3 photos
+[03-Feb-2026 17:05:37 Australia/Perth]   - Photo 1 (ref: KCS4LzvyCaO7bIi5Y0wzQA)
+[03-Feb-2026 17:05:37 Australia/Perth]   - Photo 2 (ref: Xg7MIqKn7kDEN0oF9mroJA)
+[03-Feb-2026 17:05:37 Australia/Perth]   - Photo 3 (ref: UNecBRKpBNaA6EwvEE06tA)
+[03-Feb-2026 17:05:37 Australia/Perth] Plot 1 photo numbers: 1, 2, 3
+[03-Feb-2026 17:05:37 Australia/Perth] Processing plot 2
+[03-Feb-2026 17:05:37 Australia/Perth] Plot 2 has 3 photos
+[03-Feb-2026 17:05:37 Australia/Perth]   - Photo 1 (ref: KCS4LzvyCaO7bIi5Y0wzQA)
+[03-Feb-2026 17:05:37 Australia/Perth]   - Photo 2 (ref: Xg7MIqKn7kDEN0oF9mroJA)
+[03-Feb-2026 17:05:37 Australia/Perth]   - Photo 3 (ref: UNecBRKpBNaA6EwvEE06tA)
+[03-Feb-2026 17:05:37 Australia/Perth] Plot 2 photo numbers: 1, 2, 3
+[03-Feb-2026 17:05:37 Australia/Perth] Total plots processed: 2, Total plots in array: 2
+[03-Feb-2026 17:05:37 Australia/Perth] ========================================
+[03-Feb-2026 17:05:37 Australia/Perth] REPORT DATA - PLOTS SUMMARY
+[03-Feb-2026 17:05:37 Australia/Perth] ========================================
+[03-Feb-2026 17:05:37 Australia/Perth] plot1:
+[03-Feb-2026 17:05:37 Australia/Perth]   Classification: Exclusion 2.2.3.2 A
+[03-Feb-2026 17:05:37 Australia/Perth]   Separation: 142m
+[03-Feb-2026 17:05:37 Australia/Perth]   Photo numbers: [1, 2, 3]
+[03-Feb-2026 17:05:37 Australia/Perth]   Photo count: 3
+[03-Feb-2026 17:05:37 Australia/Perth]   Primary photo URL: https://easyai.com.au/natasha/liveapi/photoapi.php?ref=KCS4L...
+[03-Feb-2026 17:05:37 Australia/Perth] plot2:
+[03-Feb-2026 17:05:37 Australia/Perth]   Classification: Exclusion 2.2.3.2 A
+[03-Feb-2026 17:05:37 Australia/Perth]   Separation: 142m
+[03-Feb-2026 17:05:37 Australia/Perth]   Photo numbers: [1, 2, 3]
+[03-Feb-2026 17:05:37 Australia/Perth]   Photo count: 3
+[03-Feb-2026 17:05:37 Australia/Perth]   Primary photo URL: https://easyai.com.au/natasha/liveapi/photoapi.php?ref=KCS4L...
+[03-Feb-2026 17:05:37 Australia/Perth] ========================================
+[03-Feb-2026 17:05:37 Australia/Perth] Final plot count after filling: 6
+[03-Feb-2026 17:15:53 Australia/Perth] === SAVE PROJECT DEBUG ===
+[03-Feb-2026 17:15:53 Australia/Perth] Input length: 166984 bytes
+[03-Feb-2026 17:15:53 Australia/Perth] Input preview: {"manifest":{"projectName":"13_ALANDALE_RD__GREENMOUNT","generatedAt":"2026-02-03T09:15:50.455Z","address":"13 ALANDALE RD, GREENMOUNT","coordinates":{"lat":-31.897506,"lng":116.043946},"settings":{"m
+[03-Feb-2026 17:15:53 Australia/Perth] Decoded data keys: manifest
+[03-Feb-2026 17:15:53 Australia/Perth] Has manifest: YES
+[03-Feb-2026 17:15:54 Australia/Perth] Processing vegetation plots: 6 plots found
+[03-Feb-2026 17:15:54 Australia/Perth] Processing plot 1
+[03-Feb-2026 17:15:54 Australia/Perth] Plot 1 has 26 photos
+[03-Feb-2026 17:15:54 Australia/Perth]   - Photo 1 (ref: M1eGSaYcmhk-4luaSxY7Nw)
+[03-Feb-2026 17:15:54 Australia/Perth]   - Photo 2 (ref: fcehmL7taRQ1Qanv6Xu5hA)
+[03-Feb-2026 17:15:54 Australia/Perth]   - Photo 3 (ref: sod4F9Q1LsJmwH-6iZJAhw)
+[03-Feb-2026 17:15:54 Australia/Perth]   - Photo 4 (ref: Y0HiCmLDcO95Ej5Ui6axCA)
+[03-Feb-2026 17:15:54 Australia/Perth]   - Photo 5 (ref: otshfz5uWgSiWA-or-aDOQ)
+[03-Feb-2026 17:15:54 Australia/Perth]   - Photo 6 (ref: 5ZMHUzjmroa7zI62-Mk4nw)
+[03-Feb-2026 17:15:54 Australia/Perth]   - Photo 7 (ref: V2t8YK_XjdW-3kWbJaH1Yg)
+[03-Feb-2026 17:15:54 Australia/Perth]   - Photo 8 (ref: fbzFCYxjs_8SMZjWwHewtw)
+[03-Feb-2026 17:15:54 Australia/Perth]   - Photo 9 (ref: mMOKLLgaObL6nt00Nyg6-g)
+[03-Feb-2026 17:15:54 Australia/Perth]   - Photo 10 (ref: Mbhu1ENjKlntdil0q1kKRg)
+[03-Feb-2026 17:15:54 Australia/Perth]   - Photo 11 (ref: -oe2_vSATQQyZOQ5cSkDEw)
+[03-Feb-2026 17:15:54 Australia/Perth]   - Photo 12 (ref: 132404bP1JJ9NSUcxuQowg)
+[03-Feb-2026 17:15:54 Australia/Perth]   - Photo 13 (ref: 6fSuCKTTyqlqK-K9yi91zQ)
+[03-Feb-2026 17:15:54 Australia/Perth]   - Photo 14 (ref: SJSi0kPvhWadGAeIhkdZoA)
+[03-Feb-2026 17:15:54 Australia/Perth]   - Photo 15 (ref: 33bIcVkr0qW603c8rBkxsQ)
+[03-Feb-2026 17:15:54 Australia/Perth]   - Photo 16 (ref: vV8CPrmssFMcSt6zUq3Ugg)
+[03-Feb-2026 17:15:54 Australia/Perth]   - Photo 17 (ref: XmXQ9vklZLaG3lNG3busAw)
+[03-Feb-2026 17:15:54 Australia/Perth]   - Photo 18 (ref: URCFo9YLoFVF-725yaqSqA)
+[03-Feb-2026 17:15:54 Australia/Perth]   - Photo 19 (ref: dP9oFX58s8IOq9Bb05A76A)
+[03-Feb-2026 17:15:54 Australia/Perth]   - Photo 20 (ref: nU0UJ6gMtOZM0wy3Kxk3LA)
+[03-Feb-2026 17:15:54 Australia/Perth]   - Photo 21 (ref: HQQ8oXANbLFiA76pXipm0g)
+[03-Feb-2026 17:15:54 Australia/Perth]   - Photo 22 (ref: Bke5Ethwv50HE9hTWf-qZg)
+[03-Feb-2026 17:15:54 Australia/Perth]   - Photo 23 (ref: X9s8nbvxjHK-WNbNyAlsxQ)
+[03-Feb-2026 17:15:54 Australia/Perth]   - Photo 24 (ref: yWeEHs52B_Gi7k6EPvGBwg)
+[03-Feb-2026 17:15:54 Australia/Perth]   - Photo 25 (ref: xXjlSccs8UVjkSHdqoRVkg)
+[03-Feb-2026 17:15:54 Australia/Perth]   - Photo 26 (ref: TrPLJ9NsFH3MYZC3wHK1Ug)
+[03-Feb-2026 17:15:54 Australia/Perth] Plot 1 photo numbers: 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26
+[03-Feb-2026 17:15:54 Australia/Perth] Processing plot 2
+[03-Feb-2026 17:15:54 Australia/Perth] Plot 2 has 26 photos
+[03-Feb-2026 17:15:54 Australia/Perth]   - Photo 1 (ref: M1eGSaYcmhk-4luaSxY7Nw)
+[03-Feb-2026 17:15:54 Australia/Perth]   - Photo 2 (ref: fcehmL7taRQ1Qanv6Xu5hA)
+[03-Feb-2026 17:15:54 Australia/Perth]   - Photo 3 (ref: sod4F9Q1LsJmwH-6iZJAhw)
+[03-Feb-2026 17:15:54 Australia/Perth]   - Photo 4 (ref: Y0HiCmLDcO95Ej5Ui6axCA)
+[03-Feb-2026 17:15:54 Australia/Perth]   - Photo 5 (ref: otshfz5uWgSiWA-or-aDOQ)
+[03-Feb-2026 17:15:54 Australia/Perth]   - Photo 6 (ref: 5ZMHUzjmroa7zI62-Mk4nw)
+[03-Feb-2026 17:15:54 Australia/Perth]   - Photo 7 (ref: V2t8YK_XjdW-3kWbJaH1Yg)
+[03-Feb-2026 17:15:54 Australia/Perth]   - Photo 8 (ref: fbzFCYxjs_8SMZjWwHewtw)
+[03-Feb-2026 17:15:54 Australia/Perth]   - Photo 9 (ref: mMOKLLgaObL6nt00Nyg6-g)
+[03-Feb-2026 17:15:54 Australia/Perth]   - Photo 10 (ref: Mbhu1ENjKlntdil0q1kKRg)
+[03-Feb-2026 17:15:54 Australia/Perth]   - Photo 11 (ref: -oe2_vSATQQyZOQ5cSkDEw)
+[03-Feb-2026 17:15:54 Australia/Perth]   - Photo 12 (ref: 132404bP1JJ9NSUcxuQowg)
+[03-Feb-2026 17:15:54 Australia/Perth]   - Photo 13 (ref: 6fSuCKTTyqlqK-K9yi91zQ)
+[03-Feb-2026 17:15:54 Australia/Perth]   - Photo 14 (ref: SJSi0kPvhWadGAeIhkdZoA)
+[03-Feb-2026 17:15:54 Australia/Perth]   - Photo 15 (ref: 33bIcVkr0qW603c8rBkxsQ)
+[03-Feb-2026 17:15:54 Australia/Perth]   - Photo 16 (ref: vV8CPrmssFMcSt6zUq3Ugg)
+[03-Feb-2026 17:15:54 Australia/Perth]   - Photo 17 (ref: XmXQ9vklZLaG3lNG3busAw)
+[03-Feb-2026 17:15:54 Australia/Perth]   - Photo 18 (ref: URCFo9YLoFVF-725yaqSqA)
+[03-Feb-2026 17:15:54 Australia/Perth]   - Photo 19 (ref: dP9oFX58s8IOq9Bb05A76A)
+[03-Feb-2026 17:15:54 Australia/Perth]   - Photo 20 (ref: nU0UJ6gMtOZM0wy3Kxk3LA)
+[03-Feb-2026 17:15:54 Australia/Perth]   - Photo 21 (ref: HQQ8oXANbLFiA76pXipm0g)
+[03-Feb-2026 17:15:54 Australia/Perth]   - Photo 22 (ref: Bke5Ethwv50HE9hTWf-qZg)
+[03-Feb-2026 17:15:54 Australia/Perth]   - Photo 23 (ref: X9s8nbvxjHK-WNbNyAlsxQ)
+[03-Feb-2026 17:15:54 Australia/Perth]   - Photo 24 (ref: yWeEHs52B_Gi7k6EPvGBwg)
+[03-Feb-2026 17:15:54 Australia/Perth]   - Photo 25 (ref: xXjlSccs8UVjkSHdqoRVkg)
+[03-Feb-2026 17:15:54 Australia/Perth]   - Photo 26 (ref: TrPLJ9NsFH3MYZC3wHK1Ug)
+[03-Feb-2026 17:15:54 Australia/Perth] Plot 2 photo numbers: 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26
+[03-Feb-2026 17:15:54 Australia/Perth] Processing plot 3
+[03-Feb-2026 17:15:54 Australia/Perth] Plot 3 has 26 photos
+[03-Feb-2026 17:15:54 Australia/Perth]   - Photo 1 (ref: M1eGSaYcmhk-4luaSxY7Nw)
+[03-Feb-2026 17:15:54 Australia/Perth]   - Photo 2 (ref: fcehmL7taRQ1Qanv6Xu5hA)
+[03-Feb-2026 17:15:54 Australia/Perth]   - Photo 3 (ref: sod4F9Q1LsJmwH-6iZJAhw)
+[03-Feb-2026 17:15:54 Australia/Perth]   - Photo 4 (ref: Y0HiCmLDcO95Ej5Ui6axCA)
+[03-Feb-2026 17:15:54 Australia/Perth]   - Photo 5 (ref: otshfz5uWgSiWA-or-aDOQ)
+[03-Feb-2026 17:15:54 Australia/Perth]   - Photo 6 (ref: 5ZMHUzjmroa7zI62-Mk4nw)
+[03-Feb-2026 17:15:54 Australia/Perth]   - Photo 7 (ref: V2t8YK_XjdW-3kWbJaH1Yg)
+[03-Feb-2026 17:15:54 Australia/Perth]   - Photo 8 (ref: fbzFCYxjs_8SMZjWwHewtw)
+[03-Feb-2026 17:15:54 Australia/Perth]   - Photo 9 (ref: mMOKLLgaObL6nt00Nyg6-g)
+[03-Feb-2026 17:15:54 Australia/Perth]   - Photo 10 (ref: Mbhu1ENjKlntdil0q1kKRg)
+[03-Feb-2026 17:15:54 Australia/Perth]   - Photo 11 (ref: -oe2_vSATQQyZOQ5cSkDEw)
+[03-Feb-2026 17:15:54 Australia/Perth]   - Photo 12 (ref: 132404bP1JJ9NSUcxuQowg)
+[03-Feb-2026 17:15:54 Australia/Perth]   - Photo 13 (ref: 6fSuCKTTyqlqK-K9yi91zQ)
+[03-Feb-2026 17:15:54 Australia/Perth]   - Photo 14 (ref: SJSi0kPvhWadGAeIhkdZoA)
+[03-Feb-2026 17:15:54 Australia/Perth]   - Photo 15 (ref: 33bIcVkr0qW603c8rBkxsQ)
+[03-Feb-2026 17:15:54 Australia/Perth]   - Photo 16 (ref: vV8CPrmssFMcSt6zUq3Ugg)
+[03-Feb-2026 17:15:54 Australia/Perth]   - Photo 17 (ref: XmXQ9vklZLaG3lNG3busAw)
+[03-Feb-2026 17:15:54 Australia/Perth]   - Photo 18 (ref: URCFo9YLoFVF-725yaqSqA)
+[03-Feb-2026 17:15:54 Australia/Perth]   - Photo 19 (ref: dP9oFX58s8IOq9Bb05A76A)
+[03-Feb-2026 17:15:54 Australia/Perth]   - Photo 20 (ref: nU0UJ6gMtOZM0wy3Kxk3LA)
+[03-Feb-2026 17:15:54 Australia/Perth]   - Photo 21 (ref: HQQ8oXANbLFiA76pXipm0g)
+[03-Feb-2026 17:15:54 Australia/Perth]   - Photo 22 (ref: Bke5Ethwv50HE9hTWf-qZg)
+[03-Feb-2026 17:15:54 Australia/Perth]   - Photo 23 (ref: X9s8nbvxjHK-WNbNyAlsxQ)
+[03-Feb-2026 17:15:54 Australia/Perth]   - Photo 24 (ref: yWeEHs52B_Gi7k6EPvGBwg)
+[03-Feb-2026 17:15:54 Australia/Perth]   - Photo 25 (ref: xXjlSccs8UVjkSHdqoRVkg)
+[03-Feb-2026 17:15:54 Australia/Perth]   - Photo 26 (ref: TrPLJ9NsFH3MYZC3wHK1Ug)
+[03-Feb-2026 17:15:54 Australia/Perth] Plot 3 photo numbers: 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26
+[03-Feb-2026 17:15:54 Australia/Perth] Processing plot 4
+[03-Feb-2026 17:15:54 Australia/Perth] Plot 4 has 26 photos
+[03-Feb-2026 17:15:54 Australia/Perth]   - Photo 1 (ref: M1eGSaYcmhk-4luaSxY7Nw)
+[03-Feb-2026 17:15:54 Australia/Perth]   - Photo 2 (ref: fcehmL7taRQ1Qanv6Xu5hA)
+[03-Feb-2026 17:15:54 Australia/Perth]   - Photo 3 (ref: sod4F9Q1LsJmwH-6iZJAhw)
+[03-Feb-2026 17:15:54 Australia/Perth]   - Photo 4 (ref: Y0HiCmLDcO95Ej5Ui6axCA)
+[03-Feb-2026 17:15:54 Australia/Perth]   - Photo 5 (ref: otshfz5uWgSiWA-or-aDOQ)
+[03-Feb-2026 17:15:54 Australia/Perth]   - Photo 6 (ref: 5ZMHUzjmroa7zI62-Mk4nw)
+[03-Feb-2026 17:15:54 Australia/Perth]   - Photo 7 (ref: V2t8YK_XjdW-3kWbJaH1Yg)
+[03-Feb-2026 17:15:54 Australia/Perth]   - Photo 8 (ref: fbzFCYxjs_8SMZjWwHewtw)
+[03-Feb-2026 17:15:54 Australia/Perth]   - Photo 9 (ref: mMOKLLgaObL6nt00Nyg6-g)
+[03-Feb-2026 17:15:54 Australia/Perth]   - Photo 10 (ref: Mbhu1ENjKlntdil0q1kKRg)
+[03-Feb-2026 17:15:54 Australia/Perth]   - Photo 11 (ref: -oe2_vSATQQyZOQ5cSkDEw)
+[03-Feb-2026 17:15:54 Australia/Perth]   - Photo 12 (ref: 132404bP1JJ9NSUcxuQowg)
+[03-Feb-2026 17:15:54 Australia/Perth]   - Photo 13 (ref: 6fSuCKTTyqlqK-K9yi91zQ)
+[03-Feb-2026 17:15:54 Australia/Perth]   - Photo 14 (ref: SJSi0kPvhWadGAeIhkdZoA)
+[03-Feb-2026 17:15:54 Australia/Perth]   - Photo 15 (ref: 33bIcVkr0qW603c8rBkxsQ)
+[03-Feb-2026 17:15:54 Australia/Perth]   - Photo 16 (ref: vV8CPrmssFMcSt6zUq3Ugg)
+[03-Feb-2026 17:15:54 Australia/Perth]   - Photo 17 (ref: XmXQ9vklZLaG3lNG3busAw)
+[03-Feb-2026 17:15:54 Australia/Perth]   - Photo 18 (ref: URCFo9YLoFVF-725yaqSqA)
+[03-Feb-2026 17:15:54 Australia/Perth]   - Photo 19 (ref: dP9oFX58s8IOq9Bb05A76A)
+[03-Feb-2026 17:15:54 Australia/Perth]   - Photo 20 (ref: nU0UJ6gMtOZM0wy3Kxk3LA)
+[03-Feb-2026 17:15:54 Australia/Perth]   - Photo 21 (ref: HQQ8oXANbLFiA76pXipm0g)
+[03-Feb-2026 17:15:54 Australia/Perth]   - Photo 22 (ref: Bke5Ethwv50HE9hTWf-qZg)
+[03-Feb-2026 17:15:54 Australia/Perth]   - Photo 23 (ref: X9s8nbvxjHK-WNbNyAlsxQ)
+[03-Feb-2026 17:15:54 Australia/Perth]   - Photo 24 (ref: yWeEHs52B_Gi7k6EPvGBwg)
+[03-Feb-2026 17:15:54 Australia/Perth]   - Photo 25 (ref: xXjlSccs8UVjkSHdqoRVkg)
+[03-Feb-2026 17:15:54 Australia/Perth]   - Photo 26 (ref: TrPLJ9NsFH3MYZC3wHK1Ug)
+[03-Feb-2026 17:15:54 Australia/Perth] Plot 4 photo numbers: 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26
+[03-Feb-2026 17:15:54 Australia/Perth] Processing plot 5
+[03-Feb-2026 17:15:54 Australia/Perth] Plot 5 has 26 photos
+[03-Feb-2026 17:15:54 Australia/Perth]   - Photo 1 (ref: M1eGSaYcmhk-4luaSxY7Nw)
+[03-Feb-2026 17:15:54 Australia/Perth]   - Photo 2 (ref: fcehmL7taRQ1Qanv6Xu5hA)
+[03-Feb-2026 17:15:54 Australia/Perth]   - Photo 3 (ref: sod4F9Q1LsJmwH-6iZJAhw)
+[03-Feb-2026 17:15:54 Australia/Perth]   - Photo 4 (ref: Y0HiCmLDcO95Ej5Ui6axCA)
+[03-Feb-2026 17:15:54 Australia/Perth]   - Photo 5 (ref: otshfz5uWgSiWA-or-aDOQ)
+[03-Feb-2026 17:15:54 Australia/Perth]   - Photo 6 (ref: 5ZMHUzjmroa7zI62-Mk4nw)
+[03-Feb-2026 17:15:54 Australia/Perth]   - Photo 7 (ref: V2t8YK_XjdW-3kWbJaH1Yg)
+[03-Feb-2026 17:15:54 Australia/Perth]   - Photo 8 (ref: fbzFCYxjs_8SMZjWwHewtw)
+[03-Feb-2026 17:15:54 Australia/Perth]   - Photo 9 (ref: mMOKLLgaObL6nt00Nyg6-g)
+[03-Feb-2026 17:15:54 Australia/Perth]   - Photo 10 (ref: Mbhu1ENjKlntdil0q1kKRg)
+[03-Feb-2026 17:15:54 Australia/Perth]   - Photo 11 (ref: -oe2_vSATQQyZOQ5cSkDEw)
+[03-Feb-2026 17:15:54 Australia/Perth]   - Photo 12 (ref: 132404bP1JJ9NSUcxuQowg)
+[03-Feb-2026 17:15:54 Australia/Perth]   - Photo 13 (ref: 6fSuCKTTyqlqK-K9yi91zQ)
+[03-Feb-2026 17:15:54 Australia/Perth]   - Photo 14 (ref: SJSi0kPvhWadGAeIhkdZoA)
+[03-Feb-2026 17:15:54 Australia/Perth]   - Photo 15 (ref: 33bIcVkr0qW603c8rBkxsQ)
+[03-Feb-2026 17:15:54 Australia/Perth]   - Photo 16 (ref: vV8CPrmssFMcSt6zUq3Ugg)
+[03-Feb-2026 17:15:54 Australia/Perth]   - Photo 17 (ref: XmXQ9vklZLaG3lNG3busAw)
+[03-Feb-2026 17:15:54 Australia/Perth]   - Photo 18 (ref: URCFo9YLoFVF-725yaqSqA)
+[03-Feb-2026 17:15:54 Australia/Perth]   - Photo 19 (ref: dP9oFX58s8IOq9Bb05A76A)
+[03-Feb-2026 17:15:54 Australia/Perth]   - Photo 20 (ref: nU0UJ6gMtOZM0wy3Kxk3LA)
+[03-Feb-2026 17:15:54 Australia/Perth]   - Photo 21 (ref: HQQ8oXANbLFiA76pXipm0g)
+[03-Feb-2026 17:15:54 Australia/Perth]   - Photo 22 (ref: Bke5Ethwv50HE9hTWf-qZg)
+[03-Feb-2026 17:15:54 Australia/Perth]   - Photo 23 (ref: X9s8nbvxjHK-WNbNyAlsxQ)
+[03-Feb-2026 17:15:54 Australia/Perth]   - Photo 24 (ref: yWeEHs52B_Gi7k6EPvGBwg)
+[03-Feb-2026 17:15:54 Australia/Perth]   - Photo 25 (ref: xXjlSccs8UVjkSHdqoRVkg)
+[03-Feb-2026 17:15:54 Australia/Perth]   - Photo 26 (ref: TrPLJ9NsFH3MYZC3wHK1Ug)
+[03-Feb-2026 17:15:54 Australia/Perth] Plot 5 photo numbers: 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26
+[03-Feb-2026 17:15:54 Australia/Perth] Processing plot 6
+[03-Feb-2026 17:15:54 Australia/Perth] Plot 6 has 26 photos
+[03-Feb-2026 17:15:54 Australia/Perth]   - Photo 1 (ref: M1eGSaYcmhk-4luaSxY7Nw)
+[03-Feb-2026 17:15:54 Australia/Perth]   - Photo 2 (ref: fcehmL7taRQ1Qanv6Xu5hA)
+[03-Feb-2026 17:15:54 Australia/Perth]   - Photo 3 (ref: sod4F9Q1LsJmwH-6iZJAhw)
+[03-Feb-2026 17:15:54 Australia/Perth]   - Photo 4 (ref: Y0HiCmLDcO95Ej5Ui6axCA)
+[03-Feb-2026 17:15:54 Australia/Perth]   - Photo 5 (ref: otshfz5uWgSiWA-or-aDOQ)
+[03-Feb-2026 17:15:54 Australia/Perth]   - Photo 6 (ref: 5ZMHUzjmroa7zI62-Mk4nw)
+[03-Feb-2026 17:15:54 Australia/Perth]   - Photo 7 (ref: V2t8YK_XjdW-3kWbJaH1Yg)
+[03-Feb-2026 17:15:54 Australia/Perth]   - Photo 8 (ref: fbzFCYxjs_8SMZjWwHewtw)
+[03-Feb-2026 17:15:54 Australia/Perth]   - Photo 9 (ref: mMOKLLgaObL6nt00Nyg6-g)
+[03-Feb-2026 17:15:54 Australia/Perth]   - Photo 10 (ref: Mbhu1ENjKlntdil0q1kKRg)
+[03-Feb-2026 17:15:54 Australia/Perth]   - Photo 11 (ref: -oe2_vSATQQyZOQ5cSkDEw)
+[03-Feb-2026 17:15:54 Australia/Perth]   - Photo 12 (ref: 132404bP1JJ9NSUcxuQowg)
+[03-Feb-2026 17:15:54 Australia/Perth]   - Photo 13 (ref: 6fSuCKTTyqlqK-K9yi91zQ)
+[03-Feb-2026 17:15:54 Australia/Perth]   - Photo 14 (ref: SJSi0kPvhWadGAeIhkdZoA)
+[03-Feb-2026 17:15:54 Australia/Perth]   - Photo 15 (ref: 33bIcVkr0qW603c8rBkxsQ)
+[03-Feb-2026 17:15:54 Australia/Perth]   - Photo 16 (ref: vV8CPrmssFMcSt6zUq3Ugg)
+[03-Feb-2026 17:15:54 Australia/Perth]   - Photo 17 (ref: XmXQ9vklZLaG3lNG3busAw)
+[03-Feb-2026 17:15:54 Australia/Perth]   - Photo 18 (ref: URCFo9YLoFVF-725yaqSqA)
+[03-Feb-2026 17:15:54 Australia/Perth]   - Photo 19 (ref: dP9oFX58s8IOq9Bb05A76A)
+[03-Feb-2026 17:15:54 Australia/Perth]   - Photo 20 (ref: nU0UJ6gMtOZM0wy3Kxk3LA)
+[03-Feb-2026 17:15:54 Australia/Perth]   - Photo 21 (ref: HQQ8oXANbLFiA76pXipm0g)
+[03-Feb-2026 17:15:54 Australia/Perth]   - Photo 22 (ref: Bke5Ethwv50HE9hTWf-qZg)
+[03-Feb-2026 17:15:54 Australia/Perth]   - Photo 23 (ref: X9s8nbvxjHK-WNbNyAlsxQ)
+[03-Feb-2026 17:15:54 Australia/Perth]   - Photo 24 (ref: yWeEHs52B_Gi7k6EPvGBwg)
+[03-Feb-2026 17:15:54 Australia/Perth]   - Photo 25 (ref: xXjlSccs8UVjkSHdqoRVkg)
+[03-Feb-2026 17:15:54 Australia/Perth]   - Photo 26 (ref: TrPLJ9NsFH3MYZC3wHK1Ug)
+[03-Feb-2026 17:15:54 Australia/Perth] Plot 6 photo numbers: 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26
+[03-Feb-2026 17:15:54 Australia/Perth] Total plots processed: 6, Total plots in array: 6
+[03-Feb-2026 17:15:54 Australia/Perth] ========================================
+[03-Feb-2026 17:15:54 Australia/Perth] REPORT DATA - PLOTS SUMMARY
+[03-Feb-2026 17:15:54 Australia/Perth] ========================================
+[03-Feb-2026 17:15:54 Australia/Perth] plot1:
+[03-Feb-2026 17:15:54 Australia/Perth]   Classification: Exclusion 2.2.3.2 A
+[03-Feb-2026 17:15:54 Australia/Perth]   Separation: 136m
+[03-Feb-2026 17:15:54 Australia/Perth]   Photo numbers: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26]
+[03-Feb-2026 17:15:54 Australia/Perth]   Photo count: 26
+[03-Feb-2026 17:15:54 Australia/Perth]   Primary photo URL: https://easyai.com.au/natasha/liveapi/photoapi.php?ref=M1eGS...
+[03-Feb-2026 17:15:54 Australia/Perth] plot2:
+[03-Feb-2026 17:15:54 Australia/Perth]   Classification: Exclusion 2.2.3.2 A
+[03-Feb-2026 17:15:54 Australia/Perth]   Separation: 136m
+[03-Feb-2026 17:15:54 Australia/Perth]   Photo numbers: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26]
+[03-Feb-2026 17:15:54 Australia/Perth]   Photo count: 26
+[03-Feb-2026 17:15:54 Australia/Perth]   Primary photo URL: https://easyai.com.au/natasha/liveapi/photoapi.php?ref=M1eGS...
+[03-Feb-2026 17:15:54 Australia/Perth] plot3:
+[03-Feb-2026 17:15:54 Australia/Perth]   Classification: Exclusion 2.2.3.2 A
+[03-Feb-2026 17:15:54 Australia/Perth]   Separation: 136m
+[03-Feb-2026 17:15:54 Australia/Perth]   Photo numbers: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26]
+[03-Feb-2026 17:15:54 Australia/Perth]   Photo count: 26
+[03-Feb-2026 17:15:54 Australia/Perth]   Primary photo URL: https://easyai.com.au/natasha/liveapi/photoapi.php?ref=M1eGS...
+[03-Feb-2026 17:15:54 Australia/Perth] plot4:
+[03-Feb-2026 17:15:54 Australia/Perth]   Classification: Exclusion 2.2.3.2 A
+[03-Feb-2026 17:15:54 Australia/Perth]   Separation: 136m
+[03-Feb-2026 17:15:54 Australia/Perth]   Photo numbers: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26]
+[03-Feb-2026 17:15:54 Australia/Perth]   Photo count: 26
+[03-Feb-2026 17:15:54 Australia/Perth]   Primary photo URL: https://easyai.com.au/natasha/liveapi/photoapi.php?ref=M1eGS...
+[03-Feb-2026 17:15:54 Australia/Perth] plot5:
+[03-Feb-2026 17:15:54 Australia/Perth]   Classification: Exclusion 2.2.3.2 A
+[03-Feb-2026 17:15:54 Australia/Perth]   Separation: 136m
+[03-Feb-2026 17:15:54 Australia/Perth]   Photo numbers: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26]
+[03-Feb-2026 17:15:54 Australia/Perth]   Photo count: 26
+[03-Feb-2026 17:15:54 Australia/Perth]   Primary photo URL: https://easyai.com.au/natasha/liveapi/photoapi.php?ref=M1eGS...
+[03-Feb-2026 17:15:54 Australia/Perth] plot6:
+[03-Feb-2026 17:15:54 Australia/Perth]   Classification: Exclusion 2.2.3.2 A
+[03-Feb-2026 17:15:54 Australia/Perth]   Separation: 136m
+[03-Feb-2026 17:15:54 Australia/Perth]   Photo numbers: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26]
+[03-Feb-2026 17:15:54 Australia/Perth]   Photo count: 26
+[03-Feb-2026 17:15:54 Australia/Perth]   Primary photo URL: https://easyai.com.au/natasha/liveapi/photoapi.php?ref=M1eGS...
+[03-Feb-2026 17:15:54 Australia/Perth] ========================================
+[03-Feb-2026 17:15:54 Australia/Perth] Final plot count after filling: 6
+[03-Feb-2026 17:27:45 Australia/Perth] === SAVE PROJECT DEBUG ===
+[03-Feb-2026 17:27:45 Australia/Perth] Input length: 183007 bytes
+[03-Feb-2026 17:27:45 Australia/Perth] Input preview: {"manifest":{"projectName":"357_PECHEY_RD__JANE_BROOK","generatedAt":"2026-02-03T09:27:43.858Z","address":"357 PECHEY RD, JANE BROOK","coordinates":{"lat":-31.85864,"lng":116.059161},"settings":{"minL
+[03-Feb-2026 17:27:45 Australia/Perth] Decoded data keys: manifest
+[03-Feb-2026 17:27:45 Australia/Perth] Has manifest: YES
+[03-Feb-2026 17:27:46 Australia/Perth] Processing vegetation plots: 11 plots found
+[03-Feb-2026 17:27:46 Australia/Perth] Processing plot 1
+[03-Feb-2026 17:27:46 Australia/Perth] Plot 1 has 12 photos
+[03-Feb-2026 17:27:46 Australia/Perth]   - Photo 1 (ref: AonR0_Pqm0Hdmo6Vtzb2tw)
+[03-Feb-2026 17:27:46 Australia/Perth]   - Photo 2 (ref: Ei_ODl30rlzP_fb0DzHL-A)
+[03-Feb-2026 17:27:46 Australia/Perth]   - Photo 3 (ref: iGNM9yVKIecWxFTSDVHkxA)
+[03-Feb-2026 17:27:46 Australia/Perth]   - Photo 4 (ref: Eqm16VV3_zzdSWsBFRqaiw)
+[03-Feb-2026 17:27:46 Australia/Perth]   - Photo 5 (ref: ekMODPRk_pK6OxCIhhcE7g)
+[03-Feb-2026 17:27:46 Australia/Perth]   - Photo 6 (ref: IGQI42W-NyCR1TwnDv1UIQ)
+[03-Feb-2026 17:27:46 Australia/Perth]   - Photo 7 (ref: f6pa2tbGLABsYTlX6YrrLQ)
+[03-Feb-2026 17:27:46 Australia/Perth]   - Photo 8 (ref: IjskH157vEi2mhhtpKbPkw)
+[03-Feb-2026 17:27:46 Australia/Perth]   - Photo 9 (ref: QEvIRa-Sw-tVn92E9BtfGg)
+[03-Feb-2026 17:27:46 Australia/Perth]   - Photo 10 (ref: ULKYvP0hlTdYYriUmPnFPg)
+[03-Feb-2026 17:27:46 Australia/Perth]   - Photo 11 (ref: WkbC_9_O5TdEDJohGeTO8w)
+[03-Feb-2026 17:27:46 Australia/Perth]   - Photo 12 (ref: d5HljnGnGgQOrMgOBq1Itw)
+[03-Feb-2026 17:27:46 Australia/Perth] Plot 1 photo numbers: 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12
+[03-Feb-2026 17:27:46 Australia/Perth] Processing plot 2
+[03-Feb-2026 17:27:46 Australia/Perth] Plot 2 has 12 photos
+[03-Feb-2026 17:27:46 Australia/Perth]   - Photo 1 (ref: AonR0_Pqm0Hdmo6Vtzb2tw)
+[03-Feb-2026 17:27:46 Australia/Perth]   - Photo 2 (ref: Ei_ODl30rlzP_fb0DzHL-A)
+[03-Feb-2026 17:27:46 Australia/Perth]   - Photo 3 (ref: iGNM9yVKIecWxFTSDVHkxA)
+[03-Feb-2026 17:27:46 Australia/Perth]   - Photo 4 (ref: Eqm16VV3_zzdSWsBFRqaiw)
+[03-Feb-2026 17:27:46 Australia/Perth]   - Photo 5 (ref: ekMODPRk_pK6OxCIhhcE7g)
+[03-Feb-2026 17:27:46 Australia/Perth]   - Photo 6 (ref: IGQI42W-NyCR1TwnDv1UIQ)
+[03-Feb-2026 17:27:46 Australia/Perth]   - Photo 7 (ref: f6pa2tbGLABsYTlX6YrrLQ)
+[03-Feb-2026 17:27:46 Australia/Perth]   - Photo 8 (ref: IjskH157vEi2mhhtpKbPkw)
+[03-Feb-2026 17:27:46 Australia/Perth]   - Photo 9 (ref: QEvIRa-Sw-tVn92E9BtfGg)
+[03-Feb-2026 17:27:46 Australia/Perth]   - Photo 10 (ref: ULKYvP0hlTdYYriUmPnFPg)
+[03-Feb-2026 17:27:46 Australia/Perth]   - Photo 11 (ref: WkbC_9_O5TdEDJohGeTO8w)
+[03-Feb-2026 17:27:46 Australia/Perth]   - Photo 12 (ref: d5HljnGnGgQOrMgOBq1Itw)
+[03-Feb-2026 17:27:46 Australia/Perth] Plot 2 photo numbers: 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12
+[03-Feb-2026 17:27:46 Australia/Perth] Processing plot 3
+[03-Feb-2026 17:27:46 Australia/Perth] Plot 3 has 12 photos
+[03-Feb-2026 17:27:46 Australia/Perth]   - Photo 1 (ref: AonR0_Pqm0Hdmo6Vtzb2tw)
+[03-Feb-2026 17:27:46 Australia/Perth]   - Photo 2 (ref: Ei_ODl30rlzP_fb0DzHL-A)
+[03-Feb-2026 17:27:46 Australia/Perth]   - Photo 3 (ref: iGNM9yVKIecWxFTSDVHkxA)
+[03-Feb-2026 17:27:46 Australia/Perth]   - Photo 4 (ref: Eqm16VV3_zzdSWsBFRqaiw)
+[03-Feb-2026 17:27:46 Australia/Perth]   - Photo 5 (ref: ekMODPRk_pK6OxCIhhcE7g)
+[03-Feb-2026 17:27:46 Australia/Perth]   - Photo 6 (ref: IGQI42W-NyCR1TwnDv1UIQ)
+[03-Feb-2026 17:27:46 Australia/Perth]   - Photo 7 (ref: f6pa2tbGLABsYTlX6YrrLQ)
+[03-Feb-2026 17:27:46 Australia/Perth]   - Photo 8 (ref: IjskH157vEi2mhhtpKbPkw)
+[03-Feb-2026 17:27:46 Australia/Perth]   - Photo 9 (ref: QEvIRa-Sw-tVn92E9BtfGg)
+[03-Feb-2026 17:27:46 Australia/Perth]   - Photo 10 (ref: ULKYvP0hlTdYYriUmPnFPg)
+[03-Feb-2026 17:27:46 Australia/Perth]   - Photo 11 (ref: WkbC_9_O5TdEDJohGeTO8w)
+[03-Feb-2026 17:27:46 Australia/Perth]   - Photo 12 (ref: d5HljnGnGgQOrMgOBq1Itw)
+[03-Feb-2026 17:27:46 Australia/Perth] Plot 3 photo numbers: 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12
+[03-Feb-2026 17:27:46 Australia/Perth] Processing plot 4
+[03-Feb-2026 17:27:46 Australia/Perth] Plot 4 has 12 photos
+[03-Feb-2026 17:27:46 Australia/Perth]   - Photo 1 (ref: AonR0_Pqm0Hdmo6Vtzb2tw)
+[03-Feb-2026 17:27:46 Australia/Perth]   - Photo 2 (ref: Ei_ODl30rlzP_fb0DzHL-A)
+[03-Feb-2026 17:27:46 Australia/Perth]   - Photo 3 (ref: iGNM9yVKIecWxFTSDVHkxA)
+[03-Feb-2026 17:27:46 Australia/Perth]   - Photo 4 (ref: Eqm16VV3_zzdSWsBFRqaiw)
+[03-Feb-2026 17:27:46 Australia/Perth]   - Photo 5 (ref: ekMODPRk_pK6OxCIhhcE7g)
+[03-Feb-2026 17:27:46 Australia/Perth]   - Photo 6 (ref: IGQI42W-NyCR1TwnDv1UIQ)
+[03-Feb-2026 17:27:46 Australia/Perth]   - Photo 7 (ref: f6pa2tbGLABsYTlX6YrrLQ)
+[03-Feb-2026 17:27:46 Australia/Perth]   - Photo 8 (ref: IjskH157vEi2mhhtpKbPkw)
+[03-Feb-2026 17:27:46 Australia/Perth]   - Photo 9 (ref: QEvIRa-Sw-tVn92E9BtfGg)
+[03-Feb-2026 17:27:46 Australia/Perth]   - Photo 10 (ref: ULKYvP0hlTdYYriUmPnFPg)
+[03-Feb-2026 17:27:46 Australia/Perth]   - Photo 11 (ref: WkbC_9_O5TdEDJohGeTO8w)
+[03-Feb-2026 17:27:46 Australia/Perth]   - Photo 12 (ref: d5HljnGnGgQOrMgOBq1Itw)
+[03-Feb-2026 17:27:46 Australia/Perth] Plot 4 photo numbers: 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12
+[03-Feb-2026 17:27:46 Australia/Perth] Processing plot 5
+[03-Feb-2026 17:27:46 Australia/Perth] Plot 5 has 12 photos
+[03-Feb-2026 17:27:46 Australia/Perth]   - Photo 1 (ref: AonR0_Pqm0Hdmo6Vtzb2tw)
+[03-Feb-2026 17:27:46 Australia/Perth]   - Photo 2 (ref: Ei_ODl30rlzP_fb0DzHL-A)
+[03-Feb-2026 17:27:46 Australia/Perth]   - Photo 3 (ref: iGNM9yVKIecWxFTSDVHkxA)
+[03-Feb-2026 17:27:46 Australia/Perth]   - Photo 4 (ref: Eqm16VV3_zzdSWsBFRqaiw)
+[03-Feb-2026 17:27:46 Australia/Perth]   - Photo 5 (ref: ekMODPRk_pK6OxCIhhcE7g)
+[03-Feb-2026 17:27:46 Australia/Perth]   - Photo 6 (ref: IGQI42W-NyCR1TwnDv1UIQ)
+[03-Feb-2026 17:27:46 Australia/Perth]   - Photo 7 (ref: f6pa2tbGLABsYTlX6YrrLQ)
+[03-Feb-2026 17:27:46 Australia/Perth]   - Photo 8 (ref: IjskH157vEi2mhhtpKbPkw)
+[03-Feb-2026 17:27:46 Australia/Perth]   - Photo 9 (ref: QEvIRa-Sw-tVn92E9BtfGg)
+[03-Feb-2026 17:27:46 Australia/Perth]   - Photo 10 (ref: ULKYvP0hlTdYYriUmPnFPg)
+[03-Feb-2026 17:27:46 Australia/Perth]   - Photo 11 (ref: WkbC_9_O5TdEDJohGeTO8w)
+[03-Feb-2026 17:27:46 Australia/Perth]   - Photo 12 (ref: d5HljnGnGgQOrMgOBq1Itw)
+[03-Feb-2026 17:27:46 Australia/Perth] Plot 5 photo numbers: 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12
+[03-Feb-2026 17:27:46 Australia/Perth] Processing plot 6
+[03-Feb-2026 17:27:46 Australia/Perth] Plot 6 has 12 photos
+[03-Feb-2026 17:27:46 Australia/Perth]   - Photo 1 (ref: AonR0_Pqm0Hdmo6Vtzb2tw)
+[03-Feb-2026 17:27:46 Australia/Perth]   - Photo 2 (ref: Ei_ODl30rlzP_fb0DzHL-A)
+[03-Feb-2026 17:27:46 Australia/Perth]   - Photo 3 (ref: iGNM9yVKIecWxFTSDVHkxA)
+[03-Feb-2026 17:27:46 Australia/Perth]   - Photo 4 (ref: Eqm16VV3_zzdSWsBFRqaiw)
+[03-Feb-2026 17:27:46 Australia/Perth]   - Photo 5 (ref: ekMODPRk_pK6OxCIhhcE7g)
+[03-Feb-2026 17:27:46 Australia/Perth]   - Photo 6 (ref: IGQI42W-NyCR1TwnDv1UIQ)
+[03-Feb-2026 17:27:46 Australia/Perth]   - Photo 7 (ref: f6pa2tbGLABsYTlX6YrrLQ)
+[03-Feb-2026 17:27:46 Australia/Perth]   - Photo 8 (ref: IjskH157vEi2mhhtpKbPkw)
+[03-Feb-2026 17:27:46 Australia/Perth]   - Photo 9 (ref: QEvIRa-Sw-tVn92E9BtfGg)
+[03-Feb-2026 17:27:46 Australia/Perth]   - Photo 10 (ref: ULKYvP0hlTdYYriUmPnFPg)
+[03-Feb-2026 17:27:46 Australia/Perth]   - Photo 11 (ref: WkbC_9_O5TdEDJohGeTO8w)
+[03-Feb-2026 17:27:46 Australia/Perth]   - Photo 12 (ref: d5HljnGnGgQOrMgOBq1Itw)
+[03-Feb-2026 17:27:46 Australia/Perth] Plot 6 photo numbers: 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12
+[03-Feb-2026 17:27:46 Australia/Perth] Total plots processed: 6, Total plots in array: 6
+[03-Feb-2026 17:27:46 Australia/Perth] ========================================
+[03-Feb-2026 17:27:46 Australia/Perth] REPORT DATA - PLOTS SUMMARY
+[03-Feb-2026 17:27:46 Australia/Perth] ========================================
+[03-Feb-2026 17:27:46 Australia/Perth] plot1:
+[03-Feb-2026 17:27:46 Australia/Perth]   Classification: Exclusion 2.2.3.2 A
+[03-Feb-2026 17:27:46 Australia/Perth]   Separation: 106m
+[03-Feb-2026 17:27:46 Australia/Perth]   Photo numbers: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]
+[03-Feb-2026 17:27:46 Australia/Perth]   Photo count: 12
+[03-Feb-2026 17:27:46 Australia/Perth]   Primary photo URL: https://easyai.com.au/natasha/liveapi/photoapi.php?ref=AonR0...
+[03-Feb-2026 17:27:46 Australia/Perth] plot2:
+[03-Feb-2026 17:27:46 Australia/Perth]   Classification: Exclusion 2.2.3.2 A
+[03-Feb-2026 17:27:46 Australia/Perth]   Separation: 106m
+[03-Feb-2026 17:27:46 Australia/Perth]   Photo numbers: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]
+[03-Feb-2026 17:27:46 Australia/Perth]   Photo count: 12
+[03-Feb-2026 17:27:46 Australia/Perth]   Primary photo URL: https://easyai.com.au/natasha/liveapi/photoapi.php?ref=AonR0...
+[03-Feb-2026 17:27:46 Australia/Perth] plot3:
+[03-Feb-2026 17:27:46 Australia/Perth]   Classification: Exclusion 2.2.3.2 A
+[03-Feb-2026 17:27:46 Australia/Perth]   Separation: 106m
+[03-Feb-2026 17:27:46 Australia/Perth]   Photo numbers: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]
+[03-Feb-2026 17:27:46 Australia/Perth]   Photo count: 12
+[03-Feb-2026 17:27:46 Australia/Perth]   Primary photo URL: https://easyai.com.au/natasha/liveapi/photoapi.php?ref=AonR0...
+[03-Feb-2026 17:27:46 Australia/Perth] plot4:
+[03-Feb-2026 17:27:46 Australia/Perth]   Classification: Exclusion 2.2.3.2 A
+[03-Feb-2026 17:27:46 Australia/Perth]   Separation: 106m
+[03-Feb-2026 17:27:46 Australia/Perth]   Photo numbers: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]
+[03-Feb-2026 17:27:46 Australia/Perth]   Photo count: 12
+[03-Feb-2026 17:27:46 Australia/Perth]   Primary photo URL: https://easyai.com.au/natasha/liveapi/photoapi.php?ref=AonR0...
+[03-Feb-2026 17:27:46 Australia/Perth] plot5:
+[03-Feb-2026 17:27:46 Australia/Perth]   Classification: Exclusion 2.2.3.2 A
+[03-Feb-2026 17:27:46 Australia/Perth]   Separation: 106m
+[03-Feb-2026 17:27:46 Australia/Perth]   Photo numbers: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]
+[03-Feb-2026 17:27:46 Australia/Perth]   Photo count: 12
+[03-Feb-2026 17:27:46 Australia/Perth]   Primary photo URL: https://easyai.com.au/natasha/liveapi/photoapi.php?ref=AonR0...
+[03-Feb-2026 17:27:46 Australia/Perth] plot6:
+[03-Feb-2026 17:27:46 Australia/Perth]   Classification: Exclusion 2.2.3.2 A
+[03-Feb-2026 17:27:46 Australia/Perth]   Separation: 106m
+[03-Feb-2026 17:27:46 Australia/Perth]   Photo numbers: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]
+[03-Feb-2026 17:27:46 Australia/Perth]   Photo count: 12
+[03-Feb-2026 17:27:46 Australia/Perth]   Primary photo URL: https://easyai.com.au/natasha/liveapi/photoapi.php?ref=AonR0...
+[03-Feb-2026 17:27:46 Australia/Perth] ========================================
+[03-Feb-2026 17:27:46 Australia/Perth] Final plot count after filling: 6
+[03-Feb-2026 20:35:52 Australia/Perth] === SAVE PROJECT DEBUG ===
+[03-Feb-2026 20:35:52 Australia/Perth] Input length: 183007 bytes
+[03-Feb-2026 20:35:52 Australia/Perth] Input preview: {"manifest":{"projectName":"357_PECHEY_RD__JANE_BROOK","generatedAt":"2026-02-03T12:35:50.699Z","address":"357 PECHEY RD, JANE BROOK","coordinates":{"lat":-31.85864,"lng":116.059161},"settings":{"minL
+[03-Feb-2026 20:35:52 Australia/Perth] Decoded data keys: manifest
+[03-Feb-2026 20:35:52 Australia/Perth] Has manifest: YES
+[03-Feb-2026 20:35:57 Australia/Perth] Processing vegetation plots: 11 plots found
+[03-Feb-2026 20:35:57 Australia/Perth] Processing report slot 1 using actual plot number 8
+[03-Feb-2026 20:35:57 Australia/Perth] Processing report slot 2 using actual plot number 8
+[03-Feb-2026 20:35:57 Australia/Perth] Processing report slot 3 using actual plot number 8
+[03-Feb-2026 20:35:57 Australia/Perth] Processing report slot 4 using actual plot number 8
+[03-Feb-2026 20:35:57 Australia/Perth] Processing report slot 5 using actual plot number 8
+[03-Feb-2026 20:35:57 Australia/Perth] Processing report slot 6 using actual plot number 8
+[03-Feb-2026 20:38:51 Australia/Perth] === SAVE PROJECT DEBUG ===
+[03-Feb-2026 20:38:51 Australia/Perth] Input length: 368765 bytes
+[03-Feb-2026 20:38:51 Australia/Perth] Input preview: {"manifest":{"projectName":"18_ARUNDLE_AV__GREENMOUNT","generatedAt":"2026-02-03T12:38:49.112Z","address":"18 ARUNDLE AV, GREENMOUNT","coordinates":{"lat":-31.90135,"lng":116.04742},"settings":{"minLo
+[03-Feb-2026 20:38:51 Australia/Perth] Decoded data keys: manifest
+[03-Feb-2026 20:38:51 Australia/Perth] Has manifest: YES
+[03-Feb-2026 20:38:55 Australia/Perth] PHP Parse error:  syntax error, unexpected single-quoted string "appendix", expecting "]" in /home/learning/easyai.com.au/bal/generate_report_data.php on line 400
+[03-Feb-2026 20:38:58 Australia/Perth] PHP Parse error:  syntax error, unexpected single-quoted string "appendix", expecting "]" in /home/learning/easyai.com.au/bal/generate_report_data.php on line 400
+[03-Feb-2026 20:39:24 Australia/Perth] PHP Parse error:  syntax error, unexpected single-quoted string "appendix", expecting "]" in /home/learning/easyai.com.au/bal/generate_report_data.php on line 400
+[03-Feb-2026 20:39:29 Australia/Perth] PHP Parse error:  syntax error, unexpected single-quoted string "appendix", expecting "]" in /home/learning/easyai.com.au/bal/generate_report_data.php on line 400
+[03-Feb-2026 20:39:34 Australia/Perth] === SAVE PROJECT DEBUG ===
+[03-Feb-2026 20:39:34 Australia/Perth] Input length: 368765 bytes
+[03-Feb-2026 20:39:34 Australia/Perth] Input preview: {"manifest":{"projectName":"18_ARUNDLE_AV__GREENMOUNT","generatedAt":"2026-02-03T12:39:32.967Z","address":"18 ARUNDLE AV, GREENMOUNT","coordinates":{"lat":-31.90135,"lng":116.04742},"settings":{"minLo
+[03-Feb-2026 20:39:34 Australia/Perth] Decoded data keys: manifest
+[03-Feb-2026 20:39:34 Australia/Perth] Has manifest: YES
+[03-Feb-2026 20:39:35 Australia/Perth] PHP Parse error:  syntax error, unexpected single-quoted string "appendix", expecting "]" in /home/learning/easyai.com.au/bal/generate_report_data.php on line 400
+[03-Feb-2026 20:40:24 Australia/Perth] Processing vegetation plots: 15 plots found
+[03-Feb-2026 20:40:24 Australia/Perth] Processing report slot 1 using actual plot number 3
+[03-Feb-2026 20:40:24 Australia/Perth] Processing report slot 2 using actual plot number 3
+[03-Feb-2026 20:40:24 Australia/Perth] Processing report slot 3 using actual plot number 3
+[03-Feb-2026 20:40:24 Australia/Perth] Processing report slot 4 using actual plot number 3
+[03-Feb-2026 20:40:24 Australia/Perth] Processing report slot 5 using actual plot number 3
+[03-Feb-2026 20:40:24 Australia/Perth] Processing report slot 6 using actual plot number 3
+[03-Feb-2026 20:49:54 Australia/Perth] === SAVE PROJECT DEBUG ===
+[03-Feb-2026 20:49:54 Australia/Perth] Input length: 337216 bytes
+[03-Feb-2026 20:49:54 Australia/Perth] Input preview: {"manifest":{"projectName":"27_NOOYAN_CL__SOUTH_GUILDFORD","generatedAt":"2026-02-03T12:49:52.982Z","address":"27 NOOYAN CL, SOUTH GUILDFORD","coordinates":{"lat":-31.91667,"lng":115.985632},"settings
+[03-Feb-2026 20:49:54 Australia/Perth] Decoded data keys: manifest
+[03-Feb-2026 20:49:54 Australia/Perth] Has manifest: YES
+[03-Feb-2026 20:49:55 Australia/Perth] Processing vegetation plots: 26 plots found
+[03-Feb-2026 20:49:55 Australia/Perth] Processing plot 1
+[03-Feb-2026 20:49:55 Australia/Perth] Checking main photos array for plot 1
+[03-Feb-2026 20:49:55 Australia/Perth] Plot 1: Found 0 photos after filtering by plotNumber
+[03-Feb-2026 20:49:55 Australia/Perth] Plot 1 photo numbers: []
+[03-Feb-2026 20:49:55 Australia/Perth] FALLBACK: Using plot['photos'] array for plot 1
+[03-Feb-2026 20:49:55 Australia/Perth] Processing plot 2
+[03-Feb-2026 20:49:55 Australia/Perth] Checking main photos array for plot 2
+[03-Feb-2026 20:49:55 Australia/Perth] Plot 2: Found 0 photos after filtering by plotNumber
+[03-Feb-2026 20:49:55 Australia/Perth] Plot 2 photo numbers: []
+[03-Feb-2026 20:49:55 Australia/Perth] FALLBACK: Using plot['photos'] array for plot 2
+[03-Feb-2026 20:49:55 Australia/Perth] Processing plot 3
+[03-Feb-2026 20:49:55 Australia/Perth] Checking main photos array for plot 3
+[03-Feb-2026 20:49:55 Australia/Perth] Plot 3: Found 0 photos after filtering by plotNumber
+[03-Feb-2026 20:49:55 Australia/Perth] Plot 3 photo numbers: []
+[03-Feb-2026 20:49:55 Australia/Perth] FALLBACK: Using plot['photos'] array for plot 3
+[03-Feb-2026 20:49:55 Australia/Perth] Processing plot 4
+[03-Feb-2026 20:49:55 Australia/Perth] Checking main photos array for plot 4
+[03-Feb-2026 20:49:55 Australia/Perth] Plot 4: Found 0 photos after filtering by plotNumber
+[03-Feb-2026 20:49:55 Australia/Perth] Plot 4 photo numbers: []
+[03-Feb-2026 20:49:55 Australia/Perth] FALLBACK: Using plot['photos'] array for plot 4
+[03-Feb-2026 20:49:55 Australia/Perth] Processing plot 5
+[03-Feb-2026 20:49:55 Australia/Perth] Checking main photos array for plot 5
+[03-Feb-2026 20:49:55 Australia/Perth] Plot 5: Found 0 photos after filtering by plotNumber
+[03-Feb-2026 20:49:55 Australia/Perth] Plot 5 photo numbers: []
+[03-Feb-2026 20:49:55 Australia/Perth] FALLBACK: Using plot['photos'] array for plot 5
+[03-Feb-2026 20:49:55 Australia/Perth] Processing plot 6
+[03-Feb-2026 20:49:55 Australia/Perth] Checking main photos array for plot 6
+[03-Feb-2026 20:49:55 Australia/Perth] Plot 6: Found 0 photos after filtering by plotNumber
+[03-Feb-2026 20:49:55 Australia/Perth] Plot 6 photo numbers: []
+[03-Feb-2026 20:49:55 Australia/Perth] FALLBACK: Using plot['photos'] array for plot 6
+[03-Feb-2026 20:49:55 Australia/Perth] Total plots processed: 6, Total plots in array: 6
+[03-Feb-2026 20:49:55 Australia/Perth] ========================================
+[03-Feb-2026 20:49:55 Australia/Perth] REPORT DATA - PLOTS SUMMARY
+[03-Feb-2026 20:49:55 Australia/Perth] ========================================
+[03-Feb-2026 20:49:55 Australia/Perth] plot1:
+[03-Feb-2026 20:49:55 Australia/Perth]   Classification: Exclusion 2.2.3.2 A
+[03-Feb-2026 20:49:55 Australia/Perth]   Separation: 102m
+[03-Feb-2026 20:49:55 Australia/Perth]   Photo numbers: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17]
+[03-Feb-2026 20:49:55 Australia/Perth]   Photo count: 17
+[03-Feb-2026 20:49:55 Australia/Perth]   Primary photo URL: https://easyai.com.au/natasha/liveapi/photoapi.php?ref=qDZp5...
+[03-Feb-2026 20:49:55 Australia/Perth] plot2:
+[03-Feb-2026 20:49:55 Australia/Perth]   Classification: Exclusion 2.2.3.2 A
+[03-Feb-2026 20:49:55 Australia/Perth]   Separation: 102m
+[03-Feb-2026 20:49:55 Australia/Perth]   Photo numbers: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17]
+[03-Feb-2026 20:49:55 Australia/Perth]   Photo count: 17
+[03-Feb-2026 20:49:55 Australia/Perth]   Primary photo URL: https://easyai.com.au/natasha/liveapi/photoapi.php?ref=qDZp5...
+[03-Feb-2026 20:49:55 Australia/Perth] plot3:
+[03-Feb-2026 20:49:55 Australia/Perth]   Classification: Exclusion 2.2.3.2 A
+[03-Feb-2026 20:49:55 Australia/Perth]   Separation: 102m
+[03-Feb-2026 20:49:55 Australia/Perth]   Photo numbers: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17]
+[03-Feb-2026 20:49:55 Australia/Perth]   Photo count: 17
+[03-Feb-2026 20:49:55 Australia/Perth]   Primary photo URL: https://easyai.com.au/natasha/liveapi/photoapi.php?ref=qDZp5...
+[03-Feb-2026 20:49:55 Australia/Perth] plot4:
+[03-Feb-2026 20:49:55 Australia/Perth]   Classification: Exclusion 2.2.3.2 A
+[03-Feb-2026 20:49:55 Australia/Perth]   Separation: 102m
+[03-Feb-2026 20:49:55 Australia/Perth]   Photo numbers: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17]
+[03-Feb-2026 20:49:55 Australia/Perth]   Photo count: 17
+[03-Feb-2026 20:49:55 Australia/Perth]   Primary photo URL: https://easyai.com.au/natasha/liveapi/photoapi.php?ref=qDZp5...
+[03-Feb-2026 20:49:55 Australia/Perth] plot5:
+[03-Feb-2026 20:49:55 Australia/Perth]   Classification: Exclusion 2.2.3.2 A
+[03-Feb-2026 20:49:55 Australia/Perth]   Separation: 102m
+[03-Feb-2026 20:49:55 Australia/Perth]   Photo numbers: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17]
+[03-Feb-2026 20:49:55 Australia/Perth]   Photo count: 17
+[03-Feb-2026 20:49:55 Australia/Perth]   Primary photo URL: https://easyai.com.au/natasha/liveapi/photoapi.php?ref=qDZp5...
+[03-Feb-2026 20:49:55 Australia/Perth] plot6:
+[03-Feb-2026 20:49:55 Australia/Perth]   Classification: Exclusion 2.2.3.2 A
+[03-Feb-2026 20:49:55 Australia/Perth]   Separation: 102m
+[03-Feb-2026 20:49:55 Australia/Perth]   Photo numbers: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17]
+[03-Feb-2026 20:49:55 Australia/Perth]   Photo count: 17
+[03-Feb-2026 20:49:55 Australia/Perth]   Primary photo URL: https://easyai.com.au/natasha/liveapi/photoapi.php?ref=qDZp5...
+[03-Feb-2026 20:49:55 Australia/Perth] ========================================
+[03-Feb-2026 20:49:55 Australia/Perth] Final plot count after filling: 6
+[04-Feb-2026 04:14:58 Australia/Perth] === SAVE PROJECT DEBUG ===
+[04-Feb-2026 04:14:58 Australia/Perth] Input length: 88475 bytes
+[04-Feb-2026 04:14:58 Australia/Perth] Input preview: {"manifest":{"projectName":"55_SCOTT_ST__KOONGAMIA","generatedAt":"2026-02-03T20:14:58.491Z","address":"55 SCOTT ST, KOONGAMIA","coordinates":{"lat":-31.908742,"lng":116.046521},"settings":{"minLotAre
+[04-Feb-2026 04:14:58 Australia/Perth] Decoded data keys: manifest
+[04-Feb-2026 04:14:58 Australia/Perth] Has manifest: YES
+[04-Feb-2026 04:15:03 Australia/Perth] Processing vegetation plots: 4 plots found
+[04-Feb-2026 04:15:03 Australia/Perth] Processing plot 1
+[04-Feb-2026 04:15:03 Australia/Perth] Checking main photos array for plot 1
+[04-Feb-2026 04:15:03 Australia/Perth] Plot 1: Found 0 photos after filtering by plotNumber
+[04-Feb-2026 04:15:03 Australia/Perth] Plot 1 photo numbers: []
+[04-Feb-2026 04:15:03 Australia/Perth] FALLBACK: Using plot['photos'] array for plot 1
+[04-Feb-2026 04:15:03 Australia/Perth] Processing plot 2
+[04-Feb-2026 04:15:03 Australia/Perth] Checking main photos array for plot 2
+[04-Feb-2026 04:15:03 Australia/Perth] Plot 2: Found 0 photos after filtering by plotNumber
+[04-Feb-2026 04:15:03 Australia/Perth] Plot 2 photo numbers: []
+[04-Feb-2026 04:15:03 Australia/Perth] FALLBACK: Using plot['photos'] array for plot 2
+[04-Feb-2026 04:15:03 Australia/Perth] Processing plot 3
+[04-Feb-2026 04:15:03 Australia/Perth] Checking main photos array for plot 3
+[04-Feb-2026 04:15:03 Australia/Perth] Plot 3: Found 0 photos after filtering by plotNumber
+[04-Feb-2026 04:15:03 Australia/Perth] Plot 3 photo numbers: []
+[04-Feb-2026 04:15:03 Australia/Perth] FALLBACK: Using plot['photos'] array for plot 3
+[04-Feb-2026 04:15:03 Australia/Perth] Processing plot 4
+[04-Feb-2026 04:15:03 Australia/Perth] Checking main photos array for plot 4
+[04-Feb-2026 04:15:03 Australia/Perth]   ✓ Photo 1 belongs to plot 4
+[04-Feb-2026 04:15:03 Australia/Perth]   ✓ Photo 2 belongs to plot 4
+[04-Feb-2026 04:15:03 Australia/Perth]   ✓ Photo 3 belongs to plot 4
+[04-Feb-2026 04:15:03 Australia/Perth]   ✓ Photo 4 belongs to plot 4
+[04-Feb-2026 04:15:03 Australia/Perth]   ✓ Photo 5 belongs to plot 4
+[04-Feb-2026 04:15:03 Australia/Perth]   ✓ Photo 6 belongs to plot 4
+[04-Feb-2026 04:15:03 Australia/Perth]   ✓ Photo 7 belongs to plot 4
+[04-Feb-2026 04:15:03 Australia/Perth]   ✓ Photo 8 belongs to plot 4
+[04-Feb-2026 04:15:03 Australia/Perth]   ✓ Photo 9 belongs to plot 4
+[04-Feb-2026 04:15:03 Australia/Perth]   ✓ Photo 10 belongs to plot 4
+[04-Feb-2026 04:15:03 Australia/Perth] Plot 4: Found 10 photos after filtering by plotNumber
+[04-Feb-2026 04:15:03 Australia/Perth] Plot 4 photo numbers: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]
+[04-Feb-2026 04:15:03 Australia/Perth] Total plots processed: 4, Total plots in array: 4
+[04-Feb-2026 04:15:03 Australia/Perth] ========================================
+[04-Feb-2026 04:15:03 Australia/Perth] REPORT DATA - PLOTS SUMMARY
+[04-Feb-2026 04:15:03 Australia/Perth] ========================================
+[04-Feb-2026 04:15:03 Australia/Perth] plot1:
+[04-Feb-2026 04:15:03 Australia/Perth]   Classification: Exclusion 2.2.3.2 A
+[04-Feb-2026 04:15:03 Australia/Perth]   Separation: 150m
+[04-Feb-2026 04:15:03 Australia/Perth]   Photo numbers: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]
+[04-Feb-2026 04:15:03 Australia/Perth]   Photo count: 10
+[04-Feb-2026 04:15:03 Australia/Perth]   Primary photo URL: https://easyai.com.au/natasha/liveapi/photoapi.php?ref=undef...
+[04-Feb-2026 04:15:03 Australia/Perth] plot2:
+[04-Feb-2026 04:15:03 Australia/Perth]   Classification: Exclusion 2.2.3.2 A
+[04-Feb-2026 04:15:03 Australia/Perth]   Separation: 150m
+[04-Feb-2026 04:15:03 Australia/Perth]   Photo numbers: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]
+[04-Feb-2026 04:15:03 Australia/Perth]   Photo count: 10
+[04-Feb-2026 04:15:03 Australia/Perth]   Primary photo URL: https://easyai.com.au/natasha/liveapi/photoapi.php?ref=undef...
+[04-Feb-2026 04:15:03 Australia/Perth] plot3:
+[04-Feb-2026 04:15:03 Australia/Perth]   Classification: Exclusion 2.2.3.2 A
+[04-Feb-2026 04:15:03 Australia/Perth]   Separation: 150m
+[04-Feb-2026 04:15:03 Australia/Perth]   Photo numbers: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]
+[04-Feb-2026 04:15:03 Australia/Perth]   Photo count: 10
+[04-Feb-2026 04:15:03 Australia/Perth]   Primary photo URL: https://easyai.com.au/natasha/liveapi/photoapi.php?ref=undef...
+[04-Feb-2026 04:15:03 Australia/Perth] plot4:
+[04-Feb-2026 04:15:03 Australia/Perth]   Classification: Exclusion 2.2.3.2 A
+[04-Feb-2026 04:15:03 Australia/Perth]   Separation: 150m
+[04-Feb-2026 04:15:03 Australia/Perth]   Photo numbers: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]
+[04-Feb-2026 04:15:03 Australia/Perth]   Photo count: 10
+[04-Feb-2026 04:15:03 Australia/Perth]   Primary photo URL: https://easyai.com.au/natasha/liveapi/photoapi.php?ref=FF6c9...
+[04-Feb-2026 04:15:03 Australia/Perth] ========================================
+[04-Feb-2026 04:15:03 Australia/Perth] Final plot count after filling: 6
+[04-Feb-2026 04:28:19 Australia/Perth] === SAVE PROJECT DEBUG ===
+[04-Feb-2026 04:28:19 Australia/Perth] Input length: 106018 bytes
+[04-Feb-2026 04:28:19 Australia/Perth] Input preview: {"manifest":{"projectName":"41_SCOTT_ST__KOONGAMIA","generatedAt":"2026-02-03T20:28:19.258Z","address":"41 SCOTT ST, KOONGAMIA","coordinates":{"lat":-31.907686,"lng":116.046178},"settings":{"minLotAre
+[04-Feb-2026 04:28:19 Australia/Perth] Decoded data keys: manifest
+[04-Feb-2026 04:28:19 Australia/Perth] Has manifest: YES
+[04-Feb-2026 04:33:58 Australia/Perth] === SAVE PROJECT DEBUG ===
+[04-Feb-2026 04:33:58 Australia/Perth] Input length: 106018 bytes
+[04-Feb-2026 04:33:58 Australia/Perth] Input preview: {"manifest":{"projectName":"41_SCOTT_ST__KOONGAMIA","generatedAt":"2026-02-03T20:33:58.727Z","address":"41 SCOTT ST, KOONGAMIA","coordinates":{"lat":-31.907686,"lng":116.046178},"settings":{"minLotAre
+[04-Feb-2026 04:33:58 Australia/Perth] Decoded data keys: manifest
+[04-Feb-2026 04:33:58 Australia/Perth] Has manifest: YES
+[04-Feb-2026 04:34:04 Australia/Perth] Processing vegetation plots: 5 plots found
+[04-Feb-2026 04:34:04 Australia/Perth] Processing plot 1
+[04-Feb-2026 04:34:04 Australia/Perth] Checking main photos array for plot 1
+[04-Feb-2026 04:34:04 Australia/Perth]   ✓ Photo 2 belongs to plot 1
+[04-Feb-2026 04:34:04 Australia/Perth]   ✓ Photo 3 belongs to plot 1
+[04-Feb-2026 04:34:04 Australia/Perth] Plot 1: Found 2 photos after filtering by plotNumber
+[04-Feb-2026 04:34:04 Australia/Perth] Plot 1 photo numbers: [2, 3]
+[04-Feb-2026 04:34:04 Australia/Perth] Processing plot 2
+[04-Feb-2026 04:34:04 Australia/Perth] Checking main photos array for plot 2
+[04-Feb-2026 04:34:04 Australia/Perth] Plot 2: Found 0 photos after filtering by plotNumber
+[04-Feb-2026 04:34:04 Australia/Perth] Plot 2 photo numbers: []
+[04-Feb-2026 04:34:04 Australia/Perth] Processing plot 3
+[04-Feb-2026 04:34:04 Australia/Perth] Checking main photos array for plot 3
+[04-Feb-2026 04:34:04 Australia/Perth]   ✓ Photo 1 belongs to plot 3
+[04-Feb-2026 04:34:04 Australia/Perth] Plot 3: Found 1 photos after filtering by plotNumber
+[04-Feb-2026 04:34:04 Australia/Perth] Plot 3 photo numbers: [1]
+[04-Feb-2026 04:34:04 Australia/Perth] Processing plot 4
+[04-Feb-2026 04:34:04 Australia/Perth] Checking main photos array for plot 4
+[04-Feb-2026 04:34:04 Australia/Perth]   ✓ Photo 4 belongs to plot 4
+[04-Feb-2026 04:34:04 Australia/Perth]   ✓ Photo 5 belongs to plot 4
+[04-Feb-2026 04:34:04 Australia/Perth]   ✓ Photo 6 belongs to plot 4
+[04-Feb-2026 04:34:04 Australia/Perth]   ✓ Photo 7 belongs to plot 4
+[04-Feb-2026 04:34:04 Australia/Perth]   ✓ Photo 8 belongs to plot 4
+[04-Feb-2026 04:34:04 Australia/Perth]   ✓ Photo 9 belongs to plot 4
+[04-Feb-2026 04:34:04 Australia/Perth] Plot 4: Found 6 photos after filtering by plotNumber
+[04-Feb-2026 04:34:04 Australia/Perth] Plot 4 photo numbers: [4, 5, 6, 7, 8, 9]
+[04-Feb-2026 04:34:04 Australia/Perth] Processing plot 5
+[04-Feb-2026 04:34:04 Australia/Perth] Checking main photos array for plot 5
+[04-Feb-2026 04:34:04 Australia/Perth] Plot 5: Found 0 photos after filtering by plotNumber
+[04-Feb-2026 04:34:04 Australia/Perth] Plot 5 photo numbers: []
+[04-Feb-2026 04:34:04 Australia/Perth] Total plots processed: 5, Total plots in array: 5
+[04-Feb-2026 04:34:04 Australia/Perth] ========================================
+[04-Feb-2026 04:34:04 Australia/Perth] REPORT DATA - PLOTS SUMMARY
+[04-Feb-2026 04:34:04 Australia/Perth] ========================================
+[04-Feb-2026 04:34:04 Australia/Perth] plot1:
+[04-Feb-2026 04:34:04 Australia/Perth]   Classification: Group A - Forest
+[04-Feb-2026 04:34:04 Australia/Perth]   Separation: 59m
+[04-Feb-2026 04:34:04 Australia/Perth]   Photo numbers: [2, 3]
+[04-Feb-2026 04:34:04 Australia/Perth]   Photo count: 2
+[04-Feb-2026 04:34:04 Australia/Perth]   Primary photo URL: https://easyai.com.au/natasha/liveapi/photoapi.php?ref=i5mvX...
+[04-Feb-2026 04:34:04 Australia/Perth] plot2:
+[04-Feb-2026 04:34:04 Australia/Perth]   Classification: Exclusion 2.2.3.2 A
+[04-Feb-2026 04:34:04 Australia/Perth]   Separation: 132m
+[04-Feb-2026 04:34:04 Australia/Perth]   Photo numbers: []
+[04-Feb-2026 04:34:04 Australia/Perth]   Photo count: 0
+[04-Feb-2026 04:34:04 Australia/Perth]   Primary photo URL: https://easyai.com.au/natasha/liveapi/photoapi.php?ref=i5mvX...
+[04-Feb-2026 04:34:04 Australia/Perth] plot3:
+[04-Feb-2026 04:34:04 Australia/Perth]   Classification: Exclusion 2.2.3.2 A
+[04-Feb-2026 04:34:04 Australia/Perth]   Separation: 145m
+[04-Feb-2026 04:34:04 Australia/Perth]   Photo numbers: [1]
+[04-Feb-2026 04:34:04 Australia/Perth]   Photo count: 1
+[04-Feb-2026 04:34:04 Australia/Perth]   Primary photo URL: https://easyai.com.au/natasha/liveapi/photoapi.php?ref=P65X5...
+[04-Feb-2026 04:34:04 Australia/Perth] plot4:
+[04-Feb-2026 04:34:04 Australia/Perth]   Classification: Exclusion 2.2.3.2 A
+[04-Feb-2026 04:34:04 Australia/Perth]   Separation: 133m
+[04-Feb-2026 04:34:04 Australia/Perth]   Photo numbers: [4, 5, 6, 7, 8, 9]
+[04-Feb-2026 04:34:04 Australia/Perth]   Photo count: 6
+[04-Feb-2026 04:34:04 Australia/Perth]   Primary photo URL: https://easyai.com.au/natasha/liveapi/photoapi.php?ref=dcEuS...
+[04-Feb-2026 04:34:04 Australia/Perth] plot5:
+[04-Feb-2026 04:34:04 Australia/Perth]   Classification: Exclusion 2.2.3.2 A
+[04-Feb-2026 04:34:04 Australia/Perth]   Separation: 158m
+[04-Feb-2026 04:34:04 Australia/Perth]   Photo numbers: []
+[04-Feb-2026 04:34:04 Australia/Perth]   Photo count: 0
+[04-Feb-2026 04:34:04 Australia/Perth]   Primary photo URL: https://easyai.com.au/natasha/liveapi/photoapi.php?ref=dcEuS...
+[04-Feb-2026 04:34:04 Australia/Perth] ========================================
+[04-Feb-2026 04:34:04 Australia/Perth] Final plot count after filling: 6
+[04-Feb-2026 10:58:18 Australia/Perth] === SAVE PROJECT DEBUG ===
+[04-Feb-2026 10:58:18 Australia/Perth] Input length: 82817 bytes
+[04-Feb-2026 10:58:18 Australia/Perth] Input preview: {"manifest":{"projectName":"22_MARLBORO_RD__SWAN_VIEW","generatedAt":"2026-02-04T02:58:16.054Z","address":"22 MARLBORO RD, SWAN VIEW","coordinates":{"lat":-31.890568,"lng":116.046673},"settings":{"min
+[04-Feb-2026 10:58:18 Australia/Perth] Decoded data keys: manifest
+[04-Feb-2026 10:58:18 Australia/Perth] Has manifest: YES
+[04-Feb-2026 10:58:21 Australia/Perth] Processing vegetation plots: 2 plots found
+[04-Feb-2026 10:58:21 Australia/Perth] Processing plot 1
+[04-Feb-2026 10:58:21 Australia/Perth] Checking main photos array for plot 1
+[04-Feb-2026 10:58:21 Australia/Perth] Plot 1: Found 0 photos after filtering by plotNumber
+[04-Feb-2026 10:58:21 Australia/Perth] Plot 1 photo numbers: []
+[04-Feb-2026 10:58:21 Australia/Perth] FALLBACK: Using plot['photos'] array for plot 1
+[04-Feb-2026 10:58:21 Australia/Perth] Processing plot 2
+[04-Feb-2026 10:58:21 Australia/Perth] Checking main photos array for plot 2
+[04-Feb-2026 10:58:21 Australia/Perth]   ✓ Photo 1 belongs to plot 2
+[04-Feb-2026 10:58:21 Australia/Perth]   ✓ Photo 2 belongs to plot 2
+[04-Feb-2026 10:58:21 Australia/Perth]   ✓ Photo 3 belongs to plot 2
+[04-Feb-2026 10:58:21 Australia/Perth]   ✓ Photo 4 belongs to plot 2
+[04-Feb-2026 10:58:21 Australia/Perth]   ✓ Photo 5 belongs to plot 2
+[04-Feb-2026 10:58:21 Australia/Perth] Plot 2: Found 5 photos after filtering by plotNumber
+[04-Feb-2026 10:58:21 Australia/Perth] Plot 2 photo numbers: [1, 2, 3, 4, 5]
+[04-Feb-2026 10:58:21 Australia/Perth] Total plots processed: 2, Total plots in array: 2
+[04-Feb-2026 10:58:21 Australia/Perth] ========================================
+[04-Feb-2026 10:58:21 Australia/Perth] REPORT DATA - PLOTS SUMMARY
+[04-Feb-2026 10:58:21 Australia/Perth] ========================================
+[04-Feb-2026 10:58:21 Australia/Perth] plot1:
+[04-Feb-2026 10:58:21 Australia/Perth]   Classification: Group A - Forest
+[04-Feb-2026 10:58:21 Australia/Perth]   Separation: 82m
+[04-Feb-2026 10:58:21 Australia/Perth]   Photo numbers: [1, 2, 3, 4, 5]
+[04-Feb-2026 10:58:21 Australia/Perth]   Photo count: 5
+[04-Feb-2026 10:58:21 Australia/Perth]   Primary photo URL: https://easyai.com.au/natasha/liveapi/photoapi.php?ref=JvyRi...
+[04-Feb-2026 10:58:21 Australia/Perth] plot2:
+[04-Feb-2026 10:58:21 Australia/Perth]   Classification: Group A - Forest
+[04-Feb-2026 10:58:21 Australia/Perth]   Separation: 82m
+[04-Feb-2026 10:58:21 Australia/Perth]   Photo numbers: [1, 2, 3, 4, 5]
+[04-Feb-2026 10:58:21 Australia/Perth]   Photo count: 5
+[04-Feb-2026 10:58:21 Australia/Perth]   Primary photo URL: https://easyai.com.au/natasha/liveapi/photoapi.php?ref=JvyRi...
+[04-Feb-2026 10:58:21 Australia/Perth] ========================================
+[04-Feb-2026 10:58:21 Australia/Perth] Final plot count after filling: 6
+[05-Feb-2026 14:14:22 Australia/Perth] === SAVE PROJECT DEBUG ===
+[05-Feb-2026 14:14:22 Australia/Perth] Input length: 104572 bytes
+[05-Feb-2026 14:14:22 Australia/Perth] Input preview: {"manifest":{"projectName":"4_FRASER_DR__GREENMOUNT","generatedAt":"2026-02-05T06:14:20.013Z","address":"4 FRASER DR, GREENMOUNT","coordinates":{"lat":-31.899837,"lng":116.046287},"settings":{"minLotA
+[05-Feb-2026 14:14:22 Australia/Perth] Decoded data keys: manifest
+[05-Feb-2026 14:14:22 Australia/Perth] Has manifest: YES
+[05-Feb-2026 14:14:31 Australia/Perth] Processing vegetation plots: 3 plots found
+[05-Feb-2026 14:14:31 Australia/Perth] Processing plot 1
+[05-Feb-2026 14:14:31 Australia/Perth] Checking main photos array for plot 1
+[05-Feb-2026 14:14:31 Australia/Perth] Plot 1: Found 0 photos after filtering by plotNumber
+[05-Feb-2026 14:14:31 Australia/Perth] Plot 1 photo numbers: []
+[05-Feb-2026 14:14:31 Australia/Perth] FALLBACK: Using plot['photos'] array for plot 1
+[05-Feb-2026 14:14:31 Australia/Perth] Processing plot 2
+[05-Feb-2026 14:14:31 Australia/Perth] Checking main photos array for plot 2
+[05-Feb-2026 14:14:31 Australia/Perth]   ✓ Photo 1 belongs to plot 2
+[05-Feb-2026 14:14:31 Australia/Perth]   ✓ Photo 2 belongs to plot 2
+[05-Feb-2026 14:14:31 Australia/Perth]   ✓ Photo 3 belongs to plot 2
+[05-Feb-2026 14:14:31 Australia/Perth]   ✓ Photo 4 belongs to plot 2
+[05-Feb-2026 14:14:31 Australia/Perth]   ✓ Photo 5 belongs to plot 2
+[05-Feb-2026 14:14:31 Australia/Perth]   ✓ Photo 6 belongs to plot 2
+[05-Feb-2026 14:14:31 Australia/Perth]   ✓ Photo 7 belongs to plot 2
+[05-Feb-2026 14:14:31 Australia/Perth]   ✓ Photo 8 belongs to plot 2
+[05-Feb-2026 14:14:31 Australia/Perth]   ✓ Photo 9 belongs to plot 2
+[05-Feb-2026 14:14:31 Australia/Perth]   ✓ Photo 10 belongs to plot 2
+[05-Feb-2026 14:14:31 Australia/Perth]   ✓ Photo 11 belongs to plot 2
+[05-Feb-2026 14:14:31 Australia/Perth]   ✓ Photo 12 belongs to plot 2
+[05-Feb-2026 14:14:31 Australia/Perth]   ✓ Photo 13 belongs to plot 2
+[05-Feb-2026 14:14:31 Australia/Perth]   ✓ Photo 14 belongs to plot 2
+[05-Feb-2026 14:14:31 Australia/Perth]   ✓ Photo 15 belongs to plot 2
+[05-Feb-2026 14:14:31 Australia/Perth] Plot 2: Found 15 photos after filtering by plotNumber
+[05-Feb-2026 14:14:31 Australia/Perth] Plot 2 photo numbers: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15]
+[05-Feb-2026 14:14:31 Australia/Perth] Processing plot 3
+[05-Feb-2026 14:14:31 Australia/Perth] Checking main photos array for plot 3
+[05-Feb-2026 14:14:31 Australia/Perth] Plot 3: Found 0 photos after filtering by plotNumber
+[05-Feb-2026 14:14:31 Australia/Perth] Plot 3 photo numbers: []
+[05-Feb-2026 14:14:31 Australia/Perth] FALLBACK: Using plot['photos'] array for plot 3
+[05-Feb-2026 14:14:31 Australia/Perth] Total plots processed: 3, Total plots in array: 3
+[05-Feb-2026 14:14:31 Australia/Perth] ========================================
+[05-Feb-2026 14:14:31 Australia/Perth] REPORT DATA - PLOTS SUMMARY
+[05-Feb-2026 14:14:31 Australia/Perth] ========================================
+[05-Feb-2026 14:14:31 Australia/Perth] plot1:
+[05-Feb-2026 14:14:31 Australia/Perth]   Classification: Exclusion 2.2.3.2 A
+[05-Feb-2026 14:14:31 Australia/Perth]   Separation: 120m
+[05-Feb-2026 14:14:31 Australia/Perth]   Photo numbers: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15]
+[05-Feb-2026 14:14:31 Australia/Perth]   Photo count: 15
+[05-Feb-2026 14:14:31 Australia/Perth]   Primary photo URL: https://easyai.com.au/natasha/liveapi/photoapi.php?ref=pjIpJ...
+[05-Feb-2026 14:14:31 Australia/Perth] plot2:
+[05-Feb-2026 14:14:31 Australia/Perth]   Classification: Exclusion 2.2.3.2 A
+[05-Feb-2026 14:14:31 Australia/Perth]   Separation: 120m
+[05-Feb-2026 14:14:31 Australia/Perth]   Photo numbers: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15]
+[05-Feb-2026 14:14:31 Australia/Perth]   Photo count: 15
+[05-Feb-2026 14:14:31 Australia/Perth]   Primary photo URL: https://easyai.com.au/natasha/liveapi/photoapi.php?ref=pjIpJ...
+[05-Feb-2026 14:14:31 Australia/Perth] plot3:
+[05-Feb-2026 14:14:31 Australia/Perth]   Classification: Exclusion 2.2.3.2 A
+[05-Feb-2026 14:14:31 Australia/Perth]   Separation: 120m
+[05-Feb-2026 14:14:31 Australia/Perth]   Photo numbers: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15]
+[05-Feb-2026 14:14:31 Australia/Perth]   Photo count: 15
+[05-Feb-2026 14:14:31 Australia/Perth]   Primary photo URL: https://easyai.com.au/natasha/liveapi/photoapi.php?ref=pjIpJ...
+[05-Feb-2026 14:14:31 Australia/Perth] ========================================
+[05-Feb-2026 14:14:31 Australia/Perth] Final plot count after filling: 6
+[12-Feb-2026 14:27:15 Australia/Perth] === SAVE PROJECT DEBUG ===
+[12-Feb-2026 14:27:15 Australia/Perth] Input length: 94978 bytes
+[12-Feb-2026 14:27:15 Australia/Perth] Input preview: {"manifest":{"projectName":"10_FRASER_DR__GREENMOUNT","generatedAt":"2026-02-12T06:27:12.591Z","address":"10 FRASER DR, GREENMOUNT","coordinates":{"lat":-31.899983,"lng":116.046929},"settings":{"minLo
+[12-Feb-2026 14:27:15 Australia/Perth] Decoded data keys: manifest
+[12-Feb-2026 14:27:15 Australia/Perth] Has manifest: YES
+[12-Feb-2026 14:43:49 Australia/Perth] === SAVE PROJECT DEBUG ===
+[12-Feb-2026 14:43:49 Australia/Perth] Input length: 98590 bytes
+[12-Feb-2026 14:43:49 Australia/Perth] Input preview: {"manifest":{"projectName":"10_FRASER_DR__GREENMOUNT","generatedAt":"2026-02-12T06:43:45.907Z","address":"10 FRASER DR, GREENMOUNT","coordinates":{"lat":-31.899983,"lng":116.046929},"settings":{"minLo
+[12-Feb-2026 14:43:49 Australia/Perth] Decoded data keys: manifest
+[12-Feb-2026 14:43:49 Australia/Perth] Has manifest: YES
+[12-Feb-2026 14:43:49 Australia/Perth] Processing vegetation plots: 3 plots found
+[12-Feb-2026 14:43:49 Australia/Perth] Processing plot 1
+[12-Feb-2026 14:43:49 Australia/Perth] Checking main photos array for plot 1
+[12-Feb-2026 14:43:49 Australia/Perth]   ✓ Photo 1 belongs to plot 1
+[12-Feb-2026 14:43:49 Australia/Perth]   ✓ Photo 2 belongs to plot 1
+[12-Feb-2026 14:43:49 Australia/Perth]   ✓ Photo 4 belongs to plot 1
+[12-Feb-2026 14:43:49 Australia/Perth]   ✓ Photo 5 belongs to plot 1
+[12-Feb-2026 14:43:49 Australia/Perth]   ✓ Photo 6 belongs to plot 1
+[12-Feb-2026 14:43:49 Australia/Perth]   ✓ Photo 7 belongs to plot 1
+[12-Feb-2026 14:43:49 Australia/Perth]   ✓ Photo 11 belongs to plot 1
+[12-Feb-2026 14:43:49 Australia/Perth]   ✓ Photo 12 belongs to plot 1
+[12-Feb-2026 14:43:49 Australia/Perth]   ✓ Photo 13 belongs to plot 1
+[12-Feb-2026 14:43:49 Australia/Perth]   ✓ Photo 17 belongs to plot 1
+[12-Feb-2026 14:43:49 Australia/Perth] Plot 1: Found 10 photos after filtering by plotNumber
+[12-Feb-2026 14:43:49 Australia/Perth] Plot 1 photo numbers: [1, 2, 4, 5, 6, 7, 11, 12, 13, 17]
+[12-Feb-2026 14:43:49 Australia/Perth] Processing plot 2
+[12-Feb-2026 14:43:49 Australia/Perth] Checking main photos array for plot 2
+[12-Feb-2026 14:43:49 Australia/Perth]   ✓ Photo 8 belongs to plot 2
+[12-Feb-2026 14:43:49 Australia/Perth]   ✓ Photo 14 belongs to plot 2
+[12-Feb-2026 14:43:49 Australia/Perth] Plot 2: Found 2 photos after filtering by plotNumber
+[12-Feb-2026 14:43:49 Australia/Perth] Plot 2 photo numbers: [8, 14]
+[12-Feb-2026 14:43:49 Australia/Perth] Processing plot 3
+[12-Feb-2026 14:43:49 Australia/Perth] Checking main photos array for plot 3
+[12-Feb-2026 14:43:49 Australia/Perth]   ✓ Photo 3 belongs to plot 3
+[12-Feb-2026 14:43:49 Australia/Perth]   ✓ Photo 9 belongs to plot 3
+[12-Feb-2026 14:43:49 Australia/Perth]   ✓ Photo 10 belongs to plot 3
+[12-Feb-2026 14:43:49 Australia/Perth]   ✓ Photo 15 belongs to plot 3
+[12-Feb-2026 14:43:49 Australia/Perth]   ✓ Photo 16 belongs to plot 3
+[12-Feb-2026 14:43:49 Australia/Perth]   ✓ Photo 18 belongs to plot 3
+[12-Feb-2026 14:43:49 Australia/Perth] Plot 3: Found 6 photos after filtering by plotNumber
+[12-Feb-2026 14:43:49 Australia/Perth] Plot 3 photo numbers: [3, 9, 10, 15, 16, 18]
+[12-Feb-2026 14:43:49 Australia/Perth] Total plots processed: 3, Total plots in array: 3
+[12-Feb-2026 14:43:49 Australia/Perth] ========================================
+[12-Feb-2026 14:43:49 Australia/Perth] REPORT DATA - PLOTS SUMMARY
+[12-Feb-2026 14:43:49 Australia/Perth] ========================================
+[12-Feb-2026 14:43:49 Australia/Perth] plot1:
+[12-Feb-2026 14:43:49 Australia/Perth]   Classification: Group A - Forest
+[12-Feb-2026 14:43:49 Australia/Perth]   Separation: 85m
+[12-Feb-2026 14:43:49 Australia/Perth]   Photo numbers: [1, 2, 4, 5, 6, 7, 11, 12, 13, 17]
+[12-Feb-2026 14:43:49 Australia/Perth]   Photo count: 10
+[12-Feb-2026 14:43:49 Australia/Perth]   Primary photo URL: https://easyai.com.au/natasha/liveapi/photoapi.php?ref=gHI9-...
+[12-Feb-2026 14:43:49 Australia/Perth] plot2:
+[12-Feb-2026 14:43:49 Australia/Perth]   Classification: Exclusion 2.2.3.2 A
+[12-Feb-2026 14:43:49 Australia/Perth]   Separation: 150m
+[12-Feb-2026 14:43:49 Australia/Perth]   Photo numbers: [8, 14]
+[12-Feb-2026 14:43:49 Australia/Perth]   Photo count: 2
+[12-Feb-2026 14:43:49 Australia/Perth]   Primary photo URL: https://easyai.com.au/natasha/liveapi/photoapi.php?ref=mONAj...
+[12-Feb-2026 14:43:49 Australia/Perth] plot3:
+[12-Feb-2026 14:43:49 Australia/Perth]   Classification: Group A - Forest
+[12-Feb-2026 14:43:49 Australia/Perth]   Separation: 89m
+[12-Feb-2026 14:43:49 Australia/Perth]   Photo numbers: [3, 9, 10, 15, 16, 18]
+[12-Feb-2026 14:43:49 Australia/Perth]   Photo count: 6
+[12-Feb-2026 14:43:49 Australia/Perth]   Primary photo URL: https://easyai.com.au/natasha/liveapi/photoapi.php?ref=YPfQ7...
+[12-Feb-2026 14:43:49 Australia/Perth] ========================================
+[12-Feb-2026 14:43:49 Australia/Perth] Final plot count after filling: 6
+[13-Feb-2026 15:36:34 Australia/Perth] PHP Warning:  require_once(/home/learning/easyai.com.au/bal/../../panel/includes/filestorage.php): Failed to open stream: No such file or directory in /home/learning/easyai.com.au/bal/map_only.php on line 37
+[13-Feb-2026 15:36:34 Australia/Perth] PHP Fatal error:  Uncaught Error: Failed opening required '/home/learning/easyai.com.au/bal/../../panel/includes/filestorage.php' (include_path='.:/opt/alt/php81/usr/share/pear:/opt/alt/php81/usr/share/php:/usr/share/pear:/usr/share/php') in /home/learning/easyai.com.au/bal/map_only.php:37
+Stack trace:
+#0 {main}
+  thrown in /home/learning/easyai.com.au/bal/map_only.php on line 37
+[13-Feb-2026 15:36:41 Australia/Perth] PHP Warning:  require_once(/home/learning/easyai.com.au/bal/../../panel/includes/filestorage.php): Failed to open stream: No such file or directory in /home/learning/easyai.com.au/bal/map_only.php on line 37
+[13-Feb-2026 15:36:41 Australia/Perth] PHP Fatal error:  Uncaught Error: Failed opening required '/home/learning/easyai.com.au/bal/../../panel/includes/filestorage.php' (include_path='.:/opt/alt/php81/usr/share/pear:/opt/alt/php81/usr/share/php:/usr/share/pear:/usr/share/php') in /home/learning/easyai.com.au/bal/map_only.php:37
+Stack trace:
+#0 {main}
+  thrown in /home/learning/easyai.com.au/bal/map_only.php on line 37
+[18-Feb-2026 18:29:52 Australia/Perth] === SAVE PROJECT DEBUG ===
+[18-Feb-2026 18:29:52 Australia/Perth] Input length: 106498 bytes
+[18-Feb-2026 18:29:52 Australia/Perth] Input preview: {"manifest":{"projectName":"7_ARUNDLE_AV__GREENMOUNT","generatedAt":"2026-02-18T10:29:38.988Z","address":"7 ARUNDLE AV, GREENMOUNT","coordinates":{"lat":-31.900128,"lng":116.046609},"settings":{"minLo
+[18-Feb-2026 18:29:52 Australia/Perth] Decoded data keys: manifest
+[18-Feb-2026 18:29:52 Australia/Perth] Has manifest: YES
+[18-Feb-2026 18:30:01 Australia/Perth] Processing vegetation plots: 5 plots found
+[18-Feb-2026 18:30:01 Australia/Perth] Processing plot 1
+[18-Feb-2026 18:30:01 Australia/Perth] Checking main photos array for plot 1
+[18-Feb-2026 18:30:01 Australia/Perth]   ✓ Photo 1 belongs to plot 1
+[18-Feb-2026 18:30:01 Australia/Perth]   ✓ Photo 2 belongs to plot 1
+[18-Feb-2026 18:30:01 Australia/Perth]   ✓ Photo 3 belongs to plot 1
+[18-Feb-2026 18:30:01 Australia/Perth]   ✓ Photo 6 belongs to plot 1
+[18-Feb-2026 18:30:01 Australia/Perth]   ✓ Photo 7 belongs to plot 1
+[18-Feb-2026 18:30:01 Australia/Perth]   ✓ Photo 8 belongs to plot 1
+[18-Feb-2026 18:30:01 Australia/Perth]   ✓ Photo 13 belongs to plot 1
+[18-Feb-2026 18:30:01 Australia/Perth]   ✓ Photo 14 belongs to plot 1
+[18-Feb-2026 18:30:01 Australia/Perth] Plot 1: Found 8 photos after filtering by plotNumber
+[18-Feb-2026 18:30:01 Australia/Perth] Plot 1 photo numbers: [1, 2, 3, 6, 7, 8, 13, 14]
+[18-Feb-2026 18:30:01 Australia/Perth] Processing plot 2
+[18-Feb-2026 18:30:01 Australia/Perth] Checking main photos array for plot 2
+[18-Feb-2026 18:30:01 Australia/Perth] Plot 2: Found 0 photos after filtering by plotNumber
+[18-Feb-2026 18:30:01 Australia/Perth] Plot 2 photo numbers: []
+[18-Feb-2026 18:30:01 Australia/Perth] Processing plot 3
+[18-Feb-2026 18:30:01 Australia/Perth] Checking main photos array for plot 3
+[18-Feb-2026 18:30:01 Australia/Perth] Plot 3: Found 0 photos after filtering by plotNumber
+[18-Feb-2026 18:30:01 Australia/Perth] Plot 3 photo numbers: []
+[18-Feb-2026 18:30:01 Australia/Perth] Processing plot 4
+[18-Feb-2026 18:30:01 Australia/Perth] Checking main photos array for plot 4
+[18-Feb-2026 18:30:01 Australia/Perth]   ✓ Photo 9 belongs to plot 4
+[18-Feb-2026 18:30:01 Australia/Perth]   ✓ Photo 10 belongs to plot 4
+[18-Feb-2026 18:30:01 Australia/Perth] Plot 4: Found 2 photos after filtering by plotNumber
+[18-Feb-2026 18:30:01 Australia/Perth] Plot 4 photo numbers: [9, 10]
+[18-Feb-2026 18:30:01 Australia/Perth] Processing plot 5
+[18-Feb-2026 18:30:01 Australia/Perth] Checking main photos array for plot 5
+[18-Feb-2026 18:30:01 Australia/Perth]   ✓ Photo 4 belongs to plot 5
+[18-Feb-2026 18:30:01 Australia/Perth]   ✓ Photo 5 belongs to plot 5
+[18-Feb-2026 18:30:01 Australia/Perth]   ✓ Photo 11 belongs to plot 5
+[18-Feb-2026 18:30:01 Australia/Perth]   ✓ Photo 12 belongs to plot 5
+[18-Feb-2026 18:30:01 Australia/Perth]   ✓ Photo 15 belongs to plot 5
+[18-Feb-2026 18:30:01 Australia/Perth]   ✓ Photo 16 belongs to plot 5
+[18-Feb-2026 18:30:01 Australia/Perth]   ✓ Photo 17 belongs to plot 5
+[18-Feb-2026 18:30:01 Australia/Perth] Plot 5: Found 7 photos after filtering by plotNumber
+[18-Feb-2026 18:30:01 Australia/Perth] Plot 5 photo numbers: [4, 5, 11, 12, 15, 16, 17]
+[18-Feb-2026 18:30:01 Australia/Perth] Total plots processed: 5, Total plots in array: 5
+[18-Feb-2026 18:30:01 Australia/Perth] ========================================
+[18-Feb-2026 18:30:01 Australia/Perth] REPORT DATA - PLOTS SUMMARY
+[18-Feb-2026 18:30:01 Australia/Perth] ========================================
+[18-Feb-2026 18:30:01 Australia/Perth] plot1:
+[18-Feb-2026 18:30:01 Australia/Perth]   Classification: Exclusion 2.2.3.2 A
+[18-Feb-2026 18:30:01 Australia/Perth]   Separation: 133m
+[18-Feb-2026 18:30:01 Australia/Perth]   Photo numbers: [1, 2, 3, 6, 7, 8, 13, 14]
+[18-Feb-2026 18:30:01 Australia/Perth]   Photo count: 8
+[18-Feb-2026 18:30:01 Australia/Perth]   Primary photo URL: https://easyai.com.au/natasha/liveapi/photoapi.php?ref=YB_8F...
+[18-Feb-2026 18:30:01 Australia/Perth] plot2:
+[18-Feb-2026 18:30:01 Australia/Perth]   Classification: Exclusion 2.2.3.2 A
+[18-Feb-2026 18:30:01 Australia/Perth]   Separation: 161m
+[18-Feb-2026 18:30:01 Australia/Perth]   Photo numbers: []
+[18-Feb-2026 18:30:01 Australia/Perth]   Photo count: 0
+[18-Feb-2026 18:30:01 Australia/Perth]   Primary photo URL: https://easyai.com.au/natasha/liveapi/photoapi.php?ref=YB_8F...
+[18-Feb-2026 18:30:01 Australia/Perth] plot3:
+[18-Feb-2026 18:30:01 Australia/Perth]   Classification: Exclusion 2.2.3.2 A
+[18-Feb-2026 18:30:01 Australia/Perth]   Separation: 155m
+[18-Feb-2026 18:30:01 Australia/Perth]   Photo numbers: []
+[18-Feb-2026 18:30:01 Australia/Perth]   Photo count: 0
+[18-Feb-2026 18:30:01 Australia/Perth]   Primary photo URL: https://easyai.com.au/natasha/liveapi/photoapi.php?ref=YB_8F...
+[18-Feb-2026 18:30:01 Australia/Perth] plot4:
+[18-Feb-2026 18:30:01 Australia/Perth]   Classification: Exclusion 2.2.3.2 A
+[18-Feb-2026 18:30:01 Australia/Perth]   Separation: 154m
+[18-Feb-2026 18:30:01 Australia/Perth]   Photo numbers: [9, 10]
+[18-Feb-2026 18:30:01 Australia/Perth]   Photo count: 2
+[18-Feb-2026 18:30:01 Australia/Perth]   Primary photo URL: https://easyai.com.au/natasha/liveapi/photoapi.php?ref=mONAj...
+[18-Feb-2026 18:30:01 Australia/Perth] plot5:
+[18-Feb-2026 18:30:01 Australia/Perth]   Classification: Exclusion 2.2.3.2 A
+[18-Feb-2026 18:30:01 Australia/Perth]   Separation: 108m
+[18-Feb-2026 18:30:01 Australia/Perth]   Photo numbers: [4, 5, 11, 12, 15, 16, 17]
+[18-Feb-2026 18:30:01 Australia/Perth]   Photo count: 7
+[18-Feb-2026 18:30:01 Australia/Perth]   Primary photo URL: https://easyai.com.au/natasha/liveapi/photoapi.php?ref=3qkdu...
+[18-Feb-2026 18:30:01 Australia/Perth] ========================================
+[18-Feb-2026 18:30:01 Australia/Perth] Final plot count after filling: 6
+[20-Feb-2026 12:11:05 Australia/Perth] === SAVE PROJECT DEBUG ===
+[20-Feb-2026 12:11:05 Australia/Perth] Input length: 108385 bytes
+[20-Feb-2026 12:11:05 Australia/Perth] Input preview: {"manifest":{"projectName":"504_GREAT_EASTERN_HWY__GREENMOUNT","generatedAt":"2026-02-20T04:11:05.736Z","address":"504 GREAT EASTERN HWY, GREENMOUNT","coordinates":{"lat":-31.902973,"lng":116.046885},
+[20-Feb-2026 12:11:05 Australia/Perth] Decoded data keys: manifest
+[20-Feb-2026 12:11:05 Australia/Perth] Has manifest: YES
+[21-Feb-2026 11:41:21 Australia/Perth] === SAVE PROJECT DEBUG ===
+[21-Feb-2026 11:41:21 Australia/Perth] Input length: 82047 bytes
+[21-Feb-2026 11:41:21 Australia/Perth] Input preview: {"manifest":{"projectName":"25_LONGMORE_LOOP__SWAN_VIEW","generatedAt":"2026-02-21T03:41:13.061Z","address":"25 LONGMORE LOOP, SWAN VIEW","coordinates":{"lat":-31.891897,"lng":116.045276},"settings":{
+[21-Feb-2026 11:41:21 Australia/Perth] Decoded data keys: manifest
+[21-Feb-2026 11:41:21 Australia/Perth] Has manifest: YES
+[21-Feb-2026 11:41:27 Australia/Perth] Processing vegetation plots: 4 plots found
+[21-Feb-2026 11:41:27 Australia/Perth] Processing plot 1
+[21-Feb-2026 11:41:27 Australia/Perth] Checking main photos array for plot 1
+[21-Feb-2026 11:41:27 Australia/Perth]   ✓ Photo 1 belongs to plot 1
+[21-Feb-2026 11:41:27 Australia/Perth] Plot 1: Found 1 photos after filtering by plotNumber
+[21-Feb-2026 11:41:27 Australia/Perth] Plot 1 photo numbers: [1]
+[21-Feb-2026 11:41:27 Australia/Perth] Processing plot 2
+[21-Feb-2026 11:41:27 Australia/Perth] Checking main photos array for plot 2
+[21-Feb-2026 11:41:27 Australia/Perth]   ✓ Photo 2 belongs to plot 2
+[21-Feb-2026 11:41:27 Australia/Perth] Plot 2: Found 1 photos after filtering by plotNumber
+[21-Feb-2026 11:41:27 Australia/Perth] Plot 2 photo numbers: [2]
+[21-Feb-2026 11:41:27 Australia/Perth] Processing plot 3
+[21-Feb-2026 11:41:27 Australia/Perth] Checking main photos array for plot 3
+[21-Feb-2026 11:41:27 Australia/Perth]   ✓ Photo 3 belongs to plot 3
+[21-Feb-2026 11:41:27 Australia/Perth] Plot 3: Found 1 photos after filtering by plotNumber
+[21-Feb-2026 11:41:27 Australia/Perth] Plot 3 photo numbers: [3]
+[21-Feb-2026 11:41:27 Australia/Perth] Processing plot 4
+[21-Feb-2026 11:41:27 Australia/Perth] Checking main photos array for plot 4
+[21-Feb-2026 11:41:27 Australia/Perth] Plot 4: Found 0 photos after filtering by plotNumber
+[21-Feb-2026 11:41:27 Australia/Perth] Plot 4 photo numbers: []
+[21-Feb-2026 11:41:27 Australia/Perth] Total plots processed: 4, Total plots in array: 4
+[21-Feb-2026 11:41:27 Australia/Perth] ========================================
+[21-Feb-2026 11:41:27 Australia/Perth] REPORT DATA - PLOTS SUMMARY
+[21-Feb-2026 11:41:27 Australia/Perth] ========================================
+[21-Feb-2026 11:41:27 Australia/Perth] plot1:
+[21-Feb-2026 11:41:27 Australia/Perth]   Classification: Exclusion 2.2.3.2 A
+[21-Feb-2026 11:41:27 Australia/Perth]   Separation: 108m
+[21-Feb-2026 11:41:27 Australia/Perth]   Photo numbers: [1]
+[21-Feb-2026 11:41:27 Australia/Perth]   Photo count: 1
+[21-Feb-2026 11:41:27 Australia/Perth]   Primary photo URL: https://easyai.com.au/natasha/liveapi/photoapi.php?ref=zdzMg...
+[21-Feb-2026 11:41:27 Australia/Perth] plot2:
+[21-Feb-2026 11:41:27 Australia/Perth]   Classification: Exclusion 2.2.3.2 A
+[21-Feb-2026 11:41:27 Australia/Perth]   Separation: 148m
+[21-Feb-2026 11:41:27 Australia/Perth]   Photo numbers: [2]
+[21-Feb-2026 11:41:27 Australia/Perth]   Photo count: 1
+[21-Feb-2026 11:41:27 Australia/Perth]   Primary photo URL: https://easyai.com.au/natasha/liveapi/photoapi.php?ref=ElB-A...
+[21-Feb-2026 11:41:27 Australia/Perth] plot3:
+[21-Feb-2026 11:41:27 Australia/Perth]   Classification: Exclusion 2.2.3.2 A
+[21-Feb-2026 11:41:27 Australia/Perth]   Separation: 149m
+[21-Feb-2026 11:41:27 Australia/Perth]   Photo numbers: [3]
+[21-Feb-2026 11:41:27 Australia/Perth]   Photo count: 1
+[21-Feb-2026 11:41:27 Australia/Perth]   Primary photo URL: https://easyai.com.au/natasha/liveapi/photoapi.php?ref=zk5Hh...
+[21-Feb-2026 11:41:27 Australia/Perth] plot4:
+[21-Feb-2026 11:41:27 Australia/Perth]   Classification: Exclusion 2.2.3.2 A
+[21-Feb-2026 11:41:27 Australia/Perth]   Separation: 138m
+[21-Feb-2026 11:41:27 Australia/Perth]   Photo numbers: []
+[21-Feb-2026 11:41:27 Australia/Perth]   Photo count: 0
+[21-Feb-2026 11:41:27 Australia/Perth]   Primary photo URL: https://easyai.com.au/natasha/liveapi/photoapi.php?ref=zk5Hh...
+[21-Feb-2026 11:41:27 Australia/Perth] ========================================
+[21-Feb-2026 11:41:27 Australia/Perth] Final plot count after filling: 6
+[25-Feb-2026 13:25:35 Australia/Perth] === SAVE PROJECT DEBUG ===
+[25-Feb-2026 13:25:35 Australia/Perth] Input length: 106251 bytes
+[25-Feb-2026 13:25:35 Australia/Perth] Input preview: {"manifest":{"projectName":"18_ARUNDLE_AV__GREENMOUNT","generatedAt":"2026-02-25T05:25:34.941Z","address":"18 ARUNDLE AV, GREENMOUNT","coordinates":{"lat":-31.90135,"lng":116.04742},"settings":{"minLo
+[25-Feb-2026 13:25:35 Australia/Perth] Decoded data keys: manifest
+[25-Feb-2026 13:25:35 Australia/Perth] Has manifest: YES
+[25-Feb-2026 13:25:35 Australia/Perth] Processing vegetation plots: 5 plots found
+[25-Feb-2026 13:25:35 Australia/Perth] Processing plot 1
+[25-Feb-2026 13:25:35 Australia/Perth] Checking main photos array for plot 1
+[25-Feb-2026 13:25:35 Australia/Perth]   ✓ Photo 3 belongs to plot 1
+[25-Feb-2026 13:25:35 Australia/Perth]   ✓ Photo 4 belongs to plot 1
+[25-Feb-2026 13:25:35 Australia/Perth]   ✓ Photo 5 belongs to plot 1
+[25-Feb-2026 13:25:35 Australia/Perth]   ✓ Photo 10 belongs to plot 1
+[25-Feb-2026 13:25:35 Australia/Perth]   ✓ Photo 11 belongs to plot 1
+[25-Feb-2026 13:25:35 Australia/Perth]   ✓ Photo 13 belongs to plot 1
+[25-Feb-2026 13:25:35 Australia/Perth]   ✓ Photo 14 belongs to plot 1
+[25-Feb-2026 13:25:35 Australia/Perth]   ✓ Photo 15 belongs to plot 1
+[25-Feb-2026 13:25:35 Australia/Perth]   ✓ Photo 16 belongs to plot 1
+[25-Feb-2026 13:25:35 Australia/Perth]   ✓ Photo 20 belongs to plot 1
+[25-Feb-2026 13:25:35 Australia/Perth]   ✓ Photo 21 belongs to plot 1
+[25-Feb-2026 13:25:35 Australia/Perth]   ✓ Photo 26 belongs to plot 1
+[25-Feb-2026 13:25:35 Australia/Perth]   ✓ Photo 27 belongs to plot 1
+[25-Feb-2026 13:25:35 Australia/Perth]   ✓ Photo 28 belongs to plot 1
+[25-Feb-2026 13:25:35 Australia/Perth]   ✓ Photo 33 belongs to plot 1
+[25-Feb-2026 13:25:35 Australia/Perth] Plot 1: Found 15 photos after filtering by plotNumber
+[25-Feb-2026 13:25:35 Australia/Perth] Plot 1 photo numbers: [3, 4, 5, 10, 11, 13, 14, 15, 16, 20, 21, 26, 27, 28, 33]
+[25-Feb-2026 13:25:35 Australia/Perth] Processing plot 2
+[25-Feb-2026 13:25:35 Australia/Perth] Checking main photos array for plot 2
+[25-Feb-2026 13:25:35 Australia/Perth]   ✓ Photo 12 belongs to plot 2
+[25-Feb-2026 13:25:35 Australia/Perth]   ✓ Photo 18 belongs to plot 2
+[25-Feb-2026 13:25:35 Australia/Perth]   ✓ Photo 23 belongs to plot 2
+[25-Feb-2026 13:25:35 Australia/Perth]   ✓ Photo 24 belongs to plot 2
+[25-Feb-2026 13:25:35 Australia/Perth]   ✓ Photo 30 belongs to plot 2
+[25-Feb-2026 13:25:35 Australia/Perth]   ✓ Photo 31 belongs to plot 2
+[25-Feb-2026 13:25:35 Australia/Perth]   ✓ Photo 32 belongs to plot 2
+[25-Feb-2026 13:25:35 Australia/Perth]   ✓ Photo 34 belongs to plot 2
+[25-Feb-2026 13:25:35 Australia/Perth]   ✓ Photo 35 belongs to plot 2
+[25-Feb-2026 13:25:35 Australia/Perth]   ✓ Photo 36 belongs to plot 2
+[25-Feb-2026 13:25:35 Australia/Perth]   ✓ Photo 37 belongs to plot 2
+[25-Feb-2026 13:25:35 Australia/Perth] Plot 2: Found 11 photos after filtering by plotNumber
+[25-Feb-2026 13:25:35 Australia/Perth] Plot 2 photo numbers: [12, 18, 23, 24, 30, 31, 32, 34, 35, 36, 37]
+[25-Feb-2026 13:25:35 Australia/Perth] Processing plot 3
+[25-Feb-2026 13:25:35 Australia/Perth] Checking main photos array for plot 3
+[25-Feb-2026 13:25:35 Australia/Perth]   ✓ Photo 19 belongs to plot 3
+[25-Feb-2026 13:25:35 Australia/Perth]   ✓ Photo 25 belongs to plot 3
+[25-Feb-2026 13:25:35 Australia/Perth] Plot 3: Found 2 photos after filtering by plotNumber
+[25-Feb-2026 13:25:35 Australia/Perth] Plot 3 photo numbers: [19, 25]
+[25-Feb-2026 13:25:35 Australia/Perth] Processing plot 4
+[25-Feb-2026 13:25:35 Australia/Perth] Checking main photos array for plot 4
+[25-Feb-2026 13:25:35 Australia/Perth]   ✓ Photo 1 belongs to plot 4
+[25-Feb-2026 13:25:35 Australia/Perth]   ✓ Photo 2 belongs to plot 4
+[25-Feb-2026 13:25:35 Australia/Perth]   ✓ Photo 6 belongs to plot 4
+[25-Feb-2026 13:25:35 Australia/Perth]   ✓ Photo 7 belongs to plot 4
+[25-Feb-2026 13:25:35 Australia/Perth]   ✓ Photo 8 belongs to plot 4
+[25-Feb-2026 13:25:35 Australia/Perth]   ✓ Photo 9 belongs to plot 4
+[25-Feb-2026 13:25:35 Australia/Perth] Plot 4: Found 6 photos after filtering by plotNumber
+[25-Feb-2026 13:25:35 Australia/Perth] Plot 4 photo numbers: [1, 2, 6, 7, 8, 9]
+[25-Feb-2026 13:25:35 Australia/Perth] Processing plot 5
+[25-Feb-2026 13:25:35 Australia/Perth] Checking main photos array for plot 5
+[25-Feb-2026 13:25:35 Australia/Perth]   ✓ Photo 17 belongs to plot 5
+[25-Feb-2026 13:25:35 Australia/Perth]   ✓ Photo 22 belongs to plot 5
+[25-Feb-2026 13:25:35 Australia/Perth]   ✓ Photo 29 belongs to plot 5
+[25-Feb-2026 13:25:35 Australia/Perth] Plot 5: Found 3 photos after filtering by plotNumber
+[25-Feb-2026 13:25:35 Australia/Perth] Plot 5 photo numbers: [17, 22, 29]
+[25-Feb-2026 13:25:35 Australia/Perth] Total plots processed: 5, Total plots in array: 5
+[25-Feb-2026 13:25:35 Australia/Perth] ========================================
+[25-Feb-2026 13:25:35 Australia/Perth] REPORT DATA - PLOTS SUMMARY
+[25-Feb-2026 13:25:35 Australia/Perth] ========================================
+[25-Feb-2026 13:25:35 Australia/Perth] plot1:
+[25-Feb-2026 13:25:35 Australia/Perth]   Classification: Group A - Forest
+[25-Feb-2026 13:25:35 Australia/Perth]   Separation: 40m
+[25-Feb-2026 13:25:35 Australia/Perth]   Photo numbers: [3, 4, 5, 10, 11, 13, 14, 15, 16, 20, 21, 26, 27, 28, 33]
+[25-Feb-2026 13:25:35 Australia/Perth]   Photo count: 15
+[25-Feb-2026 13:25:35 Australia/Perth]   Primary photo URL: https://easyai.com.au/natasha/liveapi/photoapi.php?ref=PrUpH...
+[25-Feb-2026 13:25:35 Australia/Perth] plot2:
+[25-Feb-2026 13:25:35 Australia/Perth]   Classification: Group A - Forest
+[25-Feb-2026 13:25:35 Australia/Perth]   Separation: 69m
+[25-Feb-2026 13:25:35 Australia/Perth]   Photo numbers: [12, 18, 23, 24, 30, 31, 32, 34, 35, 36, 37]
+[25-Feb-2026 13:25:35 Australia/Perth]   Photo count: 11
+[25-Feb-2026 13:25:35 Australia/Perth]   Primary photo URL: https://easyai.com.au/natasha/liveapi/photoapi.php?ref=vYLK6...
+[25-Feb-2026 13:25:35 Australia/Perth] plot3:
+[25-Feb-2026 13:25:35 Australia/Perth]   Classification: Group A - Forest
+[25-Feb-2026 13:25:35 Australia/Perth]   Separation: 41m
+[25-Feb-2026 13:25:35 Australia/Perth]   Photo numbers: [19, 25]
+[25-Feb-2026 13:25:35 Australia/Perth]   Photo count: 2
+[25-Feb-2026 13:25:35 Australia/Perth]   Primary photo URL: https://easyai.com.au/natasha/liveapi/photoapi.php?ref=3wvU2...
+[25-Feb-2026 13:25:35 Australia/Perth] plot4:
+[25-Feb-2026 13:25:35 Australia/Perth]   Classification: Group A - Forest
+[25-Feb-2026 13:25:35 Australia/Perth]   Separation: 81m
+[25-Feb-2026 13:25:35 Australia/Perth]   Photo numbers: [1, 2, 6, 7, 8, 9]
+[25-Feb-2026 13:25:35 Australia/Perth]   Photo count: 6
+[25-Feb-2026 13:25:35 Australia/Perth]   Primary photo URL: https://easyai.com.au/natasha/liveapi/photoapi.php?ref=i2vF7...
+[25-Feb-2026 13:25:35 Australia/Perth] plot5:
+[25-Feb-2026 13:25:35 Australia/Perth]   Classification: Exclusion 2.2.3.2 A
+[25-Feb-2026 13:25:35 Australia/Perth]   Separation: 127m
+[25-Feb-2026 13:25:35 Australia/Perth]   Photo numbers: [17, 22, 29]
+[25-Feb-2026 13:25:35 Australia/Perth]   Photo count: 3
+[25-Feb-2026 13:25:35 Australia/Perth]   Primary photo URL: https://easyai.com.au/natasha/liveapi/photoapi.php?ref=EuCic...
+[25-Feb-2026 13:25:35 Australia/Perth] ========================================
+[25-Feb-2026 13:25:35 Australia/Perth] Final plot count after filling: 6
+[26-Feb-2026 11:51:50 Australia/Perth] === SAVE PROJECT DEBUG ===
+[26-Feb-2026 11:51:50 Australia/Perth] Input length: 55054 bytes
+[26-Feb-2026 11:51:50 Australia/Perth] Input preview: {"manifest":{"projectName":"18_ARUNDLE_AV__GREENMOUNT","generatedAt":"2026-02-26T03:51:50.007Z","address":"18 ARUNDLE AV, GREENMOUNT","coordinates":{"lat":-31.90135,"lng":116.04742},"settings":{"minLo
+[26-Feb-2026 11:51:50 Australia/Perth] Decoded data keys: manifest
+[26-Feb-2026 11:51:50 Australia/Perth] Has manifest: YES
+[26-Feb-2026 11:51:59 Australia/Perth] Processing vegetation plots: 5 plots found
+[26-Feb-2026 11:51:59 Australia/Perth] Processing plot 1
+[26-Feb-2026 11:51:59 Australia/Perth] Checking main photos array for plot 1
+[26-Feb-2026 11:51:59 Australia/Perth] Plot 1: Found 0 photos after filtering by plotNumber
+[26-Feb-2026 11:51:59 Australia/Perth] Plot 1 photo numbers: []
+[26-Feb-2026 11:51:59 Australia/Perth] Processing plot 2
+[26-Feb-2026 11:51:59 Australia/Perth] Checking main photos array for plot 2
+[26-Feb-2026 11:51:59 Australia/Perth]   ✓ Photo 1 belongs to plot 2
+[26-Feb-2026 11:51:59 Australia/Perth]   ✓ Photo 2 belongs to plot 2
+[26-Feb-2026 11:51:59 Australia/Perth]   ✓ Photo 3 belongs to plot 2
+[26-Feb-2026 11:51:59 Australia/Perth]   ✓ Photo 4 belongs to plot 2
+[26-Feb-2026 11:51:59 Australia/Perth] Plot 2: Found 4 photos after filtering by plotNumber
+[26-Feb-2026 11:51:59 Australia/Perth] Plot 2 photo numbers: [1, 2, 3, 4]
+[26-Feb-2026 11:51:59 Australia/Perth] Processing plot 3
+[26-Feb-2026 11:51:59 Australia/Perth] Checking main photos array for plot 3
+[26-Feb-2026 11:51:59 Australia/Perth]   ✓ Photo 5 belongs to plot 3
+[26-Feb-2026 11:51:59 Australia/Perth]   ✓ Photo 6 belongs to plot 3
+[26-Feb-2026 11:51:59 Australia/Perth] Plot 3: Found 2 photos after filtering by plotNumber
+[26-Feb-2026 11:51:59 Australia/Perth] Plot 3 photo numbers: [5, 6]
+[26-Feb-2026 11:51:59 Australia/Perth] Processing plot 4
+[26-Feb-2026 11:51:59 Australia/Perth] Checking main photos array for plot 4
+[26-Feb-2026 11:51:59 Australia/Perth] Plot 4: Found 0 photos after filtering by plotNumber
+[26-Feb-2026 11:51:59 Australia/Perth] Plot 4 photo numbers: []
+[26-Feb-2026 11:51:59 Australia/Perth] Processing plot 5
+[26-Feb-2026 11:51:59 Australia/Perth] Checking main photos array for plot 5
+[26-Feb-2026 11:51:59 Australia/Perth]   ✓ Photo 7 belongs to plot 5
+[26-Feb-2026 11:51:59 Australia/Perth] Plot 5: Found 1 photos after filtering by plotNumber
+[26-Feb-2026 11:51:59 Australia/Perth] Plot 5 photo numbers: [7]
+[26-Feb-2026 11:51:59 Australia/Perth] Total plots processed: 5, Total plots in array: 5
+[26-Feb-2026 11:51:59 Australia/Perth] ========================================
+[26-Feb-2026 11:51:59 Australia/Perth] REPORT DATA - PLOTS SUMMARY
+[26-Feb-2026 11:51:59 Australia/Perth] ========================================
+[26-Feb-2026 11:51:59 Australia/Perth] plot1:
+[26-Feb-2026 11:51:59 Australia/Perth]   Classification: Group A - Forest
+[26-Feb-2026 11:51:59 Australia/Perth]   Separation: 84m
+[26-Feb-2026 11:51:59 Australia/Perth]   Photo numbers: []
+[26-Feb-2026 11:51:59 Australia/Perth]   Photo count: 0
+[26-Feb-2026 11:51:59 Australia/Perth]   Primary photo URL: https://easyai.com.au/natasha/liveapi/photoapi.php?ref=i2vF7...
+[26-Feb-2026 11:51:59 Australia/Perth] plot2:
+[26-Feb-2026 11:51:59 Australia/Perth]   Classification: Group A - Forest
+[26-Feb-2026 11:51:59 Australia/Perth]   Separation: 59m
+[26-Feb-2026 11:51:59 Australia/Perth]   Photo numbers: [1, 2, 3, 4]
+[26-Feb-2026 11:51:59 Australia/Perth]   Photo count: 4
+[26-Feb-2026 11:51:59 Australia/Perth]   Primary photo URL: https://easyai.com.au/natasha/liveapi/photoapi.php?ref=S6ujg...
+[26-Feb-2026 11:51:59 Australia/Perth] plot3:
+[26-Feb-2026 11:51:59 Australia/Perth]   Classification: Exclusion 2.2.3.2 A
+[26-Feb-2026 11:51:59 Australia/Perth]   Separation: 116m
+[26-Feb-2026 11:51:59 Australia/Perth]   Photo numbers: [5, 6]
+[26-Feb-2026 11:51:59 Australia/Perth]   Photo count: 2
+[26-Feb-2026 11:51:59 Australia/Perth]   Primary photo URL: https://easyai.com.au/natasha/liveapi/photoapi.php?ref=jLOGg...
+[26-Feb-2026 11:51:59 Australia/Perth] plot4:
+[26-Feb-2026 11:51:59 Australia/Perth]   Classification: Exclusion 2.2.3.2 A
+[26-Feb-2026 11:51:59 Australia/Perth]   Separation: 178m
+[26-Feb-2026 11:51:59 Australia/Perth]   Photo numbers: []
+[26-Feb-2026 11:51:59 Australia/Perth]   Photo count: 0
+[26-Feb-2026 11:51:59 Australia/Perth]   Primary photo URL: https://easyai.com.au/natasha/liveapi/photoapi.php?ref=jLOGg...
+[26-Feb-2026 11:51:59 Australia/Perth] plot5:
+[26-Feb-2026 11:51:59 Australia/Perth]   Classification: Exclusion 2.2.3.2 A
+[26-Feb-2026 11:51:59 Australia/Perth]   Separation: 151m
+[26-Feb-2026 11:51:59 Australia/Perth]   Photo numbers: [7]
+[26-Feb-2026 11:51:59 Australia/Perth]   Photo count: 1
+[26-Feb-2026 11:51:59 Australia/Perth]   Primary photo URL: https://easyai.com.au/natasha/liveapi/photoapi.php?ref=mo1NO...
+[26-Feb-2026 11:51:59 Australia/Perth] ========================================
+[26-Feb-2026 11:51:59 Australia/Perth] Final plot count after filling: 6
+[26-Feb-2026 13:32:43 Australia/Perth] === SAVE PROJECT DEBUG ===
+[26-Feb-2026 13:32:43 Australia/Perth] Input length: 40570 bytes
+[26-Feb-2026 13:32:43 Australia/Perth] Input preview: {"manifest":{"projectName":"26_CARA_RD__GREENMOUNT","generatedAt":"2026-02-26T05:32:42.986Z","address":"26 CARA RD, GREENMOUNT","coordinates":{"lat":-31.90024,"lng":116.044078},"settings":{"minLotArea
+[26-Feb-2026 13:32:43 Australia/Perth] Decoded data keys: manifest
+[26-Feb-2026 13:32:43 Australia/Perth] Has manifest: YES
+[26-Feb-2026 13:32:43 Australia/Perth] Processing vegetation plots: 0 plots found
+[26-Feb-2026 13:32:43 Australia/Perth] Total plots processed: 0, Total plots in array: 0
+[26-Feb-2026 13:32:43 Australia/Perth] ========================================
+[26-Feb-2026 13:32:43 Australia/Perth] REPORT DATA - PLOTS SUMMARY
+[26-Feb-2026 13:32:43 Australia/Perth] ========================================
+[26-Feb-2026 13:32:43 Australia/Perth] ========================================
+[26-Feb-2026 13:32:43 Australia/Perth] Final plot count after filling: 6
+[06-Mar-2026 14:13:08 Australia/Perth] === SAVE PROJECT DEBUG ===
+[06-Mar-2026 14:13:08 Australia/Perth] Input length: 100410 bytes
+[06-Mar-2026 14:13:08 Australia/Perth] Input preview: {"manifest":{"projectName":"10_FRASER_DR__GREENMOUNT","generatedAt":"2026-03-05T22:13:03.915Z","address":"10 FRASER DR, GREENMOUNT","coordinates":{"lat":-31.899983,"lng":116.046935},"settings":{"minLo
+[06-Mar-2026 14:13:08 Australia/Perth] Decoded data keys: manifest
+[06-Mar-2026 14:13:08 Australia/Perth] Has manifest: YES
+[06-Mar-2026 14:13:12 Australia/Perth] Processing vegetation plots: 4 plots found
+[06-Mar-2026 14:13:12 Australia/Perth] Processing plot 1
+[06-Mar-2026 14:13:12 Australia/Perth] Checking main photos array for plot 1
+[06-Mar-2026 14:13:12 Australia/Perth]   ✓ Photo 1 belongs to plot 1
+[06-Mar-2026 14:13:12 Australia/Perth]   ✓ Photo 2 belongs to plot 1
+[06-Mar-2026 14:13:12 Australia/Perth]   ✓ Photo 4 belongs to plot 1
+[06-Mar-2026 14:13:12 Australia/Perth]   ✓ Photo 5 belongs to plot 1
+[06-Mar-2026 14:13:12 Australia/Perth]   ✓ Photo 6 belongs to plot 1
+[06-Mar-2026 14:13:12 Australia/Perth]   ✓ Photo 7 belongs to plot 1
+[06-Mar-2026 14:13:12 Australia/Perth]   ✓ Photo 11 belongs to plot 1
+[06-Mar-2026 14:13:12 Australia/Perth]   ✓ Photo 12 belongs to plot 1
+[06-Mar-2026 14:13:12 Australia/Perth]   ✓ Photo 13 belongs to plot 1
+[06-Mar-2026 14:13:12 Australia/Perth]   ✓ Photo 17 belongs to plot 1
+[06-Mar-2026 14:13:12 Australia/Perth] Plot 1: Found 10 photos after filtering by plotNumber
+[06-Mar-2026 14:13:12 Australia/Perth] Plot 1 photo numbers: [1, 2, 4, 5, 6, 7, 11, 12, 13, 17]
+[06-Mar-2026 14:13:12 Australia/Perth] Processing plot 2
+[06-Mar-2026 14:13:12 Australia/Perth] Checking main photos array for plot 2
+[06-Mar-2026 14:13:12 Australia/Perth] Plot 2: Found 0 photos after filtering by plotNumber
+[06-Mar-2026 14:13:12 Australia/Perth] Plot 2 photo numbers: []
+[06-Mar-2026 14:13:12 Australia/Perth] Processing plot 3
+[06-Mar-2026 14:13:12 Australia/Perth] Checking main photos array for plot 3
+[06-Mar-2026 14:13:12 Australia/Perth]   ✓ Photo 8 belongs to plot 3
+[06-Mar-2026 14:13:12 Australia/Perth]   ✓ Photo 14 belongs to plot 3
+[06-Mar-2026 14:13:12 Australia/Perth] Plot 3: Found 2 photos after filtering by plotNumber
+[06-Mar-2026 14:13:12 Australia/Perth] Plot 3 photo numbers: [8, 14]
+[06-Mar-2026 14:13:12 Australia/Perth] Processing plot 4
+[06-Mar-2026 14:13:12 Australia/Perth] Checking main photos array for plot 4
+[06-Mar-2026 14:13:12 Australia/Perth]   ✓ Photo 3 belongs to plot 4
+[06-Mar-2026 14:13:12 Australia/Perth]   ✓ Photo 9 belongs to plot 4
+[06-Mar-2026 14:13:12 Australia/Perth]   ✓ Photo 10 belongs to plot 4
+[06-Mar-2026 14:13:12 Australia/Perth]   ✓ Photo 15 belongs to plot 4
+[06-Mar-2026 14:13:12 Australia/Perth]   ✓ Photo 16 belongs to plot 4
+[06-Mar-2026 14:13:12 Australia/Perth]   ✓ Photo 18 belongs to plot 4
+[06-Mar-2026 14:13:12 Australia/Perth] Plot 4: Found 6 photos after filtering by plotNumber
+[06-Mar-2026 14:13:12 Australia/Perth] Plot 4 photo numbers: [3, 9, 10, 15, 16, 18]
+[06-Mar-2026 14:13:12 Australia/Perth] Total plots processed: 4, Total plots in array: 4
+[06-Mar-2026 14:13:12 Australia/Perth] ========================================
+[06-Mar-2026 14:13:12 Australia/Perth] REPORT DATA - PLOTS SUMMARY
+[06-Mar-2026 14:13:12 Australia/Perth] ========================================
+[06-Mar-2026 14:13:12 Australia/Perth] plot1:
+[06-Mar-2026 14:13:12 Australia/Perth]   Classification: Group A - Forest
+[06-Mar-2026 14:13:12 Australia/Perth]   Separation: 87m
+[06-Mar-2026 14:13:12 Australia/Perth]   Photo numbers: [1, 2, 4, 5, 6, 7, 11, 12, 13, 17]
+[06-Mar-2026 14:13:12 Australia/Perth]   Photo count: 10
+[06-Mar-2026 14:13:12 Australia/Perth]   Primary photo URL: https://easyai.com.au/natasha/liveapi/photoapi.php?ref=gHI9-...
+[06-Mar-2026 14:13:12 Australia/Perth] plot2:
+[06-Mar-2026 14:13:12 Australia/Perth]   Classification: Exclusion 2.2.3.2 A
+[06-Mar-2026 14:13:12 Australia/Perth]   Separation: 171m
+[06-Mar-2026 14:13:12 Australia/Perth]   Photo numbers: []
+[06-Mar-2026 14:13:12 Australia/Perth]   Photo count: 0
+[06-Mar-2026 14:13:12 Australia/Perth]   Primary photo URL: https://easyai.com.au/natasha/liveapi/photoapi.php?ref=gHI9-...
+[06-Mar-2026 14:13:12 Australia/Perth] plot3:
+[06-Mar-2026 14:13:12 Australia/Perth]   Classification: Exclusion 2.2.3.2 A
+[06-Mar-2026 14:13:12 Australia/Perth]   Separation: 149m
+[06-Mar-2026 14:13:12 Australia/Perth]   Photo numbers: [8, 14]
+[06-Mar-2026 14:13:12 Australia/Perth]   Photo count: 2
+[06-Mar-2026 14:13:12 Australia/Perth]   Primary photo URL: https://easyai.com.au/natasha/liveapi/photoapi.php?ref=U01_i...
+[06-Mar-2026 14:13:12 Australia/Perth] plot4:
+[06-Mar-2026 14:13:12 Australia/Perth]   Classification: Group A - Forest
+[06-Mar-2026 14:13:12 Australia/Perth]   Separation: 87m
+[06-Mar-2026 14:13:12 Australia/Perth]   Photo numbers: [3, 9, 10, 15, 16, 18]
+[06-Mar-2026 14:13:12 Australia/Perth]   Photo count: 6
+[06-Mar-2026 14:13:12 Australia/Perth]   Primary photo URL: https://easyai.com.au/natasha/liveapi/photoapi.php?ref=YPfQ7...
+[06-Mar-2026 14:13:12 Australia/Perth] ========================================
+[06-Mar-2026 14:13:12 Australia/Perth] Final plot count after filling: 6
+[06-Mar-2026 14:47:24 Australia/Perth] === SAVE PROJECT DEBUG ===
+[06-Mar-2026 14:47:24 Australia/Perth] Input length: 99617 bytes
+[06-Mar-2026 14:47:24 Australia/Perth] Input preview: {"manifest":{"projectName":"10_FRASER_DR__GREENMOUNT","generatedAt":"2026-03-05T22:47:22.474Z","address":"10 FRASER DR, GREENMOUNT","coordinates":{"lat":-31.899983,"lng":116.046935},"settings":{"minLo
+[06-Mar-2026 14:47:24 Australia/Perth] Decoded data keys: manifest
+[06-Mar-2026 14:47:24 Australia/Perth] Has manifest: YES
+[06-Mar-2026 14:47:24 Australia/Perth] Processing vegetation plots: 4 plots found
+[06-Mar-2026 14:47:24 Australia/Perth] Processing plot 1
+[06-Mar-2026 14:47:24 Australia/Perth] Checking main photos array for plot 1
+[06-Mar-2026 14:47:24 Australia/Perth]   ✓ Photo 1 belongs to plot 1
+[06-Mar-2026 14:47:24 Australia/Perth]   ✓ Photo 2 belongs to plot 1
+[06-Mar-2026 14:47:24 Australia/Perth]   ✓ Photo 4 belongs to plot 1
+[06-Mar-2026 14:47:24 Australia/Perth]   ✓ Photo 5 belongs to plot 1
+[06-Mar-2026 14:47:24 Australia/Perth]   ✓ Photo 6 belongs to plot 1
+[06-Mar-2026 14:47:24 Australia/Perth]   ✓ Photo 7 belongs to plot 1
+[06-Mar-2026 14:47:24 Australia/Perth]   ✓ Photo 11 belongs to plot 1
+[06-Mar-2026 14:47:24 Australia/Perth]   ✓ Photo 12 belongs to plot 1
+[06-Mar-2026 14:47:24 Australia/Perth]   ✓ Photo 13 belongs to plot 1
+[06-Mar-2026 14:47:24 Australia/Perth]   ✓ Photo 17 belongs to plot 1
+[06-Mar-2026 14:47:24 Australia/Perth] Plot 1: Found 10 photos after filtering by plotNumber
+[06-Mar-2026 14:47:24 Australia/Perth] Plot 1 photo numbers: [1, 2, 4, 5, 6, 7, 11, 12, 13, 17]
+[06-Mar-2026 14:47:24 Australia/Perth] Processing plot 2
+[06-Mar-2026 14:47:24 Australia/Perth] Checking main photos array for plot 2
+[06-Mar-2026 14:47:24 Australia/Perth] Plot 2: Found 0 photos after filtering by plotNumber
+[06-Mar-2026 14:47:24 Australia/Perth] Plot 2 photo numbers: []
+[06-Mar-2026 14:47:24 Australia/Perth] Processing plot 3
+[06-Mar-2026 14:47:24 Australia/Perth] Checking main photos array for plot 3
+[06-Mar-2026 14:47:24 Australia/Perth]   ✓ Photo 8 belongs to plot 3
+[06-Mar-2026 14:47:24 Australia/Perth]   ✓ Photo 14 belongs to plot 3
+[06-Mar-2026 14:47:24 Australia/Perth] Plot 3: Found 2 photos after filtering by plotNumber
+[06-Mar-2026 14:47:24 Australia/Perth] Plot 3 photo numbers: [8, 14]
+[06-Mar-2026 14:47:24 Australia/Perth] Processing plot 4
+[06-Mar-2026 14:47:24 Australia/Perth] Checking main photos array for plot 4
+[06-Mar-2026 14:47:24 Australia/Perth]   ✓ Photo 3 belongs to plot 4
+[06-Mar-2026 14:47:24 Australia/Perth]   ✓ Photo 9 belongs to plot 4
+[06-Mar-2026 14:47:24 Australia/Perth]   ✓ Photo 10 belongs to plot 4
+[06-Mar-2026 14:47:24 Australia/Perth]   ✓ Photo 15 belongs to plot 4
+[06-Mar-2026 14:47:24 Australia/Perth]   ✓ Photo 16 belongs to plot 4
+[06-Mar-2026 14:47:24 Australia/Perth]   ✓ Photo 18 belongs to plot 4
+[06-Mar-2026 14:47:24 Australia/Perth] Plot 4: Found 6 photos after filtering by plotNumber
+[06-Mar-2026 14:47:24 Australia/Perth] Plot 4 photo numbers: [3, 9, 10, 15, 16, 18]
+[06-Mar-2026 14:47:24 Australia/Perth] Total plots processed: 4, Total plots in array: 4
+[06-Mar-2026 14:47:24 Australia/Perth] ========================================
+[06-Mar-2026 14:47:24 Australia/Perth] REPORT DATA - PLOTS SUMMARY
+[06-Mar-2026 14:47:24 Australia/Perth] ========================================
+[06-Mar-2026 14:47:24 Australia/Perth] plot1:
+[06-Mar-2026 14:47:24 Australia/Perth]   Classification: Group A - Forest
+[06-Mar-2026 14:47:24 Australia/Perth]   Separation: 84m
+[06-Mar-2026 14:47:24 Australia/Perth]   Photo numbers: [1, 2, 4, 5, 6, 7, 11, 12, 13, 17]
+[06-Mar-2026 14:47:24 Australia/Perth]   Photo count: 10
+[06-Mar-2026 14:47:24 Australia/Perth]   Primary photo URL: https://easyai.com.au/natasha/liveapi/photoapi.php?ref=gHI9-...
+[06-Mar-2026 14:47:24 Australia/Perth] plot2:
+[06-Mar-2026 14:47:24 Australia/Perth]   Classification: Exclusion 2.2.3.2 A
+[06-Mar-2026 14:47:24 Australia/Perth]   Separation: 170m
+[06-Mar-2026 14:47:24 Australia/Perth]   Photo numbers: []
+[06-Mar-2026 14:47:24 Australia/Perth]   Photo count: 0
+[06-Mar-2026 14:47:24 Australia/Perth]   Primary photo URL: https://easyai.com.au/natasha/liveapi/photoapi.php?ref=gHI9-...
+[06-Mar-2026 14:47:24 Australia/Perth] plot3:
+[06-Mar-2026 14:47:24 Australia/Perth]   Classification: Exclusion 2.2.3.2 A
+[06-Mar-2026 14:47:24 Australia/Perth]   Separation: 150m
+[06-Mar-2026 14:47:24 Australia/Perth]   Photo numbers: [8, 14]
+[06-Mar-2026 14:47:24 Australia/Perth]   Photo count: 2
+[06-Mar-2026 14:47:24 Australia/Perth]   Primary photo URL: https://easyai.com.au/natasha/liveapi/photoapi.php?ref=U01_i...
+[06-Mar-2026 14:47:24 Australia/Perth] plot4:
+[06-Mar-2026 14:47:24 Australia/Perth]   Classification: Group A - Forest
+[06-Mar-2026 14:47:24 Australia/Perth]   Separation: 83m
+[06-Mar-2026 14:47:24 Australia/Perth]   Photo numbers: [3, 9, 10, 15, 16, 18]
+[06-Mar-2026 14:47:24 Australia/Perth]   Photo count: 6
+[06-Mar-2026 14:47:24 Australia/Perth]   Primary photo URL: https://easyai.com.au/natasha/liveapi/photoapi.php?ref=YPfQ7...
+[06-Mar-2026 14:47:24 Australia/Perth] ========================================
+[06-Mar-2026 14:47:24 Australia/Perth] Final plot count after filling: 6
+[06-Mar-2026 16:04:16 Australia/Perth] === SAVE PROJECT DEBUG ===
+[06-Mar-2026 16:04:16 Australia/Perth] Input length: 101260 bytes
+[06-Mar-2026 16:04:16 Australia/Perth] Input preview: {"manifest":{"projectName":"10_FRASER_DR__GREENMOUNT","generatedAt":"2026-03-06T00:04:15.418Z","address":"10 FRASER DR, GREENMOUNT","coordinates":{"lat":-31.899983,"lng":116.046935},"settings":{"minLo
+[06-Mar-2026 16:04:16 Australia/Perth] Decoded data keys: manifest
+[06-Mar-2026 16:04:16 Australia/Perth] Has manifest: YES
+[06-Mar-2026 16:04:17 Australia/Perth] Processing vegetation plots: 4 plots found
+[06-Mar-2026 16:04:17 Australia/Perth] Processing plot 1
+[06-Mar-2026 16:04:17 Australia/Perth] Checking main photos array for plot 1
+[06-Mar-2026 16:04:17 Australia/Perth]   ✓ Photo 1 belongs to plot 1
+[06-Mar-2026 16:04:17 Australia/Perth]   ✓ Photo 2 belongs to plot 1
+[06-Mar-2026 16:04:17 Australia/Perth]   ✓ Photo 4 belongs to plot 1
+[06-Mar-2026 16:04:17 Australia/Perth]   ✓ Photo 5 belongs to plot 1
+[06-Mar-2026 16:04:17 Australia/Perth]   ✓ Photo 6 belongs to plot 1
+[06-Mar-2026 16:04:17 Australia/Perth]   ✓ Photo 7 belongs to plot 1
+[06-Mar-2026 16:04:17 Australia/Perth]   ✓ Photo 11 belongs to plot 1
+[06-Mar-2026 16:04:17 Australia/Perth]   ✓ Photo 12 belongs to plot 1
+[06-Mar-2026 16:04:17 Australia/Perth]   ✓ Photo 13 belongs to plot 1
+[06-Mar-2026 16:04:17 Australia/Perth]   ✓ Photo 17 belongs to plot 1
+[06-Mar-2026 16:04:17 Australia/Perth] Plot 1: Found 10 photos after filtering by plotNumber
+[06-Mar-2026 16:04:17 Australia/Perth] Plot 1 photo numbers: [1, 2, 4, 5, 6, 7, 11, 12, 13, 17]
+[06-Mar-2026 16:04:17 Australia/Perth] Processing plot 2
+[06-Mar-2026 16:04:17 Australia/Perth] Checking main photos array for plot 2
+[06-Mar-2026 16:04:17 Australia/Perth] Plot 2: Found 0 photos after filtering by plotNumber
+[06-Mar-2026 16:04:17 Australia/Perth] Plot 2 photo numbers: []
+[06-Mar-2026 16:04:17 Australia/Perth] Processing plot 3
+[06-Mar-2026 16:04:17 Australia/Perth] Checking main photos array for plot 3
+[06-Mar-2026 16:04:17 Australia/Perth]   ✓ Photo 8 belongs to plot 3
+[06-Mar-2026 16:04:17 Australia/Perth]   ✓ Photo 14 belongs to plot 3
+[06-Mar-2026 16:04:17 Australia/Perth] Plot 3: Found 2 photos after filtering by plotNumber
+[06-Mar-2026 16:04:17 Australia/Perth] Plot 3 photo numbers: [8, 14]
+[06-Mar-2026 16:04:17 Australia/Perth] Processing plot 4
+[06-Mar-2026 16:04:17 Australia/Perth] Checking main photos array for plot 4
+[06-Mar-2026 16:04:17 Australia/Perth]   ✓ Photo 3 belongs to plot 4
+[06-Mar-2026 16:04:17 Australia/Perth]   ✓ Photo 9 belongs to plot 4
+[06-Mar-2026 16:04:17 Australia/Perth]   ✓ Photo 10 belongs to plot 4
+[06-Mar-2026 16:04:17 Australia/Perth]   ✓ Photo 15 belongs to plot 4
+[06-Mar-2026 16:04:17 Australia/Perth]   ✓ Photo 16 belongs to plot 4
+[06-Mar-2026 16:04:17 Australia/Perth]   ✓ Photo 18 belongs to plot 4
+[06-Mar-2026 16:04:17 Australia/Perth] Plot 4: Found 6 photos after filtering by plotNumber
+[06-Mar-2026 16:04:17 Australia/Perth] Plot 4 photo numbers: [3, 9, 10, 15, 16, 18]
+[06-Mar-2026 16:04:17 Australia/Perth] Total plots processed: 4, Total plots in array: 4
+[06-Mar-2026 16:04:17 Australia/Perth] ========================================
+[06-Mar-2026 16:04:17 Australia/Perth] REPORT DATA - PLOTS SUMMARY
+[06-Mar-2026 16:04:17 Australia/Perth] ========================================
+[06-Mar-2026 16:04:17 Australia/Perth] plot1:
+[06-Mar-2026 16:04:17 Australia/Perth]   Classification: Group A - Forest
+[06-Mar-2026 16:04:17 Australia/Perth]   Separation: 85m
+[06-Mar-2026 16:04:17 Australia/Perth]   Photo numbers: [1, 2, 4, 5, 6, 7, 11, 12, 13, 17]
+[06-Mar-2026 16:04:17 Australia/Perth]   Photo count: 10
+[06-Mar-2026 16:04:17 Australia/Perth]   Primary photo URL: https://easyai.com.au/natasha/liveapi/photoapi.php?ref=gHI9-...
+[06-Mar-2026 16:04:17 Australia/Perth] plot2:
+[06-Mar-2026 16:04:17 Australia/Perth]   Classification: Exclusion 2.2.3.2 A
+[06-Mar-2026 16:04:17 Australia/Perth]   Separation: 168m
+[06-Mar-2026 16:04:17 Australia/Perth]   Photo numbers: []
+[06-Mar-2026 16:04:17 Australia/Perth]   Photo count: 0
+[06-Mar-2026 16:04:17 Australia/Perth]   Primary photo URL: https://easyai.com.au/natasha/liveapi/photoapi.php?ref=gHI9-...
+[06-Mar-2026 16:04:17 Australia/Perth] plot3:
+[06-Mar-2026 16:04:17 Australia/Perth]   Classification: Exclusion 2.2.3.2 A
+[06-Mar-2026 16:04:17 Australia/Perth]   Separation: 150m
+[06-Mar-2026 16:04:17 Australia/Perth]   Photo numbers: [8, 14]
+[06-Mar-2026 16:04:17 Australia/Perth]   Photo count: 2
+[06-Mar-2026 16:04:17 Australia/Perth]   Primary photo URL: https://easyai.com.au/natasha/liveapi/photoapi.php?ref=U01_i...
+[06-Mar-2026 16:04:17 Australia/Perth] plot4:
+[06-Mar-2026 16:04:17 Australia/Perth]   Classification: Group A - Forest
+[06-Mar-2026 16:04:17 Australia/Perth]   Separation: 89m
+[06-Mar-2026 16:04:17 Australia/Perth]   Photo numbers: [3, 9, 10, 15, 16, 18]
+[06-Mar-2026 16:04:17 Australia/Perth]   Photo count: 6
+[06-Mar-2026 16:04:17 Australia/Perth]   Primary photo URL: https://easyai.com.au/natasha/liveapi/photoapi.php?ref=YPfQ7...
+[06-Mar-2026 16:04:17 Australia/Perth] ========================================
+[06-Mar-2026 16:04:17 Australia/Perth] Final plot count after filling: 6

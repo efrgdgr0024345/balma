@@ -1,0 +1,253 @@
+<?php
+// /bal/map_only.php
+$name = '';
+if (isset($_GET['name'])) $name = trim((string)$_GET['name']);
+if (!$name && isset($_GET['project'])) $name = trim((string)$_GET['project']);
+if (!$name && isset($_GET['p'])) $name = trim((string)$_GET['p']);
+
+if ($name && !preg_match('/^[a-zA-Z0-9_-]+$/', $name)) {
+  $name = '';
+}
+?>
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>GIS Pro | BAL Audit (Map Only)</title>
+
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+  <link rel="stylesheet" href="styles.css?v=2.1">
+
+  <style>
+    /* FULLSCREEN MAP */
+    html, body { height:100%; width:100%; margin:0; padding:0; overflow:hidden; }
+    .map-wrap { position:fixed; inset:0; width:100vw; height:100vh; margin:0; padding:0; }
+    #map { position:absolute; inset:0; width:100%; height:100%; }
+
+    /* HIDE ALL UI */
+    .side,
+    .sidebar-overlay,
+    .sidebar-toggle,
+    #addrBar,
+    #hoverBox,
+    #rcHint,
+    #crosshairLayer,
+    #loadProjectModal { display:none !important; }
+
+    /* Small debug badge */
+    #mapOnlyBadge{
+      position:fixed;left:10px;bottom:10px;z-index:99999;
+      background:rgba(0,0,0,.55);color:#fff;padding:6px 10px;border-radius:10px;
+      font:12px/1.2 system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
+      max-width:70vw;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+      pointer-events:none;
+    }
+  </style>
+
+  <script>
+    // Expose autoload name to your existing app
+    window.__BAL_AUTOLOAD_NAME = <?php echo json_encode($name, JSON_UNESCAPED_SLASHES); ?>;
+  </script>
+</head>
+
+<body>
+  <div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+  <div class="side" id="sidebar">
+    <div class="card collapsible">
+      <div class="card-header" data-card="location"></div>
+      <div class="card-content" data-content="location">
+        <input type="text" id="lat" value="-31.90135" placeholder="Latitude">
+        <input type="text" id="lng" value="116.04742" placeholder="Longitude">
+        <button class="btn" id="analyzeBtn">BAL AUDIT</button>
+      </div>
+    </div>
+
+    <div class="card collapsible">
+      <div class="card-header" data-card="spectral"></div>
+      <div class="card-content" data-content="spectral">
+        <label id="sensVal">VEG SENSITIVITY (GLI): 18</label>
+        <input type="range" id="sensSlider" min="5" max="50" value="18" style="width:100%">
+
+        <input type="text" id="minLotArea" value="1200">
+        <input type="text" id="minVegPlotArea" value="50">
+        <input type="text" id="mergeDistM" value="1.5">
+        <input type="text" id="photoMaxDistM" value="20">
+        <input type="text" id="photoSearchRM" value="150">
+        <input type="text" id="photoAutoPop" value="0">
+
+        <button class="btn btn-green" id="traceBtn">CALCULATE RISK BLOCKS</button>
+        <button class="btn" id="saveProjectBtn">💾 SAVE</button>
+        <button class="btn" id="loadProjectBtn">📂 LOAD</button>
+        <button class="btn" id="reportBtn">📋 GENERATE REPORT</button>
+      </div>
+    </div>
+
+    <div class="card collapsible collapsed">
+      <div class="card-header" data-card="layers"></div>
+      <div class="card-content" data-content="layers"></div>
+    </div>
+
+    <div class="card collapsible collapsed">
+      <div class="card-header" data-card="debug"></div>
+      <div class="card-content" data-content="debug">
+        <div id="debugBox">> System Ready.</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="map-wrap">
+    <button class="sidebar-toggle" id="sidebarToggle">☰</button>
+
+    <div id="addrBar">
+      <div id="addrPill"></div>
+      <div id="addrText">Address: (waiting for lot…)</div>
+      <div id="addrSub"></div>
+    </div>
+
+    <div id="crosshairLayer">
+      <div id="crosshairV" class="crosshair-line"></div>
+      <div id="crosshairH" class="crosshair-line"></div>
+      <div id="crosshairDot"></div>
+    </div>
+
+    <div id="hoverBox">
+      <div class="t1" id="hbTitle">...</div>
+      <div class="t2" id="hbSub">...</div>
+      <div class="badge" id="hbBadge" style="display:none">...</div>
+    </div>
+
+    <div id="rcHint"></div>
+    <div id="map"></div>
+  </div>
+
+  <div id="loadProjectModal"></div>
+  <div id="mapOnlyBadge"><?php echo $name ? 'Autoloading: ' . htmlspecialchars($name) : 'No ?name= provided'; ?></div>
+
+  <!-- Libraries -->
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script src="https://unpkg.com/@turf/turf@6/turf.min.js"></script>
+  <script src="https://unpkg.com/esri-leaflet@3.0.10/dist/esri-leaflet.js"></script>
+
+  <!-- Your existing app modules -->
+  <script src="/bal/app-core.js?v=2.0"></script>
+  <script src="/bal/app-map.js?v=2.0"></script>
+  <script src="/bal/app-api.js"></script>
+
+  <script>
+    (function () {
+      const name = (window.__BAL_AUTOLOAD_NAME || '').trim();
+      if (!name) return;
+
+      const badge = document.getElementById('mapOnlyBadge');
+      const say = (t) => { if (badge) badge.textContent = t; };
+
+      function tryCallLoader() {
+        const candidates = [
+          () => window.loadProjectByName?.(name),
+          () => window.BAL?.loadProjectByName?.(name),
+          () => window.BAL?.loadProject?.(name),
+          () => window.loadProject?.(name),
+        ];
+
+        for (const fn of candidates) {
+          try {
+            const r = fn();
+            if (r !== undefined) return true;
+          } catch (e) {}
+        }
+        return false;
+      }
+
+      function forceLeafletResize() {
+        try { window.map?.invalidateSize?.(true); } catch(e){}
+        try { window._map?.invalidateSize?.(true); } catch(e){}
+        try { window.BAL?.map?.invalidateSize?.(true); } catch(e){}
+      }
+
+      /**
+       * Forces the zoom level to 19 on any available map instance
+       */
+      function forceZoomTo19() {
+        const m = window.map || window._map || window.BAL?.map;
+        if (m && typeof m.setZoom === 'function') {
+          m.setZoom(19);
+          console.log('[map_only] Zoom forced to 19');
+        }
+      }
+
+      async function fallbackFetchForDebug() {
+        const url = `/bal/load_project.php?name=${encodeURIComponent(name)}`;
+        try {
+          const r = await fetch(url, { cache: 'no-store' });
+          const j = await r.json();
+          say(`Data exists (${name}) but no loader found.`);
+        } catch (e) {
+          say(`Fetch failed: ${name}`);
+        }
+      }
+
+      function clickLoadUIFallback() {
+        const btn = document.getElementById('loadProjectBtn');
+        if (btn) btn.click();
+
+        const tryFill = () => {
+          const input =
+            document.querySelector('#loadProjectModal input[type="text"]') ||
+            document.querySelector('input[name="name"]') ||
+            document.querySelector('input[name="project"]');
+          if (input) {
+            input.value = name;
+            input.dispatchEvent(new Event('input', { bubbles: true }));
+          }
+
+          const loadBtn =
+            document.querySelector('#loadProjectModal button[data-action="load"]') ||
+            Array.from(document.querySelectorAll('#loadProjectModal button'))
+              .find(b => (b.textContent || '').toLowerCase().includes('load'));
+
+          if (loadBtn) loadBtn.click();
+        };
+
+        setTimeout(tryFill, 300);
+        setTimeout(tryFill, 800);
+      }
+
+      window.addEventListener('load', () => {
+        let attempts = 0;
+        const timer = setInterval(async () => {
+          attempts++;
+
+          forceLeafletResize();
+
+          const ok = tryCallLoader();
+          if (ok) {
+            clearInterval(timer);
+            say(`Project Loaded: ${name}`);
+
+            // Wait a moment for the project's own fitBounds logic to finish, then force zoom 19
+            setTimeout(() => {
+              forceZoomTo19();
+              forceLeafletResize();
+            }, 800);
+
+            // Final safety refresh
+            setTimeout(forceLeafletResize, 2000);
+            return;
+          }
+
+          if (attempts === 8) {
+            clickLoadUIFallback();
+          }
+
+          if (attempts >= 14) {
+            clearInterval(timer);
+            await fallbackFetchForDebug();
+          }
+        }, 250);
+      });
+    })();
+  </script>
+</body>
+</html>

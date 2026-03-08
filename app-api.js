@@ -1,0 +1,2039 @@
+/**
+ * ---------------------------------------------------------------------------------
+ * APP-API.JS - CLEAN VERSION 2.0 (No Report Generation)
+ * Save/Load projects, address lookup, roads, photos, distance measurements
+ * Last updated: 2026-01-29 - ALL REPORT CODE REMOVED
+ * ---------------------------------------------------------------------------------
+ * ---------------------------------------------------------------------------------
+ */
+
+// ============================================================================
+// API CONSTANTS
+// ============================================================================
+const ADDRESSLOOKUP_API = 'https://easyai.com.au/natasha/liveapi/addresslookup.php';
+const ROAD_API_BASE = 'https://easyai.com.au/natasha/liveapi/road.php';
+
+// ============================================================================
+// ADDRESS LOOKUP API
+// ============================================================================
+function pickFirst(obj, keys) {
+  for (const k of keys) {
+    const v = obj?.[k];
+    if (v !== undefined && v !== null && String(v).trim() !== '') return v;
+  }
+  return null;
+}
+
+function formatAddressFromBest(best) {
+  if (!best || typeof best !== 'object') return { line1: '', sub: '' };
+
+  const line1 =
+    pickFirst(best, ['line1','address','address1','formatted','formatted_address','label','name','full','full_address','display','text']) ||
+    '';
+
+  const locality =
+    pickFirst(best, ['locality','suburb','city','town','place','locality_name']) ||
+    '';
+
+  const extra =
+    pickFirst(best, ['state','postcode','post_code','zip','lga','lga_name']) ||
+    '';
+
+  const sub = [locality, extra].filter(Boolean).join('  •  ');
+  return { line1, sub };
+}
+
+async function fetchAddressLookup(lat, lng, opts = {}) {
+  const qLat = safeNum(lat), qLng = safeNum(lng);
+  if (!Number.isFinite(qLat) || !Number.isFinite(qLng)) throw new Error('Invalid lat/lng');
+
+  const polyTol = Number.isFinite(+opts.polyTol) ? +opts.polyTol : 2;
+  const polyR   = Number.isFinite(+opts.polyR)   ? +opts.polyR   : 250;
+  const geoDist = Number.isFinite(+opts.geoDist) ? +opts.geoDist : 200;
+  const geoMax  = Number.isFinite(+opts.geoMax)  ? +opts.geoMax  : 10;
+  const debug   = opts.debug ? 1 : 0;
+
+  const url =
+    `${ADDRESSLOOKUP_API}?lat=${encodeURIComponent(qLat)}&lng=${encodeURIComponent(qLng)}` +
+    `&polyTol=${encodeURIComponent(polyTol)}&polyR=${encodeURIComponent(polyR)}` +
+    `&geoDist=${encodeURIComponent(geoDist)}&geoMax=${encodeURIComponent(geoMax)}` +
+    `&debug=${encodeURIComponent(debug)}`;
+
+  log(`🏷️ addresslookup.php request → ${url}`);
+
+  const res = await fetch(url, { method: 'GET', mode: 'cors', credentials: 'omit' });
+  if (!res.ok) throw new Error(`HTTP ${res.status}`);
+  const j = await res.json();
+  if (!j || j.ok !== true) throw new Error(j?.error || 'API returned ok=false');
+  return j;
+}
+
+async function updateAddressFromAPI(lat, lng) {
+  setAddressUI('loading', 'Address: (fetching…)', '');
+  try {
+    const j = await fetchAddressLookup(lat, lng, {
+      polyTol: 2,
+      polyR: 250,
+      geoDist: 200,
+      geoMax: 10,
+      debug: 0
+    });
+
+    const best = j.best || j?.polygon_hits?.best || j?.geocoder?.best || null;
+    const { line1, sub } = formatAddressFromBest(best);
+
+    if (line1) {
+      setAddressUI('success', line1, sub || '');
+      log(`🏠 Address: ${line1}${sub ? ' — ' + sub : ''}`);
+    } else {
+      setAddressUI('error', 'Address: (not found)', '');
+      log('⚠️ addresslookup.php: ok=true but no usable "best" address fields found.');
+    }
+  } catch (err) {
+    setAddressUI('error', 'Address: (lookup failed)', '');
+    log(`❌ addresslookup.php failed: ${err?.message || err}`);
+  }
+}
+
+// ============================================================================
+// ROAD PARCELS API
+// ============================================================================
+const ROAD_PARCEL_STYLE = {
+  color: '#cbd5e1',        // Light slate grey outline
+  weight: 2,
+  opacity: 0.9,
+  fillColor: '#cbd5e1',    // Light slate grey fill
+  fillOpacity: 0.20
+};
+
+async function fetchRoadParcels(lat, lng, radiusM = 300) {
+  const qLat = safeNum(lat), qLng = safeNum(lng);
+  if (!Number.isFinite(qLat) || !Number.isFinite(qLng)) throw new Error('Invalid lat/lng');
+
+  const url = `${ROAD_API_BASE}?lat=${encodeURIComponent(qLat)}&lng=${encodeURIComponent(qLng)}&radius_m=${encodeURIComponent(radiusM)}&format=custom`;
+  log(`🛣️ road.php request → ${url}`);
+
+  const res = await fetch(url, { method: 'GET', mode: 'cors', credentials: 'omit' });
+  if (!res.ok) throw new Error(`HTTP ${res.status}`);
+  const j = await res.json();
+  if (!j || j.ok !== true) throw new Error(j?.error || 'API returned ok=false');
+  if (!Array.isArray(j.roads)) return { input: j.input || {}, roads: [] };
+  return { input: j.input || {}, roads: j.roads };
+}
+
+function drawRoadParcels(roads = []) {
+  let added = 0;
+  for (const r of roads) {
+    if (!r || !Array.isArray(r.rings_gps)) continue;
+
+    for (const ringSet of r.rings_gps) {
+      if (!Array.isArray(ringSet) || ringSet.length < 3) continue;
+
+      const latlngs = ringSet
+        .map(pt => Array.isArray(pt) ? [safeNum(pt[0]), safeNum(pt[1])] : [NaN, NaN])
+        .filter(ll => Number.isFinite(ll[0]) && Number.isFinite(ll[1]));
+
+      if (latlngs.length < 3) continue;
+
+      const poly = L.polygon(latlngs, ROAD_PARCEL_STYLE);
+      poly.feature = poly.feature || { type:'Feature', properties:{} };
+      poly.feature.properties = Object.assign({}, (r.properties||{}), poly.feature.properties||{});
+      
+      // Add tooltip to make road parcels easier to identify
+      const roadName = r.properties?.ROAD_NAME || r.properties?.NAME || 'Road Parcel';
+      poly.bindTooltip(roadName, {
+        permanent: false,
+        direction: 'center',
+        className: 'road-parcel-tooltip'
+      });
+      
+      // Make sure parcels render below other features
+      poly.setStyle({ interactive: true });
+      
+      poly.addTo(groups.roads);
+      added++;
+    }
+  }
+  return added;
+}
+
+async function loadRoadParcelsAt(lat, lng, radiusM = 300) {
+  setStatus('roads', 'loading');
+  try {
+    const { input, roads } = await fetchRoadParcels(lat, lng, radiusM);
+    roadParcels = roads;  // Store for save/load
+    const added = drawRoadParcels(roads);
+    roadsReady = true;
+    setStatus('roads', 'success');
+    log(`✅ road.php: ${added} parcel polygons drawn (radius ${input.radius_m ?? radiusM} m).`);
+
+    log('🔄 Roads loaded, updating spectral exclusions...');
+    scheduleSpectralUpdate();
+  } catch (err) {
+    setStatus('roads', 'error');
+    roadsReady = false;
+    log(`❌ road.php failed: ${err?.message || err}`);
+  }
+}
+
+// ============================================================================
+// PHOTOS API & PROCESSING
+// ============================================================================
+function normalizePhotoResults(j) {
+  const arr =
+    (Array.isArray(j?.results) && j.results) ||
+    (Array.isArray(j?.photos) && j.photos) ||
+    (Array.isArray(j?.data) && j.data) ||
+    (Array.isArray(j) && j) ||
+    [];
+  const out = [];
+  for (const it of arr) {
+    if (!it) continue;
+    const ref = it.reference ?? it.ref ?? it.pano_id ?? it.panoid ?? it.id ?? it.panoId;
+    const lat = safeNum(it.lat ?? it.latitude);
+    const lng = safeNum(it.lng ?? it.lon ?? it.longitude);
+    const heading = safeNum(it.heading ?? it.direction ?? it.angle ?? 0);
+    if (!ref || !Number.isFinite(lat) || !Number.isFinite(lng)) continue;
+    out.push({ 
+      ref: String(ref), 
+      lat, 
+      lng, 
+      heading: Number.isFinite(heading) ? heading : 0,
+      raw: it 
+    });
+  }
+  return out;
+}
+
+async function fetchPhotos(lat, lng) {
+  const qLat = safeNum(lat), qLng = safeNum(lng);
+  if (!Number.isFinite(qLat) || !Number.isFinite(qLng)) throw new Error('Invalid lat/lng');
+
+  const url = `${PHOTO_API_BASE}?lat=${encodeURIComponent(qLat)}&lng=${encodeURIComponent(qLng)}`;
+  log(`📷 photoapi.php search → ${url}`);
+
+  const res = await fetch(url, { method:'GET', mode:'cors', credentials:'omit' });
+  if (!res.ok) throw new Error(`HTTP ${res.status}`);
+  const j = await res.json();
+  const results = normalizePhotoResults(j);
+  return { raw: j, results };
+}
+
+function clearPhotos() {
+  groups.photos.clearLayers();
+  groups.parrows.clearLayers();
+  photoAll = [];
+  photoMarkers = [];
+  lastVegBoundaryLines = null;
+  photosReady = false;
+  setStatus('photos', '');
+  setStatus('parrows', '');
+}
+
+function makeArrowIcon(headingDeg) {
+  const deg = Math.round(((headingDeg % 360) + 360) % 360);
+  const html = `<div class="photo-arrow"><span style="transform:rotate(${deg}deg)">▶</span></div>`;
+  return L.divIcon({ className:'', html, iconSize:[18,18], iconAnchor:[9,9] });
+}
+
+function photoViewerUrl(ref, headingDeg) {
+  const h = Math.round(((headingDeg % 360) + 360) % 360);
+  return `${PHOTO_API_BASE}?ref=${encodeURIComponent(ref)}&heading=${encodeURIComponent(h)}`;
+}
+
+function attachPhotoMarker(marker, meta, photoNumber) {
+  marker.on('click', () => {
+    const m = photoMarkerMeta.get(marker) || meta || {};
+    const ref = m.ref;
+    const heading = Number.isFinite(m.heading) ? m.heading : 0;
+    const distM = Number.isFinite(m.distM) ? m.distM : null;
+    const num = m.photoNumber || photoNumber || '?';
+    const plotNum = m.plotNumber || '?';
+
+    const imgUrl = photoViewerUrl(ref, heading);
+
+    const html = `
+      <div style="min-width:280px">
+        <div style="font-weight:900;margin-bottom:8px;font-size:14px">Photo #${num}</div>
+        <div style="font-size:12px;opacity:.9;margin-bottom:8px">
+          <b>Plot:</b> ${plotNum} &nbsp; • &nbsp; <b>Heading:</b> ${Math.round(heading)}° &nbsp; • &nbsp; <b>Edge Distance:</b> ${distM==null?'—':fmtM(distM)}
+        </div>
+        <img src="${imgUrl}" style="width:100%;border-radius:10px;border:1px solid rgba(255,255,255,.12)" />
+        <div style="font-size:10px;opacity:.65;margin-top:6px;word-break:break-all">
+          Reference: ${ref}
+        </div>
+      </div>
+    `;
+    marker.bindPopup(html, { maxWidth: 420 }).openPopup();
+  });
+
+  marker.on('mouseover', (e) => {
+    const m = photoMarkerMeta.get(marker) || meta || {};
+    const ref = m.ref;
+    const heading = Number.isFinite(m.heading) ? m.heading : 0;
+    const distM = Number.isFinite(m.distM) ? m.distM : null;
+    const num = m.photoNumber || photoNumber || '?';
+    const plotNum = m.plotNumber || '?';
+
+    const imgUrl = photoViewerUrl(ref, heading);
+    
+    // Different display if plot is assigned
+    const plotDisplay = m.plotNumber 
+      ? `<b style="color:#10b981;font-size:14px">→ PLOT ${plotNum}</b>`
+      : `<b style="color:#ef4444">NO PLOT</b>`;
+
+    document.getElementById('photoPreviewInfo').innerHTML = 
+      `<b>Photo #${num}</b> &nbsp;•&nbsp; ${plotDisplay} &nbsp;•&nbsp; Heading: ${Math.round(heading)}° &nbsp;•&nbsp; Distance: ${distM==null?'—':fmtM(distM)}`;
+    
+    const imgContainer = document.getElementById('photoPreviewImgContainer');
+    imgContainer.innerHTML = '<div class="preview-loading">Loading image...</div>';
+
+    const img = new Image();
+    img.onload = () => {
+      imgContainer.innerHTML = '';
+      imgContainer.appendChild(img);
+    };
+    img.onerror = () => {
+      imgContainer.innerHTML = '<div class="preview-loading">Failed to load image</div>';
+    };
+    img.src = imgUrl;
+
+    const mRect = map.getContainer().getBoundingClientRect();
+    const x = e.originalEvent.clientX - mRect.left;
+    const y = e.originalEvent.clientY - mRect.top;
+    
+    photoHoverPreview.style.left = (x + 20) + 'px';
+    photoHoverPreview.style.top = (y + 20) + 'px';
+    photoHoverPreview.style.display = 'block';
+  });
+
+  marker.on('mouseout', () => {
+    photoHoverPreview.style.display = 'none';
+  });
+}
+
+function plotAllPhotos(results) {
+  groups.photos.clearLayers();
+  groups.parrows.clearLayers();
+  photoMarkers = [];
+
+  for (let i = 0; i < results.length; i++) {
+    const p = results[i];
+    const ll = L.latLng(p.lat, p.lng);
+
+    const marker = L.circleMarker(ll, {
+      radius: 6,
+      weight: 2,
+      color: '#ffffff',
+      opacity: 1,
+      fillColor: '#3b82f6',
+      fillOpacity: 0.9
+    });
+
+    const meta = { 
+      ref: p.ref, 
+      lat: p.lat, 
+      lng: p.lng, 
+      heading: NaN, 
+      distM: NaN, 
+      nearestLatLng: null,
+      photoNumber: i + 1
+    };
+    photoMarkerMeta.set(marker, meta);
+    attachPhotoMarker(marker, meta, i + 1);
+
+    marker.addTo(groups.photos);
+    photoMarkers.push(marker);
+  }
+}
+
+async function loadPhotosFromLotBoundary(lotFeature) {
+  if (!lotFeature?.geometry) {
+    log('⚠️ Photos: no lot feature to buffer from.');
+    return;
+  }
+
+  setStatus('photos', 'loading');
+  
+  try {
+    const radiusM = getPhotoSearchRM();
+    const searchArea = turf.buffer(lotFeature, radiusM, { units: 'meters' });
+    const bbox = turf.bbox(searchArea);
+    const centerLng = (bbox[0] + bbox[2]) / 2;
+    const centerLat = (bbox[1] + bbox[3]) / 2;
+    
+    log(`📷 Photo search area: ${radiusM}m buffer from lot boundary (center: ${centerLat.toFixed(6)}, ${centerLng.toFixed(6)})`);
+    
+    const { results } = await fetchPhotos(centerLat, centerLng);
+    
+    const filteredResults = results.filter(p => {
+      const pt = turf.point([p.lng, p.lat]);
+      try {
+        return turf.booleanPointInPolygon(pt, searchArea);
+      } catch {
+        return false;
+      }
+    });
+    
+    photoAll = filteredResults;
+    plotAllPhotos(filteredResults);
+    photosReady = true;
+    setStatus('photos', 'success');
+    log(`✅ Photos: ${results.length} total found, ${filteredResults.length} within ${radiusM}m of lot boundary.`);
+
+    if (lastVegGeo) {
+      filterPhotosToVegetation(lastVegGeo);
+    }
+  } catch (e) {
+    photosReady = false;
+    setStatus('photos', 'error');
+    log(`❌ photoapi.php search failed: ${e?.message || e}`);
+  }
+}
+
+function buildVegetationBoundaryLines(vegGeo) {
+  const lines = [];
+  try {
+    const feats = (vegGeo?.type === 'FeatureCollection') ? (vegGeo.features || []) : [];
+    console.log('');
+    console.log('🔧 Building boundary lines for', feats.length, 'vegetation features');
+    console.log('━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━');
+    
+    // CRITICAL CHECK: Verify features have plotNumber BEFORE processing
+    console.log('🔍 PRE-CHECK: Do features have plotNumber?');
+    feats.forEach((f, i) => {
+      const hasPlotNum = f?.properties?.plotNumber;
+      console.log(`   Feature ${i}: plotNumber = ${hasPlotNum} ${!hasPlotNum ? '⚠️ MISSING!' : '✓'}`);
+    });
+    console.log('━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━');
+    
+    for (let i = 0; i < feats.length; i++) {
+      const f = feats[i];
+      if (!f?.geometry) continue;
+      const t = f.geometry.type;
+      if (t !== 'Polygon' && t !== 'MultiPolygon') continue;
+
+      const fromProperties = f.properties?.plotNumber;
+      const calculated = i + 1;
+      const plotNumber = fromProperties || calculated;
+      
+      console.log(`Feature ${i}:`);
+      console.log(`  - f.properties.plotNumber: ${fromProperties}`);
+      console.log(`  - Calculated (i+1): ${calculated}`);
+      console.log(`  - Using plotNumber: ${plotNumber}`);
+      console.log(`  - Geometry type: ${t}`);
+      
+      const l = turf.polygonToLine(f);
+      let segmentCount = 0;
+      turf.flattenEach(l, (lf) => { 
+        if (lf?.geometry) {
+          // IMPORTANT: Create a NEW properties object to avoid reference sharing
+          lf.properties = { 
+            ...lf.properties,
+            plotNumber: plotNumber 
+          };
+          lines.push(lf);
+          segmentCount++;
+        }
+      });
+      
+      console.log(`  - Created ${segmentCount} line segments with plotNumber: ${plotNumber}`);
+    }
+    
+    console.log('━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━');
+    console.log(`✅ Total: ${lines.length} boundary line segments created`);
+    
+    // VERIFY: Check if all segments have the same plotNumber (BUG CHECK)
+    const plotNumbers = lines.map(l => l.properties?.plotNumber);
+    const uniquePlotNumbers = [...new Set(plotNumbers)];
+    console.log(`📊 Unique plot numbers in segments: [${uniquePlotNumbers.join(', ')}]`);
+    if (uniquePlotNumbers.length === 1) {
+      console.error(`⚠️ WARNING: All ${lines.length} line segments have the SAME plot number: ${uniquePlotNumbers[0]}`);
+      console.error(`   This is a BUG - segments should have different plot numbers!`);
+    } else {
+      console.log(`✅ Line segments correctly distributed across ${uniquePlotNumbers.length} plots`);
+    }
+    console.log('');
+  } catch (e) {
+    log(`⚠️ buildVegetationBoundaryLines failed: ${e?.message || e}`);
+  }
+  return turf.featureCollection(lines);
+}
+
+function nearestOnLines(pointFeat, lineFC) {
+  let best = { distM: Infinity, nearest: null, sourceLine: null };
+  if (!lineFC?.features?.length) return best;
+
+  for (const lf of lineFC.features) {
+    if (!lf?.geometry) continue;
+    try {
+      const np = turf.nearestPointOnLine(lf, pointFeat, { units:'meters' });
+      const d = Number(np?.properties?.dist);
+      if (Number.isFinite(d) && d < best.distM) {
+        // IMPORTANT: Create NEW properties object to avoid reference sharing
+        if (lf.properties?.plotNumber) {
+          np.properties = { 
+            ...np.properties,
+            plotNumber: lf.properties.plotNumber 
+          };
+        }
+        best = { distM: d, nearest: np, sourceLine: lf };
+      }
+    } catch {}
+  }
+  return best;
+}
+
+function buildLotBoundaryLines(lotFeature) {
+  const lines = [];
+  try {
+    if (!lotFeature?.geometry) return turf.featureCollection([]);
+    
+    const t = lotFeature.geometry.type;
+    if (t !== 'Polygon' && t !== 'MultiPolygon') return turf.featureCollection([]);
+
+    const l = turf.polygonToLine(lotFeature);
+    turf.flattenEach(l, (lf) => { if (lf?.geometry) lines.push(lf); });
+  } catch (e) {
+    log(`⚠️ buildLotBoundaryLines failed: ${e?.message || e}`);
+  }
+  return turf.featureCollection(lines);
+}
+
+function drawDistanceMeasurements(vegGeo, lotFeature) {
+  groups.measurements.clearLayers();
+  
+  if (!vegGeo?.features?.length || !lotFeature?.geometry) {
+    log('ℹ️ Distance measurements: missing vegetation or lot data.');
+    return;
+  }
+
+  setStatus('measurements', 'loading');
+
+  try {
+    const lotBoundary = buildLotBoundaryLines(lotFeature);
+
+    if (!lotBoundary.features.length) {
+      log('⚠️ Distance measurements: could not derive lot boundary.');
+      setStatus('measurements', 'error');
+      return;
+    }
+
+    let measurementCount = 0;
+
+    for (const vegFeature of vegGeo.features) {
+      if (!vegFeature?.geometry) continue;
+      
+      try {
+        const vegType = vegFeature.geometry.type;
+        if (vegType !== 'Polygon' && vegType !== 'MultiPolygon') continue;
+
+        const vegLine = turf.polygonToLine(vegFeature);
+        
+        let shortestDist = Infinity;
+        let bestFromPoint = null;
+        let bestToPoint = null;
+
+        turf.flattenEach(vegLine, (vegLineFeature) => {
+          if (!vegLineFeature?.geometry) return;
+          
+          try {
+            const vegLength = turf.length(vegLineFeature, { units: 'meters' });
+            const numSamples = Math.min(Math.ceil(vegLength / 5), 30);
+            
+            for (let i = 0; i <= numSamples; i++) {
+              const along = (i / numSamples) * vegLength;
+              const vegSamplePoint = turf.along(vegLineFeature, along, { units: 'meters' });
+              
+              for (const lotLine of lotBoundary.features) {
+                if (!lotLine?.geometry) continue;
+                
+                try {
+                  const nearestOnLot = turf.nearestPointOnLine(lotLine, vegSamplePoint, { units: 'meters' });
+                  const dist = Number(nearestOnLot?.properties?.dist);
+                  
+                  if (Number.isFinite(dist) && dist < shortestDist) {
+                    shortestDist = dist;
+                    bestFromPoint = nearestOnLot.geometry.coordinates;
+                    bestToPoint = vegSamplePoint.geometry.coordinates;
+                  }
+                } catch {}
+              }
+            }
+          } catch {}
+        });
+
+        if (Number.isFinite(shortestDist) && bestFromPoint && bestToPoint) {
+          const fromLL = L.latLng(bestFromPoint[1], bestFromPoint[0]);
+          const toLL = L.latLng(bestToPoint[1], bestToPoint[0]);
+          
+          L.polyline([fromLL, toLL], {
+            color: '#f59e0b',
+            weight: 2,
+            opacity: 0.8,
+            dashArray: '4,4'
+          }).addTo(groups.measurements);
+          
+          L.circleMarker(fromLL, {
+            radius: 3,
+            weight: 1,
+            color: '#ffffff',
+            fillColor: '#f59e0b',
+            fillOpacity: 1
+          }).addTo(groups.measurements);
+          
+          L.circleMarker(toLL, {
+            radius: 3,
+            weight: 1,
+            color: '#ffffff',
+            fillColor: '#f59e0b',
+            fillOpacity: 1
+          }).addTo(groups.measurements);
+          
+          const midLat = (fromLL.lat + toLL.lat) / 2;
+          const midLng = (fromLL.lng + toLL.lng) / 2;
+          const distLabel = `${Math.round(shortestDist)}m`;
+          
+          L.marker([midLat, midLng], {
+            icon: L.divIcon({
+              className: '',
+              html: `<div class="distance-label">${distLabel}</div>`,
+              iconSize: [40, 20],
+              iconAnchor: [20, 10]
+            })
+          }).addTo(groups.measurements);
+          
+          measurementCount++;
+        }
+      } catch (e) {}
+    }
+
+    setStatus('measurements', 'success');
+    log(`📏 Distance measurements: drew ${measurementCount} lines (one per vegetation plot).`);
+    
+  } catch (e) {
+    setStatus('measurements', 'error');
+    log(`❌ Distance measurements failed: ${e?.message || e}`);
+  }
+}
+
+function filterPhotosToVegetation(vegGeo) {
+  lastVegGeo = vegGeo;
+
+  if (!photoMarkers.length) {
+    log('ℹ️ Photos: none plotted yet to filter.');
+    return;
+  }
+  if (!vegGeo?.features?.length) {
+    log('⚠️ Photos: vegetation polygons empty; cannot filter.');
+    return;
+  }
+
+  setStatus('parrows', 'loading');
+
+  lastVegBoundaryLines = buildVegetationBoundaryLines(vegGeo);
+  if (!lastVegBoundaryLines?.features?.length) {
+    setStatus('parrows', 'error');
+    log('❌ Photos: could not derive vegetation boundary lines.');
+    return;
+  }
+
+  const maxDistM = getPhotoMaxDistM();
+  let kept = 0, dropped = 0;
+  let photoCounter = 1;
+
+  groups.parrows.clearLayers();
+  groups.photos.clearLayers();
+
+  for (const marker of photoMarkers) {
+    const meta = photoMarkerMeta.get(marker);
+    if (!meta) continue;
+
+    const pt = turf.point([meta.lng, meta.lat]);
+    const best = nearestOnLines(pt, lastVegBoundaryLines);
+
+    if (!Number.isFinite(best.distM) || best.distM > maxDistM) {
+      dropped++;
+      continue;
+    }
+
+    meta.photoNumber = photoCounter;
+    photoCounter++;
+
+    const n = best.nearest;
+    const nLng = n?.geometry?.coordinates?.[0];
+    const nLat = n?.geometry?.coordinates?.[1];
+
+    const heading = (() => {
+      try {
+        const b = turf.bearing(pt, n);
+        return (b + 360) % 360;
+      } catch { return 0; }
+    })();
+
+    meta.distM = best.distM;
+    meta.heading = heading;
+    meta.nearestLatLng = (Number.isFinite(nLat) && Number.isFinite(nLng)) ? L.latLng(nLat, nLng) : null;
+    
+    // Get plot number from the nearest line segment (which has plotNumber in properties)
+    const nearestPlotNumber = best.nearest?.properties?.plotNumber;
+    const sourceLinePlot = best.sourceLine?.properties?.plotNumber;
+    
+    console.log(`━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━`);
+    console.log(`📷 Photo #${photoCounter} (ref: ${meta.ref?.substring(0,10)}...)`);
+    console.log(`   Distance to boundary: ${Math.round(best.distM)}m`);
+    console.log(`   Source line plot number: ${sourceLinePlot}`);
+    console.log(`   Nearest point plot number: ${nearestPlotNumber}`);
+    console.log(`   Assigned to Plot: ${nearestPlotNumber || 'NONE'}`);
+    
+    if (!nearestPlotNumber) {
+      console.warn(`   ⚠️ WARNING: No plot number assigned!`);
+      console.warn(`   Source line properties:`, best.sourceLine?.properties);
+      console.warn(`   Nearest point properties:`, best.nearest?.properties);
+    }
+    
+    meta.plotNumber = nearestPlotNumber || null;
+    
+    console.log(`   meta.plotNumber set to: ${meta.plotNumber}`);
+    console.log(`━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━`);
+    
+    photoMarkerMeta.set(marker, meta);
+
+    const ll = L.latLng(meta.lat, meta.lng);
+    const numberedMarker = L.marker(ll, {
+      icon: L.divIcon({
+        className: '',
+        html: `<div class="photo-marker-label">${meta.photoNumber}</div>`,
+        iconSize: [24, 24],
+        iconAnchor: [12, 12]
+      })
+    });
+
+    photoMarkerMeta.set(numberedMarker, meta);
+    attachPhotoMarker(numberedMarker, meta, meta.photoNumber);
+    
+    // Verify metadata was stored
+    const storedMeta = photoMarkerMeta.get(numberedMarker);
+    console.log(`✓ Marker metadata stored: Photo #${storedMeta?.photoNumber} → Plot ${storedMeta?.plotNumber}`);
+    
+    numberedMarker.addTo(groups.photos);
+
+    try {
+      const fromLL = L.latLng(meta.lat, meta.lng);
+      const toLL = meta.nearestLatLng;
+
+      if (toLL) {
+        L.polyline([fromLL, toLL], {
+          color: '#60a5fa',
+          weight: 2,
+          opacity: 0.75,
+          dashArray: '6,6'
+        }).addTo(groups.parrows);
+
+        L.marker(toLL, { 
+          icon: makeArrowIcon(heading), 
+          interactive: false 
+        }).addTo(groups.parrows);
+
+        if (getPhotoAutoPop()) {
+          numberedMarker.openPopup();
+        }
+      }
+    } catch {}
+
+    kept++;
+  }
+
+  setStatus('parrows', 'success');
+  log(`📌 Photos filtered & numbered: kept ${kept}, removed ${dropped} (max edge dist = ${maxDistM} m).`);
+  
+  // Debug: Show plot assignments
+  console.log('');
+  console.log('═══════════════════════════════════════');
+  console.log('📷 PHOTO TO PLOT ASSIGNMENTS');
+  console.log('═══════════════════════════════════════');
+  
+  const plotGroups = {};
+  groups.photos.eachLayer(m => {
+    const meta = photoMarkerMeta.get(m);
+    if (!meta) return;
+    const plotNum = meta.plotNumber || 'UNASSIGNED';
+    if (!plotGroups[plotNum]) plotGroups[plotNum] = [];
+    plotGroups[plotNum].push(meta.photoNumber);
+  });
+  
+  Object.keys(plotGroups).sort().forEach(plotNum => {
+    const photos = plotGroups[plotNum].sort((a,b) => a-b);
+    console.log(`Plot ${plotNum}: Photos [${photos.join(', ')}]`);
+  });
+  
+  // NEW: Save this correct mapping globally for use during save
+  window.correctPhotosByPlot = plotGroups;
+  console.log('✅ Saved correct photo-to-plot mapping to window.correctPhotosByPlot');
+  
+  console.log('═══════════════════════════════════════');
+  console.log('');
+  
+  if (mainLotFeature) {
+    drawDistanceMeasurements(vegGeo, mainLotFeature);
+  }
+}
+
+document.getElementById('photoMaxDistM').addEventListener('input', () => {
+  if (window.__photoDebounce) clearTimeout(window.__photoDebounce);
+  window.__photoDebounce = setTimeout(() => {
+    if (lastVegGeo && photoMarkers.length) {
+      log('🔁 Re-filtering photos (threshold changed)…');
+      filterPhotosToVegetation(lastVegGeo);
+    }
+  }, 220);
+});
+
+// ============================================================================
+// RIGHT-CLICK / PINPOINT
+// ============================================================================
+let pendingMarker = null;
+
+function setPendingLocation(latlng) {
+  if (!latlng) return;
+  const lat = Number(latlng.lat).toFixed(6);
+  const lng = Number(latlng.lng).toFixed(6);
+  document.getElementById('lat').value = lat;
+  document.getElementById('lng').value = lng;
+  localStorage.setItem('gis_pro_lat', lat);
+  localStorage.setItem('gis_pro_lng', lng);
+
+  if (pendingMarker) {
+    map.removeLayer(pendingMarker);
+    if (pendingMarker.__ring) map.removeLayer(pendingMarker.__ring);
+  }
+
+  pendingMarker = L.circleMarker(latlng, {
+    radius: 1.5, 
+    weight: 1, 
+    color: '#ffffff',
+    fillColor: '#f59e0b', 
+    fillOpacity: 1, 
+    opacity: 1
+  }).addTo(map);
+
+  const ring = L.circleMarker(latlng, {
+    radius: 4, 
+    weight: 1, 
+    color: 'rgba(245,158,11,0.5)',
+    fillOpacity: 0, 
+    opacity: 0.8
+  }).addTo(map);
+
+  pendingMarker.__ring = ring;
+  log(`📍 Target: ${lat}, ${lng} (right-click set).`);
+}
+
+map.on('contextmenu', (e) => { 
+  setPendingLocation(e.latlng); 
+});
+
+// ============================================================================
+// AUDIT INITIALIZATION
+// ============================================================================
+function startAuditAt(lat, lng) {
+  Object.values(groups).forEach(g => g.clearLayers());
+  vegLayer = null; 
+  global150m = null;
+  roadsReady = false; 
+  neighborsReady = false;
+  mainLotFeature = null;
+  neighborFeatures = [];
+  
+  // Reset contour layer so it reloads fresh for new area
+  if (contourLayer) {
+    map.removeLayer(groups.contours);
+    contourLayer = null;
+    const checkbox = document.querySelector('.chk-box[data-layer="contours"]');
+    if (checkbox) checkbox.checked = false;
+  }
+  
+  hideHover();
+
+  setAddressUI('loading', 'Address: (fetching…)', '');
+
+  ['lot','veg','vblocks','plotLabels','roads','neighbors','photos','parrows','measurements'].forEach(k => setStatus(k, ''));
+  setStatus('lot', 'loading');
+  setStatus('roads', 'loading');
+  setStatus('photos', 'loading');
+
+  lastVegGeo = null;
+  lastVegBoundaryLines = null;
+
+  // Re-initialize cadastre layer (persistent)
+  initCadastreLayer();
+  // Note: Contours load after zoom in the 'lot' event handler
+
+  log(`🚀 Initializing audit at ${lat}, ${lng}...`);
+
+  updateAddressFromAPI(lat, lng);
+  loadRoadParcelsAt(lat, lng, 300);
+
+  const es = new EventSource(`stream_worker.php?action=stream&lat=${lat}&lng=${lng}`);
+  
+  // Debug: log all messages
+  es.onmessage = (e) => {
+    log(`📨 SSE message (no event type): ${e.data.substring(0, 100)}...`);
+  };
+  
+  es.onerror = (err) => {
+    log(`❌ SSE connection error`);
+    console.error('EventSource error:', err);
+  };
+
+  es.addEventListener('lot', e => {
+    log('🔵 LOT EVENT RECEIVED');
+    console.log('Lot event data:', e.data);
+    try {
+      const data = JSON.parse(e.data);
+      console.log('Parsed lot data:', data);
+      if (data && data.geometry) {
+        mainLotFeature = data;
+
+        L.geoJSON(data, {
+          style: MAIN_LOT_STYLE_BASE,
+          onEachFeature: (f, layer) => attachLotHoverEvents(f, layer, true)
+        }).addTo(groups.lot);
+
+        global150m = turf.buffer(data, 150, { units: 'meters' });
+        L.geoJSON(turf.mask(global150m), { 
+          style:{ fillColor:'#000', fillOpacity:0.35, weight:0, interactive:false } 
+        }).addTo(groups.mask);
+
+        const r150 = L.geoJSON(global150m, { 
+          style:{ color:'#ee5253', weight:2, dashArray:'5, 8', fillOpacity:0 } 
+        }).addTo(groups.lot);
+
+        vegLayer = new L.VegetationMask(imageryUrl, {
+          clipPolygon: global150m,
+          excludePolygons: null,
+          sensitivity: document.getElementById('sensSlider').value,
+          minAreaM2: getMinVegPlotAreaM2()  // Use current MIN VEG PLOT setting
+        }).addTo(groups.veg);
+
+        // Initial spectral update (might not have roads yet)
+        scheduleSpectralUpdate();
+
+        map.fitBounds(r150.getBounds(), { padding: [50, 50] });
+
+        // Load contours AFTER zoom - this ensures they load for the visible area
+        setTimeout(() => {
+          initContourLayer();
+        }, 500); // Small delay to ensure map has finished zooming
+
+        // Force another spectral update after roads should be loaded
+        setTimeout(() => {
+          log('🔄 Updating spectral exclusions (roads should be loaded now)...');
+          updateSpectralExclusionsAndRedraw();
+        }, 1000);
+
+        try { log(`📐 Main lot area: ${fmtArea(turf.area(data))}`); } catch {}
+        
+        loadPhotosFromLotBoundary(data);
+      } else {
+        log('⚠️ LOT EVENT: No geometry in data');
+      }
+      setStatus('lot', 'success'); 
+      setStatus('veg', 'success');
+    } catch (err) {
+      log(`❌ LOT EVENT ERROR: ${err.message}`);
+      console.error('Lot event error:', err);
+      setStatus('lot', 'error');
+    }
+  });
+
+  es.addEventListener('roads', e => {
+    log('🔵 ROADS EVENT RECEIVED (centerlines)');
+    try {
+      const data = JSON.parse(e.data);
+      if (data?.features) {
+        L.geoJSON(data.features, {
+          style: f => ({
+            color: '#ffffff',
+            weight: 2,
+            opacity: 0.55,
+            dashArray: '6,6',
+            lineCap: 'round',
+            lineJoin: 'round'
+          })
+        }).addTo(groups.roads);
+        
+        log(`   → Added ${data.features.length} road centerline features`);
+
+        if (!document.getElementById('h-roads').classList.contains('error'))
+          setStatus('roads', 'success');
+      }
+    } catch (err) {
+      log(`❌ ROADS EVENT ERROR: ${err.message}`);
+    }
+  });
+
+  es.addEventListener('neighbors', e => {
+    log('🔵 NEIGHBORS EVENT RECEIVED');
+    try {
+      const data = JSON.parse(e.data);
+      console.log('Neighbors data:', data);
+
+      if (data?.features) {
+      neighborFeatures = data.features;
+
+      L.geoJSON(data.features, {
+        style: NEIGHBOR_STYLE_BASE,
+        onEachFeature: (f, layer) => attachLotHoverEvents(f, layer, false)
+      }).addTo(groups.neighbors);
+
+      const thr = getMinLotAreaM2();
+      let small = 0;
+      for (const f of data.features) { 
+        try { if (turf.area(f) < thr) small++; } catch {} 
+      }
+      log(`🏘️ Neighbors loaded: ${data.features.length} (under ${Math.round(thr).toLocaleString()} m²: ${small})`);
+      }
+
+      setStatus('neighbors', 'success');
+      neighborsReady = true;
+
+      log('🔄 Neighbors loaded, updating spectral exclusions...');
+      scheduleSpectralUpdate();
+    } catch (err) {
+      log(`❌ NEIGHBORS EVENT ERROR: ${err.message}`);
+      console.error('Neighbors event error:', err);
+      setStatus('neighbors', 'error');
+    }
+  });
+
+  es.addEventListener('done', () => { 
+    log('✅ Stream complete.'); 
+    es.close(); 
+  });
+}
+
+document.getElementById('analyzeBtn').onclick = () => {
+  const lat = parseFloat(document.getElementById('lat').value);
+  const lng = parseFloat(document.getElementById('lng').value);
+  if (isFinite(lat) && isFinite(lng)) startAuditAt(lat, lng);
+};
+
+// ============================================================================
+// REPORT GENERATION
+// Captures map screenshot and saves all data to projects folder
+// ============================================================================
+
+// ============================================================================
+// COLLECT MANIFEST DATA
+// ============================================================================
+// Helper: Collect photo data
+function collectPhotoData() {
+  if (!photoAll || photoAll.length === 0) {
+    return { photos: [], photosByPlot: {}, totalPhotos: 0 };
+  }
+  
+  // Collect ALL photos with their plot assignments
+  const allPhotos = [];
+  const photosByPlot = {};
+  
+  console.log('=== COLLECTING PHOTOS ===');
+  
+  // Get numbered markers (the ones that passed filtering)
+  groups.photos.eachLayer(marker => {
+    const meta = photoMarkerMeta.get(marker);
+    if (!meta) {
+      console.warn('⚠️ Marker has no metadata');
+      return;
+    }
+    
+    const photoData = {
+      photoNumber: meta.photoNumber,
+      reference: meta.ref || '',
+      imageUrl: meta.ref || '',
+      coordinates: { lat: meta.lat, lng: meta.lng },
+      heading: meta.heading || 0,
+      distanceToVegetation: Math.round(meta.distM || 0),
+      plotNumber: meta.plotNumber || null
+    };
+    
+    console.log(`📷 Photo ${photoData.photoNumber} (ref: ${photoData.reference.substring(0,10)}...) → Plot ${photoData.plotNumber}`);
+    
+    allPhotos.push(photoData);
+    
+    // Group by plot
+    if (photoData.plotNumber) {
+      const plotKey = String(photoData.plotNumber);  // Ensure string key
+      if (!photosByPlot[plotKey]) {
+        photosByPlot[plotKey] = [];
+        console.log(`   ✓ Created photosByPlot["${plotKey}"] array`);
+      }
+      photosByPlot[plotKey].push(photoData);
+      console.log(`   ✓ Added to photosByPlot["${plotKey}"], now has ${photosByPlot[plotKey].length} photos`);
+    } else {
+      console.warn(`⚠️ Photo ${photoData.photoNumber} has NO plot number!`);
+    }
+  });
+  
+  // Log photo grouping summary
+  console.log('=== PHOTOS BY PLOT ===');
+  Object.keys(photosByPlot).forEach(plotNum => {
+    const photoNums = photosByPlot[plotNum].map(p => p.photoNumber).join(', ');
+    console.log(`✅ Plot ${plotNum} has ${photosByPlot[plotNum].length} photos: [${photoNums}]`);
+  });
+  
+  console.log(`Total photos collected: ${allPhotos.length}`);
+  console.log(`Plots with photos: ${Object.keys(photosByPlot).length}`);
+  console.log(`photosByPlot structure:`, JSON.stringify(Object.keys(photosByPlot).reduce((obj, key) => {
+    obj[key] = photosByPlot[key].map(p => p.photoNumber);
+    return obj;
+  }, {})));
+  
+  return {
+    photos: allPhotos,
+    photosByPlot: photosByPlot,  // NEW: Grouped by plot
+    totalPhotos: allPhotos.length
+  };
+}
+
+// Helper: Collect vegetation data
+function collectVegetationData() {
+  if (!lastVegGeo || !lastVegGeo.features || lastVegGeo.features.length === 0) {
+    return { plots: [], totalPlots: 0 };
+  }
+  
+  // Get photo data grouped by plot
+  const photoData = collectPhotoData();
+  const photosByPlot = photoData.photosByPlot || {};
+  
+  const plots = lastVegGeo.features.map((feature, idx) => {
+    const props = feature.properties || {};
+    
+    // Count coordinate points
+    let coordinateCount = 0;
+    if (feature.geometry.type === 'Polygon') {
+      coordinateCount = feature.geometry.coordinates[0].length;
+    } else if (feature.geometry.type === 'MultiPolygon') {
+      feature.geometry.coordinates.forEach(polygon => {
+        coordinateCount += polygon[0].length;
+      });
+    }
+    
+    const plotNumber = props.plotNumber || (idx + 1);
+    
+    // Use classification from label (stored in properties by createPlotLabels)
+    const classification = props.classification || 'Unknown';
+    
+    // Calculate separation distance from lot edge
+    let separationDistance = props.distanceM || null;
+    if (!separationDistance && mainLotFeature && feature.geometry) {
+      try {
+        const lotFeature = mainLotFeature;
+        const vegFeature = feature;
+        const distance = turf.distance(
+          turf.centroid(lotFeature),
+          turf.nearestPointOnLine(turf.polygonToLine(lotFeature), turf.centroid(vegFeature)),
+          { units: 'meters' }
+        );
+        separationDistance = Math.round(distance);
+      } catch (e) {
+        // Fallback: distance between centroids
+        try {
+          const distance = turf.distance(
+            turf.centroid(mainLotFeature),
+            turf.centroid(feature),
+            { units: 'meters' }
+          );
+          separationDistance = Math.round(distance);
+        } catch (err) {
+          separationDistance = null;
+        }
+      }
+    }
+    
+    // Use slope from label (stored in properties by createPlotLabels)
+    let effectiveSlope = props.slope || null;
+    if (!effectiveSlope && props.slopeValue !== null && props.slopeValue !== undefined) {
+      const slopeVal = parseFloat(props.slopeValue);
+      if (slopeVal <= 5) {
+        effectiveSlope = 'Flat 0–5°';
+      } else if (slopeVal <= 10) {
+        effectiveSlope = 'Upslope >5–10°';
+      } else if (slopeVal <= 15) {
+        effectiveSlope = 'Upslope >10–15°';
+      } else if (slopeVal <= 20) {
+        effectiveSlope = 'Upslope >15–20°';
+      } else {
+        effectiveSlope = 'Upslope >20°';
+      }
+    }
+    
+    // Generate description based on classification
+    let description = '';
+    if (classification.toLowerCase().includes('exclusion') || classification.toLowerCase().includes('low threat')) {
+      description = 'Maintained area (managed grass / low fuels) with no continuous classified vegetation within the immediate assessment sector.';
+    } else if (classification.toLowerCase().includes('forest')) {
+      description = `Dense forest vegetation with canopy height exceeding 19m. Continuous fuel structure observed with significant understory development.`;
+    } else if (classification.toLowerCase().includes('woodland')) {
+      description = `Woodland vegetation with canopy height 10-19m. Moderate fuel continuity with variable understory density.`;
+    } else if (classification.toLowerCase().includes('shrubland')) {
+      description = `Shrubland vegetation 2-10m in height. Mixed fuel structure with continuous vegetation coverage.`;
+    } else if (classification.toLowerCase().includes('scrub')) {
+      description = `Low scrub vegetation 1-2m in height. Moderate fuel load with patchy distribution.`;
+    } else if (classification.toLowerCase().includes('grassland')) {
+      description = `Grassland vegetation with limited woody fuel. Low overall fuel continuity.`;
+    } else {
+      description = `${classification} vegetation observed within the assessment area.`;
+    }
+    
+    // Get ALL photos for this plot
+    console.log(`🔍 collectVegetationData - Plot ${plotNumber}:`);
+    
+    // CRITICAL: Use the CORRECT mapping from filterPhotosToVegetation, not the one we build here
+    // The mapping in window.correctPhotosByPlot was created during CALCULATE RISK BLOCKS
+    // and shows the actual working assignments visible in the UI
+    let plotPhotos = [];
+    
+    if (window.correctPhotosByPlot && window.correctPhotosByPlot[plotNumber]) {
+      // Use the CACHED CORRECT mapping from filterPhotosToVegetation
+      const correctPhotoNumbers = window.correctPhotosByPlot[plotNumber];
+      console.log(`   ✅ Using CACHED correct mapping: [${correctPhotoNumbers.join(', ')}]`);
+      
+      // Find the photo objects for these numbers
+      groups.photos.eachLayer(marker => {
+        const meta = photoMarkerMeta.get(marker);
+        if (meta && correctPhotoNumbers.includes(meta.photoNumber)) {
+          plotPhotos.push({
+            ref: meta.ref,
+            url: `https://easyai.com.au/natasha/liveapi/photoapi.php?ref=${meta.ref}&heading=${meta.heading || 0}`,
+            heading: meta.heading || 0,
+            photoNumber: meta.photoNumber,
+            coordinates: { lat: meta.lat, lng: meta.lng },
+            distanceToVegetation: Math.round(meta.distM || 0)
+          });
+        }
+      });
+      
+      console.log(`   ✅ Found ${plotPhotos.length} photo objects for plot ${plotNumber}`);
+    } else {
+      // FALLBACK: Use the photosByPlot built in collectPhotoData (may be incorrect)
+      console.warn(`   ⚠️ No cached mapping found, using photosByPlot fallback`);
+      const fallbackPhotos = photosByPlot[String(plotNumber)] || photosByPlot[plotNumber] || [];
+      plotPhotos = fallbackPhotos.map(photo => ({
+        ref: photo.reference,
+        url: `https://easyai.com.au/natasha/liveapi/photoapi.php?ref=${photo.reference}&heading=${photo.heading}`,
+        heading: photo.heading,
+        photoNumber: photo.photoNumber,
+        coordinates: photo.coordinates,
+        distanceToVegetation: photo.distanceToVegetation
+      }));
+    }
+    
+    const photos = plotPhotos.map(photo => ({
+      ref: photo.reference,
+      url: `https://easyai.com.au/natasha/liveapi/photoapi.php?ref=${photo.reference}&heading=${photo.heading}`,
+      heading: photo.heading,
+      photoNumber: photo.photoNumber,
+      coordinates: photo.coordinates,
+      distanceToVegetation: photo.distanceToVegetation
+    }));
+    
+    return {
+      plotNumber: plotNumber,
+      geometry: feature.geometry,  // FULL GEOMETRY - 100% of coordinates
+      classification: classification,
+      description: description,
+      slope: props.slopeValue || null,
+      effectiveSlope: effectiveSlope,
+      separationDistance: separationDistance ? String(separationDistance) : null,
+      photos: photos,  // MULTIPLE PHOTOS per plot
+      photoCount: photos.length,
+      area: feature.geometry ? turf.area(feature) : null,
+      coordinateCount: coordinateCount
+    };
+  });
+  
+  const totalCoordinates = plots.reduce((sum, p) => sum + (p.coordinateCount || 0), 0);
+  const totalPhotos = plots.reduce((sum, p) => sum + (p.photoCount || 0), 0);
+  log(`🌲 Vegetation: ${plots.length} plots with ${totalCoordinates} total coordinate points and ${totalPhotos} photos`);
+  
+  // Log plot structure for debugging
+  console.log('');
+  console.log('═══════════════════════════════════════');
+  console.log('📊 VEGETATION DATA STRUCTURE');
+  console.log('═══════════════════════════════════════');
+  plots.forEach(plot => {
+    console.log(`Plot ${plot.plotNumber}:`);
+    console.log(`  - Classification: ${plot.classification}`);
+    console.log(`  - Separation: ${plot.separationDistance}m`);
+    console.log(`  - Photos: ${plot.photoCount} photos`);
+    if (plot.photos && plot.photos.length > 0) {
+      const photoNums = plot.photos.map(p => p.photoNumber).join(', ');
+      console.log(`  - Photo numbers: [${photoNums}]`);
+      console.log(`  - First photo ref: ${plot.photos[0].ref?.substring(0,15)}...`);
+    } else {
+      console.log(`  - Photo numbers: []`);
+    }
+  });
+  console.log('═══════════════════════════════════════');
+  console.log('');
+  
+  return {
+    plots: plots,
+    totalPlots: plots.length
+  };
+}
+
+// Helper: Collect lot data
+function collectLotData() {
+  if (!mainLotFeature) {
+    return null;
+  }
+  
+  const area = turf.area(mainLotFeature);
+  
+  // Count coordinate points to verify we're saving the full geometry
+  let coordinateCount = 0;
+  if (mainLotFeature.geometry.type === 'Polygon') {
+    coordinateCount = mainLotFeature.geometry.coordinates[0].length;
+  } else if (mainLotFeature.geometry.type === 'MultiPolygon') {
+    mainLotFeature.geometry.coordinates.forEach(polygon => {
+      coordinateCount += polygon[0].length;
+    });
+  }
+  
+  log(`📐 Main lot geometry: ${mainLotFeature.geometry.type} with ${coordinateCount} coordinate points`);
+  
+  return {
+    geometry: mainLotFeature.geometry,  // FULL GEOMETRY - 100% of coordinates
+    properties: mainLotFeature.properties || {},
+    area: area,
+    coordinateCount: coordinateCount
+  };
+}
+
+function collectManifestData() {
+  if (!mainLotFeature) {
+    log('⚠️ No lot loaded. Cannot collect manifest data.');
+    return null;
+  }
+
+  try {
+    const projectName = addrText.textContent.replace(/[^a-zA-Z0-9]/g, '_').substring(0, 50) || 
+                       `Project_${Date.now()}`;
+    
+    const photoData = collectPhotoData();
+    const vegetationData = collectVegetationData();
+    const lotData = collectLotData();
+
+    const manifest = {
+      projectName,
+      generatedAt: new Date().toISOString(),
+      address: addrText.textContent,
+      coordinates: {
+        lat: parseFloat(document.getElementById('lat').value),
+        lng: parseFloat(document.getElementById('lng').value)
+      },
+      settings: {
+        minLotArea: getMinLotAreaM2(),
+        minVegPlotArea: getMinVegPlotAreaM2(),
+        mergeDistM: getMergeDistM(),
+        vegSensitivity: document.getElementById('sensSlider').value,
+        photoMaxDistM: getPhotoMaxDistM(),
+        photoSearchRM: getPhotoSearchRM()
+      },
+      lot: lotData,
+      vegetation: vegetationData,
+      photos: photoData,
+      // Save ALL raw photos for re-filtering on load
+      photoAll: photoAll.map(p => ({
+        ref: p.ref,
+        lat: p.lat,
+        lng: p.lng
+      })),
+      // Save neighbor lots (limit to nearest 100 to keep file size reasonable)
+      neighbors: neighborFeatures.slice(0, 100).map(f => ({
+        type: 'Feature',
+        geometry: f.geometry,
+        properties: f.properties || {}
+      })),
+      // Save road parcels
+      roadParcels: roadParcels
+    };
+
+    // Log what we're saving
+    log(`📊 Manifest collected:`);
+    log(`  - Lot: ${lotData ? '✓' : '✗'}`);
+    log(`  - Vegetation plots: ${vegetationData.totalPlots}`);
+    log(`  - Photos (filtered): ${photoData.totalPhotos}`);
+    log(`  - Photos (all raw): ${photoAll.length}`);
+    log(`  - Neighbors: ${manifest.neighbors.length} (limited from ${neighborFeatures.length})`);
+    log(`  - Road parcels: ${roadParcels.length}`);
+    
+    // Warn if critical data is missing
+    if (vegetationData.totalPlots === 0) {
+      log('⚠️ WARNING: No vegetation plots! Did you click "CALCULATE RISK BLOCKS"?');
+    }
+    if (photoAll.length === 0) {
+      log('⚠️ WARNING: No photos! Did the audit complete?');
+    }
+    if (neighborFeatures.length === 0) {
+      log('⚠️ WARNING: No neighbor lots! Did the audit complete?');
+    }
+
+    return manifest;
+  } catch (err) {
+    log(`❌ Error collecting manifest data: ${err.message}`);
+    console.error('Full error:', err);
+    return null;
+  }
+}
+
+
+// ============================================================================
+// CALCULATE RISK BLOCKS
+// ============================================================================
+document.getElementById('traceBtn').onclick = async () => {
+  if (!vegLayer) return log('⚠️ Initialize Audit first.');
+  setStatus('vblocks', 'loading');
+
+  if (!roadsReady) log('⚠️ Roads not confirmed loaded yet — road cutting may be incomplete.');
+  if (!neighborsReady) log('⚠️ Neighbors not confirmed loaded yet — lot-size filtering may be incomplete.');
+
+  const minVegPlotAreaM2 = getMinVegPlotAreaM2();
+  const mergeDistM = getMergeDistM();
+  const minLotAreaM2 = getMinLotAreaM2();
+
+  const payload = vegLayer.exportViewportMask(map, { minAreaM2: minVegPlotAreaM2 });
+
+  try {
+    const res = await fetch('hull_worker.php', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload)
+    });
+
+    const geo = await res.json();
+
+    if (!geo?.features) {
+      setStatus('vblocks', 'error');
+      log('❌ hull_worker.php returned no features.');
+      return;
+    }
+
+    log(`🧪 Settings: merge=${mergeDistM}m, minLot=${Math.round(minLotAreaM2)}m², minVeg=${Math.round(minVegPlotAreaM2)}m²`);
+
+    let outGeo = geo;
+    outGeo = mergeNearbyVegetation(outGeo, mergeDistM);
+    outGeo = cutRoadsOutOfVegetation(outGeo);
+    outGeo = cutSmallLotsOutOfVegetation(outGeo, minLotAreaM2);
+    outGeo = filterByMinPolygonArea(outGeo, minVegPlotAreaM2);
+
+    groups.vblocks.clearLayers();
+    L.geoJSON(outGeo, { 
+      style: { 
+        color: '#4ade80', 
+        weight: 2, 
+        fillColor: '#1b4332', 
+        fillOpacity: 0.45 
+      } 
+    }).addTo(groups.vblocks);
+
+    setStatus('vblocks', 'success');
+
+    // Create plot labels after risk blocks are displayed
+    setStatus('plotLabels', 'loading');
+    try {
+      const lotCenter = mainLotFeature ? turf.centroid(mainLotFeature) : null;
+      const lotCenterLatLng = lotCenter ? L.latLng(lotCenter.geometry.coordinates[1], lotCenter.geometry.coordinates[0]) : null;
+      
+      if (lotCenterLatLng && global150m) {
+        createPlotLabels(outGeo, lotCenterLatLng, global150m);
+        setStatus('plotLabels', 'success');
+      } else {
+        log('⚠️ Cannot create plot labels: missing lot center or 150m boundary');
+        setStatus('plotLabels', 'error');
+      }
+    } catch (e) {
+      log(`❌ Plot labels failed: ${e.message}`);
+      setStatus('plotLabels', 'error');
+    }
+
+    filterPhotosToVegetation(outGeo);
+
+  } catch (e) {
+    setStatus('vblocks', 'error');
+    log(`❌ hull_worker.php failed: ${e?.message || e}`);
+  }
+};
+
+
+// ============================================================================
+// SAVE PROJECT BUTTON
+// ============================================================================
+document.getElementById('saveProjectBtn')?.addEventListener('click', async function() {
+  const btn = this;
+  const originalText = btn.textContent;
+  
+  try {
+    // First, log what global variables we have
+    log('📊 === SAVE DEBUG ===');
+    log(`mainLotFeature: ${mainLotFeature ? '✓ exists' : '✗ NULL'}`);
+    log(`lastVegGeo: ${lastVegGeo ? `✓ ${lastVegGeo.features?.length || 0} features` : '✗ NULL'}`);
+    log(`photoAll: ${photoAll ? `✓ ${photoAll.length} photos` : '✗ NULL'}`);
+    log(`photoMarkers: ${photoMarkers ? `✓ ${photoMarkers.length} markers` : '✗ NULL'}`);
+    log(`neighborFeatures: ${neighborFeatures ? `✓ ${neighborFeatures.length} neighbors` : '✗ NULL'}`);
+    log(`roadParcels: ${roadParcels ? `✓ ${roadParcels.length} roads` : '✗ NULL'}`);
+    
+    btn.textContent = '💾 Saving...';
+    btn.disabled = true;
+    
+    const manifest = collectManifestData();
+    
+    if (!manifest) {
+      alert('❌ Cannot save - no data!\n\n' + 
+            'You must complete these steps FIRST:\n\n' +
+            '1. Enter coordinates (or right-click map)\n' +
+            '2. Click "BAL AUDIT"\n' +
+            '3. Wait for completion\n' +
+            '4. Click "CALCULATE RISK BLOCKS"\n' +
+            '5. Wait for green polygons\n' +
+            '6. THEN click SAVE\n\n' +
+            'Check console (F12) for details.');
+      btn.textContent = originalText;
+      btn.disabled = false;
+      return;
+    }
+    
+    // Log what we collected
+    log('📦 Manifest created:');
+    log(`  - lot: ${manifest.lot ? '✓' : '✗'}`);
+    log(`  - vegetation.totalPlots: ${manifest.vegetation?.totalPlots || 0}`);
+    log(`  - photos.totalPhotos: ${manifest.photos?.totalPhotos || 0}`);
+    log(`  - neighbors.length: ${manifest.neighbors?.length || 0}`);
+    log(`  - roadParcels.length: ${manifest.roadParcels?.length || 0}`);
+    
+    // DEBUG: Log the actual manifest keys
+    log(`📦 Manifest keys: ${Object.keys(manifest).join(', ')}`);
+    log(`📦 Manifest structure check:`);
+    log(`  - projectName: ${typeof manifest.projectName} = "${manifest.projectName}"`);
+    log(`  - address: ${typeof manifest.address} = "${manifest.address}"`);
+    log(`  - coordinates: ${manifest.coordinates ? `lat=${manifest.coordinates.lat}, lng=${manifest.coordinates.lng}` : 'NULL'}`);
+    
+    // DEBUG: Try to stringify and see size
+    let manifestJson;
+    try {
+      // Use a replacer function to handle circular references
+      const seen = new WeakSet();
+      const replacer = (key, value) => {
+        if (typeof value === 'object' && value !== null) {
+          if (seen.has(value)) {
+            return '[Circular]';
+          }
+          seen.add(value);
+        }
+        return value;
+      };
+      
+      manifestJson = JSON.stringify({ manifest }, replacer);
+      log(`📦 JSON size: ${(manifestJson.length / 1024).toFixed(1)} KB`);
+      log(`📦 JSON starts with: ${manifestJson.substring(0, 100)}...`);
+      
+      // Double-check it's not empty
+      if (manifestJson === '{}' || manifestJson === '{"manifest":{}}') {
+        throw new Error('Manifest serialized to empty object!');
+      }
+    } catch (err) {
+      log(`❌ JSON.stringify error: ${err.message}`);
+      console.error('Manifest object:', manifest);
+      console.error('Manifest.lot:', manifest.lot);
+      console.error('Manifest.vegetation:', manifest.vegetation);
+      throw new Error('Cannot serialize manifest: ' + err.message);
+    }
+    
+    const response = await fetch('./save_project.php', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: manifestJson
+    });
+    
+    if (!response.ok) {
+      throw new Error(`HTTP ${response.status}`);
+    }
+    
+    const result = await response.json();
+    
+    if (result.ok) {
+      const versionMsg = result.isUpdate ? ` (v${result.version} - Updated)` : ` (v${result.version} - New)`;
+      log(`✅ Project saved: ${result.projectId}${versionMsg}`);
+      
+      // Store project name for report generation
+      window.currentProjectName = result.projectName;
+      
+      btn.textContent = '✓ SAVED';
+      
+      setTimeout(() => {
+        const msg = result.isUpdate 
+          ? `Project updated!\n\nID: ${result.projectId}\nVersion: v${result.version}\nLocation: ${result.displayName}\n\nThis is an update to an existing project.`
+          : `Project saved!\n\nID: ${result.projectId}\nVersion: v${result.version}\nLocation: ${result.displayName}\n\nYou can now load this project anytime.`;
+        alert(msg);
+        btn.textContent = originalText;
+        btn.disabled = false;
+      }, 800);
+    } else {
+      throw new Error(result.error || 'Save failed');
+    }
+  } catch (err) {
+    log(`❌ Save error: ${err.message}`);
+    alert(`Failed to save project: ${err.message}`);
+    btn.textContent = originalText;
+    btn.disabled = false;
+  }
+});
+
+// ============================================================================
+// GENERATE REPORT BUTTON
+// ============================================================================
+document.getElementById('reportBtn')?.addEventListener('click', async function() {
+  const btn = this;
+  const originalText = btn.textContent;
+  
+  try {
+    // Check if project has been saved
+    if (!window.currentProjectName) {
+      alert('⚠️ Please SAVE your project first!\n\nThe report needs a saved project to work with.\n\nClick "💾 SAVE" and then try "📋 GENERATE REPORT" again.');
+      return;
+    }
+    
+    btn.textContent = '⏳ Generating...';
+    btn.disabled = true;
+    
+    log(`📋 Generating report for project: ${window.currentProjectName}`);
+    
+    // Call generate_report_data.php to create projectdetails.json
+    const response = await fetch('./generate_report_data.php', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        projectName: window.currentProjectName
+      })
+    });
+    
+    if (!response.ok) {
+      const errorData = await response.json().catch(() => ({}));
+      throw new Error(errorData.error || `HTTP ${response.status}`);
+    }
+    
+    const result = await response.json();
+    
+    if (result.ok && result.reportUrl) {
+      log(`✅ Report data generated successfully`);
+      btn.textContent = '✓ OPENING...';
+      
+      // Open report in new tab
+      const reportWindow = window.open(result.reportUrl, '_blank');
+      
+      if (!reportWindow) {
+        alert('⚠️ Pop-up blocked!\n\nPlease allow pop-ups for this site to view the report.\n\nReport URL:\n' + result.reportUrl);
+      } else {
+        setTimeout(() => {
+          alert(`📋 Report opened in new tab!\n\nProject: ${result.projectName}\n\nThe report will auto-fill with your project data.\nYou can edit and print from there.`);
+        }, 500);
+      }
+      
+      setTimeout(() => {
+        btn.textContent = originalText;
+        btn.disabled = false;
+      }, 1500);
+    } else {
+      throw new Error(result.error || 'Report generation failed');
+    }
+  } catch (err) {
+    log(`❌ Report generation error: ${err.message}`);
+    alert(`Failed to generate report:\n\n${err.message}\n\nMake sure you've saved your project first!`);
+    btn.textContent = originalText;
+    btn.disabled = false;
+  }
+});
+
+// ============================================================================
+// LOAD PROJECT BUTTON
+// ============================================================================
+document.getElementById('loadProjectBtn').addEventListener('click', async function() {
+  const modal = document.getElementById('loadProjectModal');
+  const projectList = document.getElementById('projectList');
+  
+  try {
+    // Show modal
+    modal.style.display = 'flex';
+    projectList.innerHTML = '<div style="text-align:center;padding:20px;color:var(--muted)">Loading projects...</div>';
+    
+    // Fetch project list
+    const response = await fetch('./list_projects.php');
+    if (!response.ok) {
+      throw new Error(`HTTP ${response.status}`);
+    }
+    
+    const result = await response.json();
+    
+    if (!result.ok) {
+      throw new Error(result.error || 'Failed to load projects');
+    }
+    
+    const projects = result.projects || [];
+    
+    if (projects.length === 0) {
+      projectList.innerHTML = '<div style="text-align:center;padding:20px;color:var(--muted)">No saved projects found.<br><br>Save your current project to see it here.</div>';
+      return;
+    }
+    
+    // Display projects
+    projectList.innerHTML = '';
+    projects.forEach(project => {
+      const projectCard = document.createElement('div');
+      projectCard.style.cssText = 'background:var(--panel);border:1px solid var(--stroke);border-radius:var(--r10);padding:14px;cursor:pointer;transition:all 0.2s';
+      
+      const displayName = project.displayName || project.address || 'Unknown Location';
+      const versionBadge = project.version ? `<span style="background:var(--blue);color:white;padding:2px 8px;border-radius:4px;font-size:10px;font-weight:700;margin-left:8px">v${project.version}</span>` : '';
+      
+      projectCard.innerHTML = `
+        <div style="font-size:14px;font-weight:700;margin-bottom:4px">
+          ${project.id ? `<span style="color:var(--muted);font-size:11px;font-weight:400;">#${project.id}</span> ` : ''}${versionBadge}
+        </div>
+        <div style="font-size:13px;font-weight:600;margin-bottom:6px;color:var(--text)">${displayName}</div>
+        <div style="font-size:11px;color:var(--muted);margin-bottom:6px">
+          Saved: ${new Date(project.savedAt).toLocaleString()}
+        </div>
+        <div style="font-size:11px;color:var(--muted)">
+          ${project.vegetationPlots ? `Plots: ${project.vegetationPlots}` : ''} 
+          ${project.lotArea ? ` | Area: ${Math.round(project.lotArea)} m²` : ''}
+        </div>
+      `;
+      
+      projectCard.addEventListener('mouseenter', () => {
+        projectCard.style.borderColor = 'var(--blue)';
+        projectCard.style.background = 'var(--card)';
+      });
+      
+      projectCard.addEventListener('mouseleave', () => {
+        projectCard.style.borderColor = 'var(--stroke)';
+        projectCard.style.background = 'var(--panel)';
+      });
+      
+      projectCard.addEventListener('click', async () => {
+        await loadProject(project.name);
+        modal.style.display = 'none';
+      });
+      
+      projectList.appendChild(projectCard);
+    });
+    
+  } catch (err) {
+    log(`❌ Load projects error: ${err.message}`);
+    projectList.innerHTML = `<div style="text-align:center;padding:20px;color:var(--red)">Error loading projects:<br>${err.message}</div>`;
+  }
+});
+
+document.getElementById('closeLoadModal').addEventListener('click', function() {
+  document.getElementById('loadProjectModal').style.display = 'none';
+});
+
+// Click outside modal to close
+document.getElementById('loadProjectModal').addEventListener('click', function(e) {
+  if (e.target === this) {
+    this.style.display = 'none';
+  }
+});
+
+async function loadProject(projectName) {
+  try {
+    log(`📂 Loading project: ${projectName}`);
+    
+    const response = await fetch(`./load_project.php?name=${encodeURIComponent(projectName)}`);
+    
+    // Log the response status
+    log(`Response status: ${response.status} ${response.statusText}`);
+    
+    if (!response.ok) {
+      // Try to get error details from response
+      let errorMsg = `HTTP ${response.status}`;
+      try {
+        const errorData = await response.json();
+        if (errorData.error) {
+          errorMsg = errorData.error;
+        }
+        log(`Error details: ${JSON.stringify(errorData)}`);
+      } catch (e) {
+        // Response wasn't JSON
+        const text = await response.text();
+        log(`Error response: ${text.substring(0, 200)}`);
+      }
+      throw new Error(errorMsg);
+    }
+    
+    const result = await response.json();
+    
+    if (!result.ok) {
+      throw new Error(result.error || 'Failed to load project');
+    }
+    
+    const manifest = result.manifest;
+    
+    // Restore address and coordinates
+    if (manifest.address) {
+      addrText.textContent = manifest.address;
+    }
+    
+    if (manifest.coordinates) {
+      if (document.getElementById('lat')) {
+        document.getElementById('lat').value = manifest.coordinates.lat;
+      }
+      if (document.getElementById('lng')) {
+        document.getElementById('lng').value = manifest.coordinates.lng;
+      }
+      map.setView([manifest.coordinates.lat, manifest.coordinates.lng], 17);
+    }
+    
+    // Restore lot
+    if (manifest.lot) {
+      log(`📐 Restoring lot with ${manifest.lot.coordinateCount || '?'} coordinate points...`);
+      groups.lot.clearLayers();
+      groups.mask.clearLayers();
+      
+      // Main lot boundary (blue dashed)
+      const lotLayer = L.geoJSON(manifest.lot.geometry, {
+        style: { color: '#1d4ed8', weight: 3, fill: false, dashArray: '8,8' }
+      });
+      lotLayer.addTo(groups.lot);
+      
+      // Store in state
+      mainLotFeature = { type: 'Feature', geometry: manifest.lot.geometry, properties: manifest.lot.properties || {} };
+      
+      // Verify geometry was restored completely
+      let restoredCoordinates = 0;
+      if (mainLotFeature.geometry.type === 'Polygon') {
+        restoredCoordinates = mainLotFeature.geometry.coordinates[0].length;
+      } else if (mainLotFeature.geometry.type === 'MultiPolygon') {
+        mainLotFeature.geometry.coordinates.forEach(polygon => {
+          restoredCoordinates += polygon[0].length;
+        });
+      }
+      log(`✅ Lot restored: ${restoredCoordinates} coordinate points (${manifest.lot.area?.toFixed(1) || '?'} m²)`);
+      
+      // Create 150m buffer FROM LOT EDGE (not center!) - CRITICAL FIX
+      global150m = turf.buffer(mainLotFeature, 150, { units: 'meters' });
+      
+      // Dark mask OUTSIDE 150m (using turf.mask - same as original)
+      L.geoJSON(turf.mask(global150m), { 
+        style: { fillColor: '#000', fillOpacity: 0.35, weight: 0, interactive: false } 
+      }).addTo(groups.mask);
+      
+      // 150m circle (RED DASHED - same as original)
+      const r150 = L.geoJSON(global150m, { 
+        style: { color: '#ee5253', weight: 2, dashArray: '5, 8', fillOpacity: 0 } 
+      }).addTo(groups.lot);
+      
+      setStatus('lot', 'success');
+    }
+    
+    // Restore neighbor lots
+    if (manifest.neighbors && manifest.neighbors.length > 0) {
+      log(`🏘️ Restoring ${manifest.neighbors.length} neighbor lots...`);
+      groups.neighbors.clearLayers();
+      
+      neighborFeatures = manifest.neighbors;
+      
+      // Add each neighbor to the map
+      const neighborLayer = L.geoJSON(manifest.neighbors, {
+        style: {
+          color: '#94a3b8',
+          weight: 1,
+          fillColor: '#475569',
+          fillOpacity: 0.1
+        },
+        onEachFeature: (f, layer) => attachLotHoverEvents(f, layer, false)
+      }).addTo(groups.neighbors);
+      
+      // Ensure the layer group is on the map
+      if (!map.hasLayer(groups.neighbors)) {
+        groups.neighbors.addTo(map);
+        log('🏘️ Added neighbors layer group to map');
+      }
+      
+      // Log details
+      const layerCount = groups.neighbors.getLayers().length;
+      log(`✅ ${manifest.neighbors.length} neighbor lots restored (${layerCount} layers on map)`);
+      
+      neighborsReady = true;
+      setStatus('neighbors', 'success');
+    } else {
+      log('⚠️ No neighbor lots in saved data');
+    }
+    
+    // Ensure CADASTRE layer is visible
+    if (!cadastreLayer) {
+      log('📍 Loading cadastre layer...');
+      initCadastreLayer();
+    }
+    
+    // Ensure CONTOUR layer is visible
+    if (!groups.contours.getLayers().length) {
+      log('📏 Loading contour layer...');
+      initContourLayer();
+      groups.contours.addTo(map);
+      setStatus('contours', 'success');
+    }
+    
+    // Load roads for this location
+    if (manifest.coordinates) {
+      if (manifest.roadParcels && manifest.roadParcels.length > 0) {
+        // Restore saved road parcels
+        log(`🛣️ Restoring ${manifest.roadParcels.length} road parcels...`);
+        groups.roads.clearLayers();
+        roadParcels = manifest.roadParcels;
+        const added = drawRoadParcels(roadParcels);
+        roadsReady = true;
+        setStatus('roads', 'success');
+        log(`✅ ${added} road parcels restored`);
+      } else {
+        // Fallback: load fresh from API
+        log('🛣️ Loading road parcels from API...');
+        loadRoadParcelsAt(manifest.coordinates.lat, manifest.coordinates.lng, 300);
+      }
+    }
+    
+    // Restore ALL raw photos (before filtering)
+    if (manifest.photoAll && manifest.photoAll.length > 0) {
+      log(`📷 Restoring ${manifest.photoAll.length} raw photos...`);
+      photoAll = manifest.photoAll;
+      plotAllPhotos(photoAll);
+      photosReady = true;
+      setStatus('photos', 'success');
+      log(`✅ All photos restored to map (unfiltered)`);
+    } else if (manifest.photos && manifest.photos.photos && manifest.photos.photos.length > 0) {
+      // Fallback for old saves without photoAll - use filtered photos as raw photos
+      log(`📷 Old save format detected - using filtered photos as base`);
+      photoAll = manifest.photos.photos.map(p => ({
+        ref: p.reference || p.imageUrl || '',
+        lat: p.coordinates.lat,
+        lng: p.coordinates.lng
+      }));
+      plotAllPhotos(photoAll);
+      photosReady = true;
+      setStatus('photos', 'success');
+    }
+    
+    // Restore vegetation plots
+    if (manifest.vegetation && manifest.vegetation.plots) {
+      log(`🌲 Restoring ${manifest.vegetation.plots.length} vegetation plots...`);
+      groups.vblocks.clearLayers();
+      groups.plotLabels.clearLayers();
+      
+      const features = manifest.vegetation.plots.map(plot => ({
+        type: 'Feature',
+        geometry: plot.geometry,
+        properties: { plotNumber: plot.plotNumber, classification: plot.classification }
+      }));
+      
+      const vegGeo = { type: 'FeatureCollection', features };
+      
+      // Count total coordinates restored
+      const totalCoordinates = features.reduce((sum, f) => {
+        if (f.geometry.type === 'Polygon') {
+          return sum + f.geometry.coordinates[0].length;
+        } else if (f.geometry.type === 'MultiPolygon') {
+          return sum + f.geometry.coordinates.reduce((s, p) => s + p[0].length, 0);
+        }
+        return sum;
+      }, 0);
+      
+      log(`✅ Vegetation plots restored: ${features.length} plots with ${totalCoordinates} total coordinate points`);
+      
+      L.geoJSON(vegGeo, {
+        style: { color: '#4ade80', weight: 2, fillColor: '#1b4332', fillOpacity: 0.45 }
+      }).addTo(groups.vblocks);
+      
+      // Regenerate labels
+      const lotCenter = mainLotFeature ? turf.centroid(mainLotFeature) : null;
+      const lotCenterLatLng = lotCenter ? L.latLng(lotCenter.geometry.coordinates[1], lotCenter.geometry.coordinates[0]) : null;
+      
+      if (lotCenterLatLng && global150m) {
+        createPlotLabels(vegGeo, lotCenterLatLng, global150m);
+      }
+      
+      lastVegGeo = vegGeo;
+      setStatus('vblocks', 'success');
+      setStatus('plotLabels', 'success');
+      
+      // NOW filter photos to vegetation (this will number them and draw arrows)
+      if (photoAll.length > 0) {
+        log('📌 Filtering photos to vegetation plots...');
+        filterPhotosToVegetation(vegGeo);
+      }
+    }
+    
+    // Remove old photo restoration code (replaced by photoAll restoration above)
+    // Photos are now filtered dynamically based on vegetation
+    
+    // Restore settings
+    if (manifest.settings) {
+      try {
+        if (document.getElementById('minLotArea')) {
+          document.getElementById('minLotArea').value = manifest.settings.minLotArea || 1200;
+        }
+        if (document.getElementById('minVegPlotArea')) {
+          document.getElementById('minVegPlotArea').value = manifest.settings.minVegPlotArea || 50;
+        }
+        if (document.getElementById('mergeDistM')) {
+          document.getElementById('mergeDistM').value = manifest.settings.mergeDistM || 1.5;
+        }
+        const sensValue = manifest.settings.vegSensitivity || 18;
+        if (document.getElementById('sensSlider')) {
+          document.getElementById('sensSlider').value = sensValue;
+        }
+        if (document.getElementById('sensVal')) {
+          document.getElementById('sensVal').textContent = `VEG SENSITIVITY (GLI): ${sensValue}`;
+        }
+        if (document.getElementById('photoMaxDistM')) {
+          document.getElementById('photoMaxDistM').value = manifest.settings.photoMaxDistM || 20;
+        }
+        if (document.getElementById('photoSearchRM')) {
+          document.getElementById('photoSearchRM').value = manifest.settings.photoSearchRM || 150;
+        }
+      } catch (err) {
+        log(`⚠️ Some settings could not be restored: ${err.message}`);
+      }
+    }
+    
+    // Fit map to 150m buffer (same as original BAL audit)
+    if (global150m) {
+      const r150Layer = L.geoJSON(global150m);
+      map.fitBounds(r150Layer.getBounds(), { padding: [50, 50] });
+    }
+    
+    log(`✅ Project loaded successfully: ${manifest.address}`);
+    
+    // Store project name for report generation
+    window.currentProjectName = projectName;
+    
+    setTimeout(() => {
+      const photoCount = manifest.photoAll ? manifest.photoAll.length : 0;
+      const filteredCount = manifest.photos?.displayedPhotos || 0;
+      const neighborCount = manifest.neighbors ? manifest.neighbors.length : 0;
+      alert(
+        `Project loaded!\n\n` +
+        `Address: ${manifest.address}\n` +
+        `Plots: ${manifest.vegetation?.totalPlots || 0}\n` +
+        `Photos: ${filteredCount} displayed (${photoCount} total)\n` +
+        `Neighbors: ${neighborCount} lots\n\n` +
+        `150m buffer from lot edge restored.\n` +
+        `All data restored and photos dynamically connected to vegetation plots.`
+      );
+    }, 500);
+    
+  } catch (err) {
+    log(`❌ Load project error: ${err.message}`);
+    alert(`Failed to load project: ${err.message}`);
+  }
+}
+
