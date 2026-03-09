@@ -1404,7 +1404,15 @@ document.getElementById('traceBtn').onclick = async () => {
   const mergeDistM = getMergeDistM();
   const minLotAreaM2 = getMinLotAreaM2();
 
-  const payload = vegLayer.exportViewportMask(map, { minAreaM2: minVegPlotAreaM2 });
+  const editStats = (typeof getManualVegEditStats === 'function')
+    ? getManualVegEditStats()
+    : { addStrokeCount: 0, eraseStrokeCount: 0 };
+  const hasEdits = (typeof hasManualVegEdits === 'function') ? hasManualVegEdits() : false;
+
+  // Keep tiny painted bridge segments for hulling when manual edits are present.
+  // Final min-area filtering still runs later in vector space.
+  const exportMinAreaM2 = hasEdits ? 1 : minVegPlotAreaM2;
+  const payload = vegLayer.exportViewportMask(map, { minAreaM2: exportMinAreaM2 });
 
   try {
     const res = await fetch('hull_worker.php', {
@@ -1422,6 +1430,9 @@ document.getElementById('traceBtn').onclick = async () => {
     }
 
     log(`🧪 Settings: merge=${mergeDistM}m, minLot=${Math.round(minLotAreaM2)}m², minVeg=${Math.round(minVegPlotAreaM2)}m²`);
+    if (hasEdits) {
+      log(`🖍 Manual veg edits active: add=${editStats.addStrokeCount}, erase=${editStats.eraseStrokeCount} (export minArea set to 1m² for hull extraction).`);
+    }
 
     let outGeo = geo;
     outGeo = mergeNearbyVegetation(outGeo, mergeDistM);
