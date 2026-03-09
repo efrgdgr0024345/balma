@@ -337,6 +337,126 @@ function initContourLayer() {
 // Auto-labels vegetation plots with Class A Forest designation and slope info
 // ============================================================================
 
+const PLOT_VEGETATION_CLASSES = [
+  'Class A Forest',
+  'Class B Woodland',
+  'Class C Shrubland',
+  'Class D Scrub',
+  'Class E Mallee/Mulga',
+  'Class G Grassland',
+  'Exclusion 2.2.3.2 A'
+];
+
+const BAL_DISTANCE_TABLE = {
+  'Class A Forest': {
+    'Upslope/0 Degrees':    [[10, 'BAL-FZ'], [16, 'BAL-40'], [24, 'BAL-29'], [32, 'BAL-19'], [49, 'BAL-12.5']],
+    'Downslope/5 Degrees':  [[16, 'BAL-FZ'], [20, 'BAL-40'], [29, 'BAL-29'], [38, 'BAL-19'], [57, 'BAL-12.5']],
+    'Downslope/10 Degrees': [[20, 'BAL-FZ'], [25, 'BAL-40'], [36, 'BAL-29'], [47, 'BAL-19'], [70, 'BAL-12.5']],
+    'Downslope/15 Degrees': [[25, 'BAL-FZ'], [31, 'BAL-40'], [44, 'BAL-29'], [57, 'BAL-19'], [84, 'BAL-12.5']],
+    'Downslope/20 Degrees': [[31, 'BAL-FZ'], [37, 'BAL-40'], [52, 'BAL-29'], [68, 'BAL-19'], [100, 'BAL-12.5']]
+  }
+};
+
+function calculateBalForPlot(classification, slope, distanceM) {
+  if (!classification || String(classification).toLowerCase().includes('exclusion')) return 'BAL-LOW';
+  const byClass = BAL_DISTANCE_TABLE[classification] || BAL_DISTANCE_TABLE['Class A Forest'];
+  const rows = byClass?.[slope] || byClass?.['Upslope/0 Degrees'];
+  if (!rows || !Number.isFinite(distanceM)) return 'BAL-LOW';
+  for (const [maxDist, bal] of rows) {
+    if (distanceM <= maxDist) return bal;
+  }
+  return 'BAL-LOW';
+}
+
+function ensurePlotEditorModal() {
+  if (document.getElementById('plotEditorModal')) return;
+  const wrap = document.createElement('div');
+  wrap.id = 'plotEditorModal';
+  wrap.className = 'plot-editor-modal';
+  wrap.innerHTML = `
+    <div class="plot-editor-panel">
+      <div class="plot-editor-head">
+        <strong id="plotEditorTitle">Edit Plot</strong>
+        <button type="button" id="plotEditorClose">✕</button>
+      </div>
+      <label>Vegetation Class
+        <select id="plotEditorClass"></select>
+      </label>
+      <label>Slope
+        <select id="plotEditorSlope">
+          <option>Upslope/0 Degrees</option>
+          <option>Downslope/5 Degrees</option>
+          <option>Downslope/10 Degrees</option>
+          <option>Downslope/15 Degrees</option>
+          <option>Downslope/20 Degrees</option>
+        </select>
+      </label>
+      <label>Separation Distance (m)
+        <input id="plotEditorDistance" type="number" min="0" step="1" />
+      </label>
+      <div class="plot-editor-bal">BAL Rating: <span id="plotEditorBal">BAL-LOW</span></div>
+    </div>`;
+  document.body.appendChild(wrap);
+
+  const clsSel = wrap.querySelector('#plotEditorClass');
+  PLOT_VEGETATION_CLASSES.forEach(c => {
+    const opt = document.createElement('option');
+    opt.value = c;
+    opt.textContent = c;
+    clsSel.appendChild(opt);
+  });
+
+  wrap.querySelector('#plotEditorClose').onclick = () => wrap.classList.remove('open');
+  wrap.addEventListener('click', (e) => {
+    if (e.target === wrap) wrap.classList.remove('open');
+  });
+}
+
+function bindPlotEditor(plot, onChange) {
+  ensurePlotEditorModal();
+  const modal = document.getElementById('plotEditorModal');
+  const title = modal.querySelector('#plotEditorTitle');
+  const cls = modal.querySelector('#plotEditorClass');
+  const slope = modal.querySelector('#plotEditorSlope');
+  const dist = modal.querySelector('#plotEditorDistance');
+  const bal = modal.querySelector('#plotEditorBal');
+
+  title.textContent = `Edit Plot ${plot.number}`;
+  cls.value = plot.feature.properties.classification || 'Class A Forest';
+  slope.value = plot.feature.properties.slope || 'Upslope/0 Degrees';
+  dist.value = Number.isFinite(plot.feature.properties.distanceM) ? plot.feature.properties.distanceM : '';
+
+  const sync = () => {
+    const nextDistance = Number(dist.value);
+    const nextBal = calculateBalForPlot(cls.value, slope.value, nextDistance);
+    bal.textContent = nextBal;
+    onChange({
+      classification: cls.value,
+      slope: slope.value,
+      distanceM: Number.isFinite(nextDistance) ? nextDistance : null,
+      balRating: nextBal
+    });
+  };
+
+  cls.onchange = sync;
+  slope.onchange = sync;
+  dist.oninput = sync;
+  sync();
+  modal.classList.add('open');
+}
+
+function renderPlotLabelHTML(plotNum, classification, slope, balRating) {
+  const slopeClass = String(slope || '').toLowerCase().includes('up') ? 'upslope' : 'downslope';
+  const slopeLine = slope ? `<div class="plot-label-slope ${slopeClass}">${slope}</div>` : '';
+  return `
+    <div class="plot-label-box" data-plot="${plotNum}" title="Drag to move. Double-click to edit.">
+      <div class="plot-label-number">Plot ${plotNum}</div>
+      <div class="plot-label-class">${classification || 'Class A Forest'}</div>
+      ${slopeLine}
+      <div class="plot-label-bal">${balRating || 'BAL-LOW'}</div>
+    </div>`;
+}
+
 function createPlotLabels(vegGeoJSON, lotCenterLatLng, circle150mBounds) {
   groups.plotLabels.clearLayers();
   
@@ -442,45 +562,22 @@ function createPlotLabels(vegGeoJSON, lotCenterLatLng, circle150mBounds) {
   }
   
   // Draw labels and connecting lines
-  for (const { plot, labelLatLng, nearestLatLng } of labelPositions) {
-    // Draw thicker line from label to plot centroid
-    L.polyline([labelLatLng, plot.centroidLatLng], {
-      color: '#ffffff',
-      weight: 2.5,
-      opacity: 0.8,
-      dashArray: '3,6',
-      className: 'plot-label-line'
-    }).addTo(groups.plotLabels);
+  for (const { plot, labelLatLng } of labelPositions) {
     
     // Create label content - different text based on distance from site
-    let labelHTML;
     let classification, slope;
     
     if (plot.distanceM > 100) {
       // Plot is >100m from site - show exclusion
       classification = 'Exclusion 2.2.3.2 A';
       slope = null;
-      labelHTML = `
-        <div class="plot-label-box" data-plot="${plot.number}">
-          <div class="plot-label-number">Plot ${plot.number}</div>
-          <div class="plot-label-class" contenteditable="true">${classification}</div>
-        </div>
-      `;
     } else {
       // Plot is <=100m from site - show normal classification
       classification = 'Class A Forest';
       const slopeText = plot.isUpslope ? 'Upslope/0 Degrees' : 'Downslope/5 Degrees';
-      const slopeClass = plot.isUpslope ? 'upslope' : 'downslope';
       slope = slopeText;
-      
-      labelHTML = `
-        <div class="plot-label-box" data-plot="${plot.number}">
-          <div class="plot-label-number">Plot ${plot.number}</div>
-          <div class="plot-label-class" contenteditable="true">${classification}</div>
-          <div class="plot-label-slope ${slopeClass}" contenteditable="true">${slopeText}</div>
-        </div>
-      `;
     }
+    const balRating = calculateBalForPlot(classification, slope || 'Upslope/0 Degrees', Math.round(plot.distanceM));
     
     // Store label data in feature properties
     // CRITICAL: Use spread operator to create NEW properties object (avoid reference sharing!)
@@ -489,7 +586,8 @@ function createPlotLabels(vegGeoJSON, lotCenterLatLng, circle150mBounds) {
       plotNumber: plot.number,
       classification: classification,
       slope: slope,
-      distanceM: Math.round(plot.distanceM)
+      distanceM: Math.round(plot.distanceM),
+      balRating
     };
     
     console.log(`✓ Plot ${plot.number}: Set plotNumber on feature (ref check: ${plot.feature.properties.plotNumber})`);
@@ -498,13 +596,40 @@ function createPlotLabels(vegGeoJSON, lotCenterLatLng, circle150mBounds) {
     const labelMarker = L.marker(labelLatLng, {
       icon: L.divIcon({
         className: 'plot-label-marker',
-        html: labelHTML,
+        html: renderPlotLabelHTML(plot.number, classification, slope, balRating),
         iconSize: [140, 70],
         iconAnchor: [70, 35]
       }),
-      interactive: false
+      interactive: true,
+      draggable: true,
+      autoPan: false
+    });
+
+    labelMarker.on('drag', () => {
+      line.setLatLngs([labelMarker.getLatLng(), plot.centroidLatLng]);
+    });
+
+    labelMarker.on('dblclick', (e) => {
+      L.DomEvent.stopPropagation(e);
+      bindPlotEditor(plot, (changes) => {
+        plot.feature.properties = { ...plot.feature.properties, ...changes };
+        labelMarker.setIcon(L.divIcon({
+          className: 'plot-label-marker',
+          html: renderPlotLabelHTML(plot.number, changes.classification, changes.slope, changes.balRating),
+          iconSize: [140, 70],
+          iconAnchor: [70, 35]
+        }));
+      });
     });
     
+    const line = L.polyline([labelLatLng, plot.centroidLatLng], {
+      color: '#ffffff',
+      weight: 2.5,
+      opacity: 0.8,
+      dashArray: '3,6',
+      className: 'plot-label-line'
+    }).addTo(groups.plotLabels);
+
     labelMarker.addTo(groups.plotLabels);
   }
   
