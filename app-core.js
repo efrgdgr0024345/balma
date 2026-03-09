@@ -325,13 +325,6 @@ function getManualVegEditStats() {
   };
 }
 
-function getManualVegEditStrokes() {
-  return {
-    add: vegAddStrokes.slice(),
-    erase: vegEraseStrokes.slice()
-  };
-}
-
 function updateVegEditStatus() {
   const el = document.getElementById('vegEditStatus');
   if (!el) return;
