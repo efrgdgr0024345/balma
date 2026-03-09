@@ -318,6 +318,13 @@ function hasManualVegEdits() {
   return vegAddStrokes.length > 0 || vegEraseStrokes.length > 0;
 }
 
+function getManualVegEditStats() {
+  return {
+    addStrokeCount: vegAddStrokes.length,
+    eraseStrokeCount: vegEraseStrokes.length
+  };
+}
+
 function updateVegEditStatus() {
   const el = document.getElementById('vegEditStatus');
   if (!el) return;
