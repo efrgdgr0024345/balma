@@ -274,6 +274,7 @@ function attachPhotoMarker(marker, meta, photoNumber) {
         const currentlyIncluded = liveMeta.includedInReport !== false;
         liveMeta.includedInReport = !currentlyIncluded;
         photoMarkerMeta.set(marker, liveMeta);
+        refreshPhotoMarkerStyles();
         marker.closePopup();
         marker.fire('click');
       });
@@ -325,6 +326,45 @@ function attachPhotoMarker(marker, meta, photoNumber) {
   });
 }
 
+function getPlotSelectionRank(meta, includedByPlot) {
+  if (!meta?.plotNumber || meta?.includedInReport === false) return null;
+  const plotKey = String(meta.plotNumber);
+  const selected = (includedByPlot[plotKey] || []).slice().sort((a, b) => (a.photoNumber || 0) - (b.photoNumber || 0));
+  const idx = selected.findIndex(item => item.ref === meta.ref);
+  return idx >= 0 ? (idx + 1) : null;
+}
+
+function refreshPhotoMarkerStyles() {
+  const includedByPlot = {};
+
+  groups.photos.eachLayer(marker => {
+    const meta = photoMarkerMeta.get(marker);
+    if (!meta?.plotNumber || meta.includedInReport === false) return;
+    const key = String(meta.plotNumber);
+    if (!includedByPlot[key]) includedByPlot[key] = [];
+    includedByPlot[key].push(meta);
+  });
+
+  groups.photos.eachLayer(marker => {
+    const meta = photoMarkerMeta.get(marker);
+    if (!meta?.photoNumber || typeof marker.setIcon !== 'function') return;
+
+    const isIncluded = meta.includedInReport !== false;
+    const rank = getPlotSelectionRank(meta, includedByPlot);
+    const isPrimary = isIncluded && rank !== null && rank <= 3;
+
+    const extraClass = isIncluded ? (isPrimary ? 'is-included is-primary' : 'is-included') : 'is-excluded';
+    const displayNumber = isPrimary ? rank : meta.photoNumber;
+
+    marker.setIcon(L.divIcon({
+      className: '',
+      html: `<div class="photo-marker-label ${extraClass}" title="Photo #${meta.photoNumber}">${displayNumber}</div>`,
+      iconSize: [24, 24],
+      iconAnchor: [12, 12]
+    }));
+  });
+}
+
 function applyPhotoSelectionByPlot() {
   const byPlot = {};
   groups.photos.eachLayer(m => {
@@ -336,7 +376,7 @@ function applyPhotoSelectionByPlot() {
   });
 
   Object.keys(byPlot).forEach(plotNum => {
-    const arr = byPlot[plotNum].slice().sort((a, b) => (a.lng - b.lng));
+    const arr = byPlot[plotNum].slice().sort((a, b) => (a.photoNumber || 0) - (b.photoNumber || 0));
     if (arr.length <= 3) {
       arr.forEach(m => { m.includedInReport = true; });
       return;
@@ -350,6 +390,8 @@ function applyPhotoSelectionByPlot() {
       m.includedInReport = keepRefs.has(m.ref);
     });
   });
+
+  refreshPhotoMarkerStyles();
 }
 
 function plotAllPhotos(results) {
