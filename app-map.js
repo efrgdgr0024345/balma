@@ -251,6 +251,18 @@ const groups = {
 // Initialize crosshair tracking now that map exists
 initCrosshairTracking();
 
+// Initialize manual vegetation edit overlay (if present on this page).
+if (document.getElementById('vegEditCanvas') && typeof initVegEditOverlay === 'function') {
+  initVegEditOverlay();
+}
+
+// Ensure Leaflet recalculates viewport once layout is fully painted.
+window.addEventListener('load', () => {
+  setTimeout(() => {
+    try { map.invalidateSize(true); } catch {}
+  }, 0);
+});
+
 // ============================================================================
 // CADASTRE LAYER INITIALIZATION
 // ============================================================================
