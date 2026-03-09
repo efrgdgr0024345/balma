@@ -258,6 +258,7 @@ function attachPhotoMarker(marker, meta, photoNumber) {
         <div style="font-size:12px;opacity:.9;margin-bottom:8px">
           <b>Plot:</b> ${plotNum} &nbsp; • &nbsp; <b>Heading:</b> ${Math.round(heading)}° &nbsp; • &nbsp; <b>Edge Distance:</b> ${distM==null?'—':fmtM(distM)}
         </div>
+        <button type="button" data-photo-toggle="${num}" style="margin:0 0 8px 0;padding:6px 8px;border-radius:6px;border:1px solid #1f2937;background:${m.includedInReport === false ? '#7f1d1d' : '#064e3b'};color:#fff;font-weight:700;cursor:pointer;width:100%">${m.includedInReport === false ? 'Include in report' : 'Exclude from report'}</button>
         <img src="${imgUrl}" style="width:100%;border-radius:10px;border:1px solid rgba(255,255,255,.12)" />
         <div style="font-size:10px;opacity:.65;margin-top:6px;word-break:break-all">
           Reference: ${ref}
@@ -265,6 +266,18 @@ function attachPhotoMarker(marker, meta, photoNumber) {
       </div>
     `;
     marker.bindPopup(html, { maxWidth: 420 }).openPopup();
+    marker.once('popupopen', () => {
+      const btn = marker.getPopup()?.getElement()?.querySelector(`[data-photo-toggle="${num}"]`);
+      if (!btn) return;
+      btn.addEventListener('click', () => {
+        const liveMeta = photoMarkerMeta.get(marker) || {};
+        const currentlyIncluded = liveMeta.includedInReport !== false;
+        liveMeta.includedInReport = !currentlyIncluded;
+        photoMarkerMeta.set(marker, liveMeta);
+        marker.closePopup();
+        marker.fire('click');
+      });
+    });
   });
 
   marker.on('mouseover', (e) => {
@@ -309,6 +322,33 @@ function attachPhotoMarker(marker, meta, photoNumber) {
 
   marker.on('mouseout', () => {
     photoHoverPreview.style.display = 'none';
+  });
+}
+
+function applyPhotoSelectionByPlot() {
+  const byPlot = {};
+  groups.photos.eachLayer(m => {
+    const meta = photoMarkerMeta.get(m);
+    if (!meta?.plotNumber) return;
+    const key = String(meta.plotNumber);
+    if (!byPlot[key]) byPlot[key] = [];
+    byPlot[key].push(meta);
+  });
+
+  Object.keys(byPlot).forEach(plotNum => {
+    const arr = byPlot[plotNum].slice().sort((a, b) => (a.lng - b.lng));
+    if (arr.length <= 3) {
+      arr.forEach(m => { m.includedInReport = true; });
+      return;
+    }
+
+    const left = arr[0];
+    const right = arr[arr.length - 1];
+    const mid = arr[Math.floor((arr.length - 1) / 2)];
+    const keepRefs = new Set([left.ref, right.ref, mid.ref]);
+    arr.forEach(m => {
+      m.includedInReport = keepRefs.has(m.ref);
+    });
   });
 }
 
@@ -770,6 +810,8 @@ function filterPhotosToVegetation(vegGeo) {
   // NEW: Save this correct mapping globally for use during save
   window.correctPhotosByPlot = plotGroups;
   console.log('✅ Saved correct photo-to-plot mapping to window.correctPhotosByPlot');
+
+  applyPhotoSelectionByPlot();
   
   console.log('═══════════════════════════════════════');
   console.log('');
@@ -1054,8 +1096,13 @@ function collectPhotoData() {
       coordinates: { lat: meta.lat, lng: meta.lng },
       heading: meta.heading || 0,
       distanceToVegetation: Math.round(meta.distM || 0),
-      plotNumber: meta.plotNumber || null
+      plotNumber: meta.plotNumber || null,
+      includedInReport: meta.includedInReport !== false
     };
+
+    if (photoData.includedInReport === false) {
+      return;
+    }
     
     console.log(`📷 Photo ${photoData.photoNumber} (ref: ${photoData.reference.substring(0,10)}...) → Plot ${photoData.plotNumber}`);
     
@@ -2180,4 +2227,3 @@ async function loadProject(projectName) {
     alert(`Failed to load project: ${err.message}`);
   }
 }
-
