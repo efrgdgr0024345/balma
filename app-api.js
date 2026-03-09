@@ -1599,6 +1599,12 @@ document.getElementById('traceBtn').onclick = async () => {
 
     filterPhotosToVegetation(outGeo);
 
+    if (typeof clearVegEdits === 'function') {
+      clearVegEdits({ silent: true });
+      if (typeof setVegEditMode === 'function') setVegEditMode('off');
+      log('🧽 Manual vegetation edit overlays cleared after risk block calculation.');
+    }
+
   } catch (e) {
     setStatus('vblocks', 'error');
     log(`❌ hull_worker.php failed: ${e?.message || e}`);

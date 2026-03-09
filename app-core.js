@@ -56,6 +56,8 @@ let vegEditCursor = null;
 let vegEditIsDrawing = false;
 let vegEditIsInited = false;
 let vegEditMapInteractionsLocked = false;
+const VEG_EDIT_OVERLAY_ALPHA_DEFAULT = 0.3;
+const VEG_EDIT_PREVIEW_ALPHA_BOOST = 1.25;
 
 // ============================================================================
 // UTILITY FUNCTIONS
@@ -325,6 +327,20 @@ function getManualVegEditStats() {
   };
 }
 
+function getVegOverlayOpacity() {
+  const slider = document.getElementById('vegOverlayOpacity');
+  const parsed = Number.parseFloat(slider?.value);
+  if (Number.isFinite(parsed)) return Math.min(0.8, Math.max(0.1, parsed / 100));
+  return VEG_EDIT_OVERLAY_ALPHA_DEFAULT;
+}
+
+function updateVegOverlayOpacityLabel() {
+  const label = document.getElementById('vegOverlayOpacityLabel');
+  if (!label) return;
+  const percent = Math.round(getVegOverlayOpacity() * 100);
+  label.textContent = `OVERLAY OPACITY: ${percent}%`;
+}
+
 function updateVegEditStatus() {
   const el = document.getElementById('vegEditStatus');
   if (!el) return;
@@ -524,26 +540,29 @@ function redrawVegEditCanvas() {
   const rect = vegEditCanvas.getBoundingClientRect();
   vegEditCtx.clearRect(0, 0, rect.width, rect.height);
 
+  const overlayAlpha = getVegOverlayOpacity();
+
   for (const stroke of vegAddStrokes) {
     drawStrokeToContext(vegEditCtx, stroke, {
-      strokeStyle: 'rgba(239, 68, 68, 0.92)',
-      fillStyle: 'rgba(239, 68, 68, 0.92)',
-      alpha: 1
+      strokeStyle: 'rgba(239, 68, 68, 1)',
+      fillStyle: 'rgba(239, 68, 68, 1)',
+      alpha: overlayAlpha
     });
   }
 
   for (const stroke of vegEraseStrokes) {
     drawStrokeToContext(vegEditCtx, stroke, {
-      strokeStyle: 'rgba(96, 165, 250, 0.88)',
-      fillStyle: 'rgba(96, 165, 250, 0.88)',
-      alpha: 1
+      strokeStyle: 'rgba(96, 165, 250, 1)',
+      fillStyle: 'rgba(96, 165, 250, 1)',
+      alpha: overlayAlpha
     });
   }
 
   if (vegCurrentStroke) {
+    const previewAlpha = Math.min(1, overlayAlpha * VEG_EDIT_PREVIEW_ALPHA_BOOST);
     const previewStyle = vegCurrentStroke.mode === 'erase'
-      ? { strokeStyle: 'rgba(125, 211, 252, 0.95)', fillStyle: 'rgba(125, 211, 252, 0.95)', alpha: 1 }
-      : { strokeStyle: 'rgba(248, 113, 113, 0.98)', fillStyle: 'rgba(248, 113, 113, 0.98)', alpha: 1 };
+      ? { strokeStyle: 'rgba(125, 211, 252, 1)', fillStyle: 'rgba(125, 211, 252, 1)', alpha: previewAlpha }
+      : { strokeStyle: 'rgba(248, 113, 113, 1)', fillStyle: 'rgba(248, 113, 113, 1)', alpha: previewAlpha };
     drawStrokeToContext(vegEditCtx, vegCurrentStroke, previewStyle);
   }
 }
@@ -585,9 +604,10 @@ function showVegEditCursor(clientX, clientY) {
   vegEditCursor.style.border = vegEditMode === 'erase'
     ? '2px solid rgba(96,165,250,0.95)'
     : '2px solid rgba(239,68,68,0.95)';
+  const cursorBgAlpha = Math.max(0.04, Math.min(0.25, getVegOverlayOpacity() * 0.35));
   vegEditCursor.style.background = vegEditMode === 'erase'
-    ? 'rgba(96,165,250,0.08)'
-    : 'rgba(239,68,68,0.08)';
+    ? `rgba(96,165,250,${cursorBgAlpha})`
+    : `rgba(239,68,68,${cursorBgAlpha})`;
 }
 
 function hideVegEditCursor() {
@@ -741,6 +761,7 @@ function initVegEditOverlay() {
   const undoBtn = document.getElementById('vegUndoBtn');
   const clearBtn = document.getElementById('vegClearBtn');
   const brushSlider = document.getElementById('vegBrushSize');
+  const overlayOpacitySlider = document.getElementById('vegOverlayOpacity');
 
   if (paintBtn) paintBtn.addEventListener('click', () => {
     setVegEditMode('paint');
@@ -772,7 +793,15 @@ function initVegEditOverlay() {
     });
   }
 
+  if (overlayOpacitySlider) {
+    overlayOpacitySlider.addEventListener('input', () => {
+      updateVegOverlayOpacityLabel();
+      redrawVegEditCanvas();
+    });
+  }
+
   updateVegBrushLabel();
+  updateVegOverlayOpacityLabel();
   updateVegEditButtonsUI();
   updateVegEditStatus();
   redrawVegEditCanvas();
