@@ -349,19 +349,23 @@ function refreshPhotoMarkerStyles() {
     const meta = photoMarkerMeta.get(marker);
     if (!meta?.photoNumber || typeof marker.setIcon !== 'function') return;
 
-    const isIncluded = meta.includedInReport !== false;
-    const rank = getPlotSelectionRank(meta, includedByPlot);
-    const isPrimary = isIncluded && rank !== null && rank <= 3;
+    try {
+      const isIncluded = meta.includedInReport !== false;
+      const rank = getPlotSelectionRank(meta, includedByPlot);
+      const isPrimary = isIncluded && rank !== null && rank <= 3;
 
-    const extraClass = isIncluded ? (isPrimary ? 'is-included is-primary' : 'is-included') : 'is-excluded';
-    const displayNumber = isPrimary ? rank : meta.photoNumber;
+      const extraClass = isIncluded ? (isPrimary ? 'is-included is-primary' : 'is-included') : 'is-excluded';
+      const displayNumber = isPrimary ? rank : meta.photoNumber;
 
-    marker.setIcon(L.divIcon({
-      className: '',
-      html: `<div class="photo-marker-label ${extraClass}" title="Photo #${meta.photoNumber}">${displayNumber}</div>`,
-      iconSize: [24, 24],
-      iconAnchor: [12, 12]
-    }));
+      marker.setIcon(L.divIcon({
+        className: '',
+        html: `<div class="photo-marker-label ${extraClass}" title="Photo #${meta.photoNumber}">${displayNumber}</div>`,
+        iconSize: [24, 24],
+        iconAnchor: [12, 12]
+      }));
+    } catch (e) {
+      console.warn('⚠️ Failed to refresh marker style:', e?.message || e);
+    }
   });
 }
 
