@@ -1409,9 +1409,19 @@ function strokeToBufferedPolygonFeature(stroke) {
 
   const coords = [];
   for (const p of pts) {
-    if (!p || !Number.isFinite(p.x) || !Number.isFinite(p.y)) continue;
-    const ll = map.containerPointToLatLng([p.x, p.y]);
-    coords.push([ll.lng, ll.lat]);
+    if (!p) continue;
+
+    // Prefer persisted geographic coordinates captured at draw-time.
+    if (Number.isFinite(p.lng) && Number.isFinite(p.lat)) {
+      coords.push([p.lng, p.lat]);
+      continue;
+    }
+
+    // Backward compatibility for older saved strokes.
+    if (Number.isFinite(p.x) && Number.isFinite(p.y)) {
+      const ll = map.containerPointToLatLng([p.x, p.y]);
+      coords.push([ll.lng, ll.lat]);
+    }
   }
   if (!coords.length) return null;
 
@@ -1478,6 +1488,33 @@ function applyManualVegEditsToGeo(geoFC) {
 }
 
 
+function clipVegetationTo150mBoundary(geoFC) {
+  if (!geoFC?.features) return geoFC;
+  if (!global150m?.geometry) {
+    log('⚠️ 150m boundary missing; skipping vegetation boundary clip.');
+    return geoFC;
+  }
+
+  const clipped = [];
+  const features = explodeToFeatures(geoFC);
+  let removed = 0;
+
+  for (const f of features) {
+    if (!f?.geometry) continue;
+    try {
+      const inter = turf.intersect(global150m, f);
+      if (inter?.geometry) clipped.push(...explodeToFeatures(inter));
+      else removed++;
+    } catch {
+      clipped.push(f);
+    }
+  }
+
+  log(`📐 150m clip: kept ${clipped.length}/${features.length} (fully outside: ${removed}).`);
+  return turf.featureCollection(clipped);
+}
+
+
 // ============================================================================
 // CALCULATE RISK BLOCKS
 // ============================================================================
@@ -1527,6 +1564,7 @@ document.getElementById('traceBtn').onclick = async () => {
     outGeo = cutRoadsOutOfVegetation(outGeo);
     outGeo = cutSmallLotsOutOfVegetation(outGeo, minLotAreaM2);
     outGeo = applyManualVegEditsToGeo(outGeo);
+    outGeo = clipVegetationTo150mBoundary(outGeo);
     outGeo = filterByMinPolygonArea(outGeo, minVegPlotAreaM2);
 
     groups.vblocks.clearLayers();
