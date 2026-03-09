@@ -764,21 +764,22 @@ function filterPhotosToVegetation(vegGeo) {
     // Get plot number from the nearest line segment (which has plotNumber in properties)
     const nearestPlotNumber = best.nearest?.properties?.plotNumber;
     const sourceLinePlot = best.sourceLine?.properties?.plotNumber;
+    const resolvedPlotNumber = nearestPlotNumber || sourceLinePlot || null;
     
     console.log(`━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━`);
     console.log(`📷 Photo #${photoCounter} (ref: ${meta.ref?.substring(0,10)}...)`);
     console.log(`   Distance to boundary: ${Math.round(best.distM)}m`);
     console.log(`   Source line plot number: ${sourceLinePlot}`);
     console.log(`   Nearest point plot number: ${nearestPlotNumber}`);
-    console.log(`   Assigned to Plot: ${nearestPlotNumber || 'NONE'}`);
+    console.log(`   Assigned to Plot: ${resolvedPlotNumber || 'NONE'}`);
     
-    if (!nearestPlotNumber) {
+    if (!resolvedPlotNumber) {
       console.warn(`   ⚠️ WARNING: No plot number assigned!`);
       console.warn(`   Source line properties:`, best.sourceLine?.properties);
       console.warn(`   Nearest point properties:`, best.nearest?.properties);
     }
     
-    meta.plotNumber = nearestPlotNumber || null;
+    meta.plotNumber = resolvedPlotNumber;
     
     console.log(`   meta.plotNumber set to: ${meta.plotNumber}`);
     console.log(`━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━`);
@@ -786,14 +787,28 @@ function filterPhotosToVegetation(vegGeo) {
     photoMarkerMeta.set(marker, meta);
 
     const ll = L.latLng(meta.lat, meta.lng);
-    const numberedMarker = L.marker(ll, {
-      icon: L.divIcon({
-        className: '',
-        html: `<div class="photo-marker-label">${meta.photoNumber}</div>`,
-        iconSize: [24, 24],
-        iconAnchor: [12, 12]
-      })
-    });
+    let numberedMarker = null;
+
+    try {
+      numberedMarker = L.marker(ll, {
+        icon: L.divIcon({
+          className: '',
+          html: `<div class="photo-marker-label">${meta.photoNumber}</div>`,
+          iconSize: [24, 24],
+          iconAnchor: [12, 12]
+        })
+      });
+    } catch (e) {
+      console.warn('⚠️ Failed to create numbered marker icon, using circle fallback:', e?.message || e);
+      numberedMarker = L.circleMarker(ll, {
+        radius: 7,
+        weight: 2,
+        color: '#ffffff',
+        opacity: 1,
+        fillColor: '#3b82f6',
+        fillOpacity: 0.9
+      });
+    }
 
     photoMarkerMeta.set(numberedMarker, meta);
     attachPhotoMarker(numberedMarker, meta, meta.photoNumber);
