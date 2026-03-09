@@ -318,6 +318,20 @@ function hasManualVegEdits() {
   return vegAddStrokes.length > 0 || vegEraseStrokes.length > 0;
 }
 
+function getManualVegEditStats() {
+  return {
+    addStrokeCount: vegAddStrokes.length,
+    eraseStrokeCount: vegEraseStrokes.length
+  };
+}
+
+function getManualVegEditStrokes() {
+  return {
+    add: vegAddStrokes.slice(),
+    erase: vegEraseStrokes.slice()
+  };
+}
+
 function updateVegEditStatus() {
   const el = document.getElementById('vegEditStatus');
   if (!el) return;

@@ -1391,6 +1391,94 @@ function collectManifestData() {
 
 
 // ============================================================================
+// MANUAL VEGETATION EDIT → PLOT GEOMETRY HELPERS
+// ============================================================================
+function strokeBrushPxToMeters(px) {
+  if (!map || !Number.isFinite(px) || px <= 0) return 0;
+  const size = map.getSize();
+  const cx = size.x / 2;
+  const cy = size.y / 2;
+  const a = map.containerPointToLatLng([cx, cy]);
+  const b = map.containerPointToLatLng([cx + px, cy]);
+  return map.distance(a, b);
+}
+
+function strokeToBufferedPolygonFeature(stroke) {
+  const pts = stroke?.points || [];
+  if (!pts.length) return null;
+
+  const coords = [];
+  for (const p of pts) {
+    if (!p || !Number.isFinite(p.x) || !Number.isFinite(p.y)) continue;
+    const ll = map.containerPointToLatLng([p.x, p.y]);
+    coords.push([ll.lng, ll.lat]);
+  }
+  if (!coords.length) return null;
+
+  const brushPx = Math.max(1, Number(stroke?.size) || getVegBrushSize() || 1);
+  const radiusM = Math.max(0.25, strokeBrushPxToMeters(brushPx / 2));
+
+  try {
+    if (coords.length === 1) {
+      return turf.buffer(turf.point(coords[0]), radiusM, { units: 'meters', steps: 12 });
+    }
+    return turf.buffer(turf.lineString(coords), radiusM, { units: 'meters', steps: 12 });
+  } catch {
+    return null;
+  }
+}
+
+function applyManualVegEditsToGeo(geoFC) {
+  if (!geoFC?.features) return geoFC;
+
+  const edits = (typeof getManualVegEditStrokes === 'function')
+    ? getManualVegEditStrokes()
+    : { add: [], erase: [] };
+
+  const addStrokes = Array.isArray(edits.add) ? edits.add : [];
+  const eraseStrokes = Array.isArray(edits.erase) ? edits.erase : [];
+  if (!addStrokes.length && !eraseStrokes.length) return geoFC;
+
+  let working = explodeToFeatures(geoFC);
+
+  // ADD: append buffered brush geometry as additional vegetation features.
+  for (const stroke of addStrokes) {
+    const f = strokeToBufferedPolygonFeature(stroke);
+    if (f?.geometry) working.push(...explodeToFeatures(f));
+  }
+
+  // ERASE: subtract buffered brush geometry from all vegetation features.
+  if (eraseStrokes.length && working.length) {
+    const eraseFeatures = [];
+    for (const stroke of eraseStrokes) {
+      const ef = strokeToBufferedPolygonFeature(stroke);
+      if (ef?.geometry) eraseFeatures.push(...explodeToFeatures(ef));
+    }
+
+    if (eraseFeatures.length) {
+      let current = working;
+      for (const er of eraseFeatures) {
+        const next = [];
+        for (const vf of current) {
+          try {
+            const diff = turf.difference(vf, er);
+            if (diff?.geometry) next.push(...explodeToFeatures(diff));
+          } catch {
+            next.push(vf);
+          }
+        }
+        current = next;
+        if (!current.length) break;
+      }
+      working = current;
+    }
+  }
+
+  return turf.featureCollection(working);
+}
+
+
+// ============================================================================
 // CALCULATE RISK BLOCKS
 // ============================================================================
 document.getElementById('traceBtn').onclick = async () => {
@@ -1404,7 +1492,15 @@ document.getElementById('traceBtn').onclick = async () => {
   const mergeDistM = getMergeDistM();
   const minLotAreaM2 = getMinLotAreaM2();
 
-  const payload = vegLayer.exportViewportMask(map, { minAreaM2: minVegPlotAreaM2 });
+  const editStats = (typeof getManualVegEditStats === 'function')
+    ? getManualVegEditStats()
+    : { addStrokeCount: 0, eraseStrokeCount: 0 };
+  const hasEdits = (typeof hasManualVegEdits === 'function') ? hasManualVegEdits() : false;
+
+  // Keep tiny painted bridge segments for hulling when manual edits are present.
+  // Final min-area filtering still runs later in vector space.
+  const exportMinAreaM2 = hasEdits ? 1 : minVegPlotAreaM2;
+  const payload = vegLayer.exportViewportMask(map, { minAreaM2: exportMinAreaM2 });
 
   try {
     const res = await fetch('hull_worker.php', {
@@ -1422,11 +1518,15 @@ document.getElementById('traceBtn').onclick = async () => {
     }
 
     log(`🧪 Settings: merge=${mergeDistM}m, minLot=${Math.round(minLotAreaM2)}m², minVeg=${Math.round(minVegPlotAreaM2)}m²`);
+    if (hasEdits) {
+      log(`🖍 Manual veg edits active: add=${editStats.addStrokeCount}, erase=${editStats.eraseStrokeCount} (export minArea set to 1m² for hull extraction).`);
+    }
 
     let outGeo = geo;
     outGeo = mergeNearbyVegetation(outGeo, mergeDistM);
     outGeo = cutRoadsOutOfVegetation(outGeo);
     outGeo = cutSmallLotsOutOfVegetation(outGeo, minLotAreaM2);
+    outGeo = applyManualVegEditsToGeo(outGeo);
     outGeo = filterByMinPolygonArea(outGeo, minVegPlotAreaM2);
 
     groups.vblocks.clearLayers();

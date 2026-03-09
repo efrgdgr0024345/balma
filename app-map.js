@@ -155,6 +155,28 @@ L.VegetationMask = L.TileLayer.extend({
       if (r.right <= mRect.left || r.left >= mRect.right || r.bottom <= mRect.top || r.top >= mRect.bottom) continue;
       ctx.drawImage(t.el, r.left - mRect.left, r.top - mRect.top, r.width, r.height);
     }
+
+    // Apply manual vegetation paint/erase strokes from the edit overlay.
+    if (typeof renderVegEditLayerToCanvas === 'function') {
+      const addCanvas = renderVegEditLayerToCanvas('add', cssW, cssH, dpr);
+      if (addCanvas) {
+        ctx.save();
+        ctx.setTransform(1, 0, 0, 1, 0, 0);
+        ctx.globalCompositeOperation = 'source-over';
+        ctx.drawImage(addCanvas, 0, 0);
+        ctx.restore();
+      }
+
+      const eraseCanvas = renderVegEditLayerToCanvas('erase', cssW, cssH, dpr);
+      if (eraseCanvas) {
+        ctx.save();
+        ctx.setTransform(1, 0, 0, 1, 0, 0);
+        ctx.globalCompositeOperation = 'destination-out';
+        ctx.drawImage(eraseCanvas, 0, 0);
+        ctx.restore();
+      }
+    }
+
     const zoom = map.getZoom(), lat = map.getCenter().lat;
     const metersPerPx = (Math.cos(lat * Math.PI / 180) * 2 * Math.PI * 6378137) / (256 * Math.pow(2, zoom));
     const minPixels = (opts.minAreaM2 || this.options.minAreaM2) / ((metersPerPx * metersPerPx) / (dpr * dpr));
@@ -228,6 +250,18 @@ const groups = {
 
 // Initialize crosshair tracking now that map exists
 initCrosshairTracking();
+
+// Initialize manual vegetation edit overlay (if present on this page).
+if (document.getElementById('vegEditCanvas') && typeof initVegEditOverlay === 'function') {
+  initVegEditOverlay();
+}
+
+// Ensure Leaflet recalculates viewport once layout is fully painted.
+window.addEventListener('load', () => {
+  setTimeout(() => {
+    try { map.invalidateSize(true); } catch {}
+  }, 0);
+});
 
 // ============================================================================
 // CADASTRE LAYER INITIALIZATION
