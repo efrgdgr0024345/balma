@@ -442,7 +442,7 @@ $storageKey = 'as3959_bal_report_v' . APP_VERSION . ($project ? ('__' . $project
             style="border:0"
             loading="lazy"
             referrerpolicy="strict-origin-when-cross-origin"
-            src="/bal/map_only.php?name=<?= h($project) ?>"
+            src="./map_only.php?name=<?= h($project) ?>"
           ></iframe>
 
           <!-- Optional label (safe, can remove later) -->

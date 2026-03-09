@@ -160,9 +160,9 @@ if ($name && !preg_match('/^[a-zA-Z0-9_-]+$/', $name)) {
   <script src="https://unpkg.com/esri-leaflet@3.0.10/dist/esri-leaflet.js"></script>
 
   <!-- Your existing app modules -->
-  <script src="/bal/app-core.js?v=2.0"></script>
-  <script src="/bal/app-map.js?v=2.0"></script>
-  <script src="/bal/app-api.js"></script>
+  <script src="./app-core.js?v=2.1"></script>
+  <script src="./app-map.js?v=2.1"></script>
+  <script src="./app-api.js?v=2.1"></script>
 
   <script>
     (function () {
@@ -207,7 +207,7 @@ if ($name && !preg_match('/^[a-zA-Z0-9_-]+$/', $name)) {
       }
 
       async function fallbackFetchForDebug() {
-        const url = `/bal/load_project.php?name=${encodeURIComponent(name)}`;
+        const url = `./load_project.php?name=${encodeURIComponent(name)}`;
         try {
           const r = await fetch(url, { cache: 'no-store' });
           await r.json();
