@@ -554,7 +554,20 @@ function clientPointToVegCanvasPoint(clientX, clientY) {
   const x = clientX - rect.left;
   const y = clientY - rect.top;
   if (x < 0 || y < 0 || x > rect.width || y > rect.height) return null;
-  return { x, y };
+
+  // Persist geographic coordinates with each brush point so manual edits
+  // remain spatially accurate even after pan/zoom changes before recalculation.
+  let lat = null;
+  let lng = null;
+  if (typeof map !== 'undefined' && map && typeof map.containerPointToLatLng === 'function') {
+    try {
+      const ll = map.containerPointToLatLng([x, y]);
+      lat = ll?.lat;
+      lng = ll?.lng;
+    } catch {}
+  }
+
+  return { x, y, lat, lng };
 }
 
 function showVegEditCursor(clientX, clientY) {
