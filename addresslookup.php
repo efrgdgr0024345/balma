@@ -38,8 +38,9 @@ declare(strict_types=1);
  *   - "Polygon hit" uses MapServer/4 query with spatialRel=Intersects and distance tolerance.
  */
 
-error_reporting(E_ALL);
-ini_set('display_errors', '1');
+// Keep API responses JSON-only in production; route PHP notices/warnings to logs.
+error_reporting(E_ALL & ~E_DEPRECATED & ~E_USER_DEPRECATED);
+ini_set('display_errors', '0');
 
 /* ===================== UTIL ===================== */
 
@@ -355,15 +356,77 @@ if ($normGeo) {
     $bestGeo = $normGeo[0];
 }
 
+// Rescue fallback for sparse areas / strict input params.
+// If both channels are empty, widen search once so UI can still progress.
+$rescueMode = null;
+if (!$bestPoly && !$bestGeo) {
+    $rescuePolyR = max($polyR, 600);
+    $rescueFC = querySLIPLayerGeoJSON($ADDR_LAYER, [
+        'geometry'     => "{$lng},{$lat}",
+        'geometryType' => 'esriGeometryPoint',
+        'distance'     => $rescuePolyR,
+        'units'        => 'esriSRUnit_Meter',
+        'resultRecordCount' => 1500,
+    ], $debug);
+
+    $rescueHits = [];
+    foreach (($rescueFC['features'] ?? []) as $f) {
+        if (!is_array($f)) continue;
+        $g = $f['geometry'] ?? null;
+        $pr = $f['properties'] ?? [];
+        if (!is_array($g) || !is_array($pr)) continue;
+        $c = centroidFast($g);
+        if (!$c) continue;
+        $rescueHits[] = [
+            'distance_m'   => dist_m_approx($lat, $lng, (float)$c['lat'], (float)$c['lng']),
+            'centroid'     => $c,
+            'address_text' => formatFrontageAddress($pr),
+            'properties'   => $pr,
+            'geometry'     => $g,
+        ];
+    }
+    usort($rescueHits, fn($a, $b) => $a['distance_m'] <=> $b['distance_m']);
+    if ($rescueHits) {
+        $bestPoly = $rescueHits[0];
+        $rankedHits = $rescueHits;
+        $rescueMode = 'polygon_nearby_fallback';
+    }
+
+    if (!$bestPoly) {
+        $rescueGeo = slipFindAddressCandidates($lat, $lng, max($geoDist, 600), max($geoMax, 20), $debug);
+        $rescueCands = $rescueGeo['candidates'] ?? [];
+        if (!is_array($rescueCands)) $rescueCands = [];
+
+        $rescueNorm = [];
+        foreach ($rescueCands as $c) {
+            if (!is_array($c)) continue;
+            $loc = $c['location'] ?? null;
+            if (!is_array($loc) || !isset($loc['x'], $loc['y'])) continue;
+            $rescueNorm[] = [
+                'score'      => (float)($c['score'] ?? 0),
+                'address'    => formatCandidateAddress($c),
+                'location'   => ['lng' => (float)$loc['x'], 'lat' => (float)$loc['y']],
+                'attributes' => $c['attributes'] ?? new stdClass(),
+            ];
+        }
+        if ($rescueNorm) {
+            usort($rescueNorm, fn($a, $b) => $b['score'] <=> $a['score']);
+            $normGeo = $rescueNorm;
+            $bestGeo = $rescueNorm[0];
+            $rescueMode = 'geocoder_wide_fallback';
+        }
+    }
+}
+
 // Best overall decision
 $bestOverall = $bestPoly ? [
     'source'  => 'polygon_hit',
     'address' => ($bestPoly['address_text'] ?: '(polygon hit but no address fields)'),
-    'meta'    => ['distance_m' => $bestPoly['distance_m']],
+    'meta'    => array_filter(['distance_m' => $bestPoly['distance_m'], 'mode' => $rescueMode]),
 ] : ($bestGeo ? [
     'source'  => 'geocoder',
     'address' => ($bestGeo['address'] ?: '(geocoder candidate but empty address)'),
-    'meta'    => ['score' => $bestGeo['score']],
+    'meta'    => array_filter(['score' => $bestGeo['score'], 'mode' => $rescueMode]),
 ] : [
     'source'  => 'none',
     'address' => 'No match',

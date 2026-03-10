@@ -10,7 +10,8 @@
 // ============================================================================
 // API CONSTANTS
 // ============================================================================
-const ADDRESSLOOKUP_API = 'https://easyai.com.au/natasha/liveapi/addresslookup.php';
+// Use same-origin endpoint so API behavior matches deployed code in this repo.
+const ADDRESSLOOKUP_API = 'addresslookup.php';
 const ROAD_API_BASE = 'https://easyai.com.au/natasha/liveapi/road.php';
 
 // ============================================================================
@@ -1072,7 +1073,10 @@ function startAuditAt(lat, lng) {
         
         loadPhotosFromLotBoundary(data);
       } else {
-        log('⚠️ LOT EVENT: No geometry in data');
+        log('⚠️ LOT EVENT: No geometry in data. Audit cannot continue to 150m circle/veg until a valid lot is resolved.');
+        setStatus('lot', 'error');
+        setStatus('veg', '');
+        return;
       }
       setStatus('lot', 'success'); 
       setStatus('veg', 'success');
