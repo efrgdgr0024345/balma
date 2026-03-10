@@ -521,6 +521,20 @@ input[type="range"]{
   box-shadow: 0 6px 18px rgba(0,0,0,.55);
 }
 
+.photo-marker-label.is-included.is-primary {
+  background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%);
+  border-color: #ffffff;
+}
+.photo-marker-label.is-included {
+  background: linear-gradient(135deg, #60a5fa 0%, #3b82f6 100%);
+  border-color: rgba(255,255,255,.95);
+}
+.photo-marker-label.is-excluded {
+  background: linear-gradient(135deg, #93c5fd 0%, #60a5fa 100%);
+  border-color: rgba(255,255,255,.75);
+  opacity: .55;
+}
+
 /* Photo hover preview (larger window) ------------------------------------ */
 #photoHoverPreview {
   position: absolute;

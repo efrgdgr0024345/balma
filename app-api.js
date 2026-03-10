@@ -274,6 +274,7 @@ function attachPhotoMarker(marker, meta, photoNumber) {
         const currentlyIncluded = liveMeta.includedInReport !== false;
         liveMeta.includedInReport = !currentlyIncluded;
         photoMarkerMeta.set(marker, liveMeta);
+        refreshPhotoMarkerStyles();
         marker.closePopup();
         marker.fire('click');
       });
@@ -325,6 +326,49 @@ function attachPhotoMarker(marker, meta, photoNumber) {
   });
 }
 
+function getPlotSelectionRank(meta, includedByPlot) {
+  if (!meta?.plotNumber || meta?.includedInReport === false) return null;
+  const plotKey = String(meta.plotNumber);
+  const selected = (includedByPlot[plotKey] || []).slice().sort((a, b) => (a.photoNumber || 0) - (b.photoNumber || 0));
+  const idx = selected.findIndex(item => item.ref === meta.ref);
+  return idx >= 0 ? (idx + 1) : null;
+}
+
+function refreshPhotoMarkerStyles() {
+  const includedByPlot = {};
+
+  groups.photos.eachLayer(marker => {
+    const meta = photoMarkerMeta.get(marker);
+    if (!meta?.plotNumber || meta.includedInReport === false) return;
+    const key = String(meta.plotNumber);
+    if (!includedByPlot[key]) includedByPlot[key] = [];
+    includedByPlot[key].push(meta);
+  });
+
+  groups.photos.eachLayer(marker => {
+    const meta = photoMarkerMeta.get(marker);
+    if (!meta?.photoNumber || typeof marker.setIcon !== 'function') return;
+
+    try {
+      const isIncluded = meta.includedInReport !== false;
+      const rank = getPlotSelectionRank(meta, includedByPlot);
+      const isPrimary = isIncluded && rank !== null && rank <= 3;
+
+      const extraClass = isIncluded ? (isPrimary ? 'is-included is-primary' : 'is-included') : 'is-excluded';
+      const displayNumber = isPrimary ? rank : meta.photoNumber;
+
+      marker.setIcon(L.divIcon({
+        className: '',
+        html: `<div class="photo-marker-label ${extraClass}" title="Photo #${meta.photoNumber}">${displayNumber}</div>`,
+        iconSize: [24, 24],
+        iconAnchor: [12, 12]
+      }));
+    } catch (e) {
+      console.warn('⚠️ Failed to refresh marker style:', e?.message || e);
+    }
+  });
+}
+
 function applyPhotoSelectionByPlot() {
   const byPlot = {};
   groups.photos.eachLayer(m => {
@@ -336,7 +380,7 @@ function applyPhotoSelectionByPlot() {
   });
 
   Object.keys(byPlot).forEach(plotNum => {
-    const arr = byPlot[plotNum].slice().sort((a, b) => (a.lng - b.lng));
+    const arr = byPlot[plotNum].slice().sort((a, b) => (a.photoNumber || 0) - (b.photoNumber || 0));
     if (arr.length <= 3) {
       arr.forEach(m => { m.includedInReport = true; });
       return;
@@ -350,6 +394,8 @@ function applyPhotoSelectionByPlot() {
       m.includedInReport = keepRefs.has(m.ref);
     });
   });
+
+  refreshPhotoMarkerStyles();
 }
 
 function plotAllPhotos(results) {
@@ -718,21 +764,22 @@ function filterPhotosToVegetation(vegGeo) {
     // Get plot number from the nearest line segment (which has plotNumber in properties)
     const nearestPlotNumber = best.nearest?.properties?.plotNumber;
     const sourceLinePlot = best.sourceLine?.properties?.plotNumber;
+    const resolvedPlotNumber = nearestPlotNumber || sourceLinePlot || null;
     
     console.log(`━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━`);
     console.log(`📷 Photo #${photoCounter} (ref: ${meta.ref?.substring(0,10)}...)`);
     console.log(`   Distance to boundary: ${Math.round(best.distM)}m`);
     console.log(`   Source line plot number: ${sourceLinePlot}`);
     console.log(`   Nearest point plot number: ${nearestPlotNumber}`);
-    console.log(`   Assigned to Plot: ${nearestPlotNumber || 'NONE'}`);
+    console.log(`   Assigned to Plot: ${resolvedPlotNumber || 'NONE'}`);
     
-    if (!nearestPlotNumber) {
+    if (!resolvedPlotNumber) {
       console.warn(`   ⚠️ WARNING: No plot number assigned!`);
       console.warn(`   Source line properties:`, best.sourceLine?.properties);
       console.warn(`   Nearest point properties:`, best.nearest?.properties);
     }
     
-    meta.plotNumber = nearestPlotNumber || null;
+    meta.plotNumber = resolvedPlotNumber;
     
     console.log(`   meta.plotNumber set to: ${meta.plotNumber}`);
     console.log(`━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━`);
@@ -740,14 +787,28 @@ function filterPhotosToVegetation(vegGeo) {
     photoMarkerMeta.set(marker, meta);
 
     const ll = L.latLng(meta.lat, meta.lng);
-    const numberedMarker = L.marker(ll, {
-      icon: L.divIcon({
-        className: '',
-        html: `<div class="photo-marker-label">${meta.photoNumber}</div>`,
-        iconSize: [24, 24],
-        iconAnchor: [12, 12]
-      })
-    });
+    let numberedMarker = null;
+
+    try {
+      numberedMarker = L.marker(ll, {
+        icon: L.divIcon({
+          className: '',
+          html: `<div class="photo-marker-label">${meta.photoNumber}</div>`,
+          iconSize: [24, 24],
+          iconAnchor: [12, 12]
+        })
+      });
+    } catch (e) {
+      console.warn('⚠️ Failed to create numbered marker icon, using circle fallback:', e?.message || e);
+      numberedMarker = L.circleMarker(ll, {
+        radius: 7,
+        weight: 2,
+        color: '#ffffff',
+        opacity: 1,
+        fillColor: '#3b82f6',
+        fillOpacity: 0.9
+      });
+    }
 
     photoMarkerMeta.set(numberedMarker, meta);
     attachPhotoMarker(numberedMarker, meta, meta.photoNumber);
