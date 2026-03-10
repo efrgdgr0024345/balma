@@ -76,8 +76,8 @@ function parseNumberFromTextbox(id, fallback) {
 function getMinLotAreaM2() { return parseNumberFromTextbox('minLotArea', 1200); }
 function getMinVegPlotAreaM2() { return parseNumberFromTextbox('minVegPlotArea', 50); }
 function getMergeDistM() { return parseNumberFromTextbox('mergeDistM', 1.5); }
-function getPhotoMaxDistM() { return parseNumberFromTextbox('photoMaxDistM', 20); }
-function getPhotoSearchRM() { return parseNumberFromTextbox('photoSearchRM', 150); }
+function getPhotoMaxDistM() { return parseNumberFromTextbox('photoMaxDistM', 200); }
+function getPhotoSearchRM() { return parseNumberFromTextbox('photoSearchRM', 200); }
 function getPhotoAutoPop() { return (String(document.getElementById('photoAutoPop')?.value||'0').trim() === '1'); }
 function getVegBrushSize() { return parseNumberFromTextbox('vegBrushSize', 14); }
 
