@@ -890,18 +890,21 @@ function attachLotHoverEvents(feature, layer, isMain=false) {
 
     if (manualExcluded.has(k)) {
       try {
-        const c = turf.centroid(feature);
+        // NOTE: centroid can fall outside concave/battle-axe parcels, which can
+        // cause stream_worker lot lookup to miss and return "No lot found".
+        // Prefer a guaranteed on-surface point when switching audits by lot click.
+        const c = turf.pointOnFeature(feature) || turf.centerOfMass(feature) || turf.centroid(feature);
         const lng = c?.geometry?.coordinates?.[0];
         const lat = c?.geometry?.coordinates?.[1];
         if (Number.isFinite(lat) && Number.isFinite(lng)) {
           setPendingLocation({ lat, lng });
           startAuditAt(lat, lng);
-          log(`📦 Loaded audit at excluded lot ${k} (centroid).`);
+          log(`📦 Loaded audit at excluded lot ${k} (point-on-feature).`);
           return;
         }
       } catch (e) {}
 
-      log(`⚠️ Could not centroid lot ${k}; not loading audit.`);
+      log(`⚠️ Could not get a valid on-lot point for ${k}; not loading audit.`);
       return;
     }
 
