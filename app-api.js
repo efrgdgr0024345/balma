@@ -241,6 +241,38 @@ function photoViewerUrl(ref, headingDeg) {
   return `${PHOTO_API_BASE}?ref=${encodeURIComponent(ref)}&heading=${encodeURIComponent(h)}`;
 }
 
+function indexToLetters(index) {
+  let n = Number(index);
+  if (!Number.isFinite(n) || n < 0) return 'a';
+  let out = '';
+  do {
+    out = String.fromCharCode(97 + (n % 26)) + out;
+    n = Math.floor(n / 26) - 1;
+  } while (n >= 0);
+  return out;
+}
+
+function buildIncludedByPlotMap() {
+  const includedByPlot = {};
+  groups.photos.eachLayer(marker => {
+    const m = photoMarkerMeta.get(marker);
+    if (!m?.plotNumber || m.includedInReport === false) return;
+    const key = String(m.plotNumber);
+    if (!includedByPlot[key]) includedByPlot[key] = [];
+    includedByPlot[key].push(m);
+  });
+  return includedByPlot;
+}
+
+function getPhotoDisplayLabel(meta, includedByPlot = null) {
+  if (!meta?.plotNumber) return String(meta?.photoNumber || '?');
+  if (meta?.includedInReport === false) return `${meta.plotNumber}–`;
+  const source = includedByPlot || buildIncludedByPlotMap();
+  const rank = getPlotSelectionRank(meta, source);
+  if (rank == null) return `${meta.plotNumber}?`;
+  return `${meta.plotNumber}${indexToLetters(rank - 1)}`;
+}
+
 function attachPhotoMarker(marker, meta, photoNumber) {
   marker.on('click', () => {
     const m = photoMarkerMeta.get(marker) || meta || {};
@@ -248,17 +280,19 @@ function attachPhotoMarker(marker, meta, photoNumber) {
     const heading = Number.isFinite(m.heading) ? m.heading : 0;
     const distM = Number.isFinite(m.distM) ? m.distM : null;
     const num = m.photoNumber || photoNumber || '?';
+    const label = getPhotoDisplayLabel(m);
     const plotNum = m.plotNumber || '?';
+    const toggleId = String(ref || `${plotNum}-${num}`).replace(/[^a-zA-Z0-9_-]/g, '_');
 
     const imgUrl = photoViewerUrl(ref, heading);
 
     const html = `
       <div style="min-width:280px">
-        <div style="font-weight:900;margin-bottom:8px;font-size:14px">Photo #${num}</div>
+        <div style="font-weight:900;margin-bottom:8px;font-size:14px">Photo ${label}</div>
         <div style="font-size:12px;opacity:.9;margin-bottom:8px">
           <b>Plot:</b> ${plotNum} &nbsp; • &nbsp; <b>Heading:</b> ${Math.round(heading)}° &nbsp; • &nbsp; <b>Edge Distance:</b> ${distM==null?'—':fmtM(distM)}
         </div>
-        <button type="button" data-photo-toggle="${num}" style="margin:0 0 8px 0;padding:6px 8px;border-radius:6px;border:1px solid #1f2937;background:${m.includedInReport === false ? '#7f1d1d' : '#064e3b'};color:#fff;font-weight:700;cursor:pointer;width:100%">${m.includedInReport === false ? 'Include in report' : 'Exclude from report'}</button>
+        <button type="button" data-photo-toggle="${toggleId}" style="margin:0 0 8px 0;padding:6px 8px;border-radius:6px;border:1px solid #1f2937;background:${m.includedInReport === false ? '#7f1d1d' : '#064e3b'};color:#fff;font-weight:700;cursor:pointer;width:100%">${m.includedInReport === false ? 'Include in report' : 'Exclude from report'}</button>
         <img src="${imgUrl}" style="width:100%;border-radius:10px;border:1px solid rgba(255,255,255,.12)" />
         <div style="font-size:10px;opacity:.65;margin-top:6px;word-break:break-all">
           Reference: ${ref}
@@ -267,7 +301,7 @@ function attachPhotoMarker(marker, meta, photoNumber) {
     `;
     marker.bindPopup(html, { maxWidth: 420 }).openPopup();
     marker.once('popupopen', () => {
-      const btn = marker.getPopup()?.getElement()?.querySelector(`[data-photo-toggle="${num}"]`);
+      const btn = marker.getPopup()?.getElement()?.querySelector(`[data-photo-toggle="${toggleId}"]`);
       if (!btn) return;
       btn.addEventListener('click', () => {
         const liveMeta = photoMarkerMeta.get(marker) || {};
@@ -297,7 +331,7 @@ function attachPhotoMarker(marker, meta, photoNumber) {
       : `<b style="color:#ef4444">NO PLOT</b>`;
 
     document.getElementById('photoPreviewInfo').innerHTML = 
-      `<b>Photo #${num}</b> &nbsp;•&nbsp; ${plotDisplay} &nbsp;•&nbsp; Heading: ${Math.round(heading)}° &nbsp;•&nbsp; Distance: ${distM==null?'—':fmtM(distM)}`;
+      `<b>Photo ${getPhotoDisplayLabel(m)}</b> &nbsp;•&nbsp; ${plotDisplay} &nbsp;•&nbsp; Heading: ${Math.round(heading)}° &nbsp;•&nbsp; Distance: ${distM==null?'—':fmtM(distM)}`;
     
     const imgContainer = document.getElementById('photoPreviewImgContainer');
     imgContainer.innerHTML = '<div class="preview-loading">Loading image...</div>';
@@ -335,15 +369,7 @@ function getPlotSelectionRank(meta, includedByPlot) {
 }
 
 function refreshPhotoMarkerStyles() {
-  const includedByPlot = {};
-
-  groups.photos.eachLayer(marker => {
-    const meta = photoMarkerMeta.get(marker);
-    if (!meta?.plotNumber || meta.includedInReport === false) return;
-    const key = String(meta.plotNumber);
-    if (!includedByPlot[key]) includedByPlot[key] = [];
-    includedByPlot[key].push(meta);
-  });
+  const includedByPlot = buildIncludedByPlotMap();
 
   groups.photos.eachLayer(marker => {
     const meta = photoMarkerMeta.get(marker);
@@ -353,13 +379,12 @@ function refreshPhotoMarkerStyles() {
       const isIncluded = meta.includedInReport !== false;
       const rank = getPlotSelectionRank(meta, includedByPlot);
       const isPrimary = isIncluded && rank !== null && rank <= 3;
-
       const extraClass = isIncluded ? (isPrimary ? 'is-included is-primary' : 'is-included') : 'is-excluded';
-      const displayNumber = isPrimary ? rank : meta.photoNumber;
+      const displayNumber = getPhotoDisplayLabel(meta, includedByPlot);
 
       marker.setIcon(L.divIcon({
         className: '',
-        html: `<div class="photo-marker-label ${extraClass}" title="Photo #${meta.photoNumber}">${displayNumber}</div>`,
+        html: `<div class="photo-marker-label ${extraClass}" title="Photo ${displayNumber}">${displayNumber}</div>`,
         iconSize: [24, 24],
         iconAnchor: [12, 12]
       }));
@@ -367,6 +392,13 @@ function refreshPhotoMarkerStyles() {
       console.warn('⚠️ Failed to refresh marker style:', e?.message || e);
     }
   });
+
+  const selectedMap = {};
+  Object.keys(includedByPlot).forEach(plotNum => {
+    const ordered = includedByPlot[plotNum].slice().sort((a, b) => (a.photoNumber || 0) - (b.photoNumber || 0));
+    selectedMap[plotNum] = ordered.map(m => m.photoNumber);
+  });
+  window.correctPhotosByPlot = selectedMap;
 }
 
 function applyPhotoSelectionByPlot() {
@@ -780,6 +812,7 @@ function filterPhotosToVegetation(vegGeo) {
     }
     
     meta.plotNumber = resolvedPlotNumber;
+    if (typeof meta.includedInReport === 'undefined') meta.includedInReport = true;
     
     console.log(`   meta.plotNumber set to: ${meta.plotNumber}`);
     console.log(`━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━`);
@@ -1158,6 +1191,7 @@ function collectPhotoData() {
       heading: meta.heading || 0,
       distanceToVegetation: Math.round(meta.distM || 0),
       plotNumber: meta.plotNumber || null,
+      photoLabel: getPhotoDisplayLabel(meta),
       includedInReport: meta.includedInReport !== false
     };
 
@@ -1165,7 +1199,7 @@ function collectPhotoData() {
       return;
     }
     
-    console.log(`📷 Photo ${photoData.photoNumber} (ref: ${photoData.reference.substring(0,10)}...) → Plot ${photoData.plotNumber}`);
+    console.log(`📷 Photo ${photoData.photoLabel} (ref: ${photoData.reference.substring(0,10)}...) → Plot ${photoData.plotNumber}`);
     
     allPhotos.push(photoData);
     
@@ -1316,6 +1350,7 @@ function collectVegetationData() {
             url: `https://easyai.com.au/natasha/liveapi/photoapi.php?ref=${meta.ref}&heading=${meta.heading || 0}`,
             heading: meta.heading || 0,
             photoNumber: meta.photoNumber,
+            photoLabel: getPhotoDisplayLabel(meta),
             coordinates: { lat: meta.lat, lng: meta.lng },
             distanceToVegetation: Math.round(meta.distM || 0)
           });
@@ -1328,20 +1363,22 @@ function collectVegetationData() {
       console.warn(`   ⚠️ No cached mapping found, using photosByPlot fallback`);
       const fallbackPhotos = photosByPlot[String(plotNumber)] || photosByPlot[plotNumber] || [];
       plotPhotos = fallbackPhotos.map(photo => ({
-        ref: photo.reference,
-        url: `https://easyai.com.au/natasha/liveapi/photoapi.php?ref=${photo.reference}&heading=${photo.heading}`,
+        ref: photo.ref || photo.reference,
+        url: `https://easyai.com.au/natasha/liveapi/photoapi.php?ref=${photo.ref || photo.reference}&heading=${photo.heading}`,
         heading: photo.heading,
         photoNumber: photo.photoNumber,
+        photoLabel: photo.photoLabel || null,
         coordinates: photo.coordinates,
         distanceToVegetation: photo.distanceToVegetation
       }));
     }
     
     const photos = plotPhotos.map(photo => ({
-      ref: photo.reference,
-      url: `https://easyai.com.au/natasha/liveapi/photoapi.php?ref=${photo.reference}&heading=${photo.heading}`,
+      ref: photo.ref || photo.reference,
+      url: `https://easyai.com.au/natasha/liveapi/photoapi.php?ref=${photo.ref || photo.reference}&heading=${photo.heading}`,
       heading: photo.heading,
       photoNumber: photo.photoNumber,
+      photoLabel: photo.photoLabel || null,
       coordinates: photo.coordinates,
       distanceToVegetation: photo.distanceToVegetation
     }));
@@ -2247,10 +2284,10 @@ async function loadProject(projectName) {
           document.getElementById('sensVal').textContent = `VEG SENSITIVITY (GLI): ${sensValue}`;
         }
         if (document.getElementById('photoMaxDistM')) {
-          document.getElementById('photoMaxDistM').value = manifest.settings.photoMaxDistM || 20;
+          document.getElementById('photoMaxDistM').value = manifest.settings.photoMaxDistM || 200;
         }
         if (document.getElementById('photoSearchRM')) {
-          document.getElementById('photoSearchRM').value = manifest.settings.photoSearchRM || 150;
+          document.getElementById('photoSearchRM').value = manifest.settings.photoSearchRM || 200;
         }
       } catch (err) {
         log(`⚠️ Some settings could not be restored: ${err.message}`);
