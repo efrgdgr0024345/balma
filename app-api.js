@@ -10,7 +10,8 @@
 // ============================================================================
 // API CONSTANTS
 // ============================================================================
-const ADDRESSLOOKUP_API = 'https://easyai.com.au/natasha/liveapi/addresslookup.php';
+// Use same-origin endpoint so API behavior matches deployed code in this repo.
+const ADDRESSLOOKUP_API = 'addresslookup.php';
 const ROAD_API_BASE = 'https://easyai.com.au/natasha/liveapi/road.php';
 
 // ============================================================================

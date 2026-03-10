@@ -38,8 +38,9 @@ declare(strict_types=1);
  *   - "Polygon hit" uses MapServer/4 query with spatialRel=Intersects and distance tolerance.
  */
 
-error_reporting(E_ALL);
-ini_set('display_errors', '1');
+// Keep API responses JSON-only in production; route PHP notices/warnings to logs.
+error_reporting(E_ALL & ~E_DEPRECATED & ~E_USER_DEPRECATED);
+ini_set('display_errors', '0');
 
 /* ===================== UTIL ===================== */
 
