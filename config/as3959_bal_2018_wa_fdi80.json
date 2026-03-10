@@ -1,0 +1,316 @@
+{
+  "standard": {
+    "code": "AS 3959",
+    "edition": "2018",
+    "title": "Construction of buildings in bushfire-prone areas",
+    "notes": [
+      "FDI 80 applies in Western Australia (Table 2.1). Distances from Table 2.4.3 (simplified Method 1).",
+      "Amendments 1:2019 and 2:2020 incorporated in interpretations (no major changes to distance tables).",
+      "Distances are horizontal separation to vegetation edge/understorey. BAL determined by closest/highest threat plot."
+    ]
+  },
+  "bal_bands": [
+    "BAL-LOW",
+    "BAL-12.5",
+    "BAL-19",
+    "BAL-29",
+    "BAL-40",
+    "BAL-FZ"
+  ],
+  "vegetation_classes": [
+    {
+      "class": "A",
+      "name": "Forest",
+      "slope_rows": [
+        {
+          "slope_type": "downslope",
+          "slope_range_degrees": ">0° (effective downslope under veg)",
+          "distance_thresholds_m": {
+            "BAL-LOW": ">=100",
+            "BAL-12.5": "49–<100",
+            "BAL-19": "36–<49",
+            "BAL-29": "26–<36",
+            "BAL-40": "19–<26",
+            "BAL-FZ": "<19"
+          }
+        },
+        {
+          "slope_type": "flat",
+          "slope_range_degrees": "0",
+          "distance_thresholds_m": {
+            "BAL-LOW": ">=100",
+            "BAL-12.5": "50–<100",
+            "BAL-19": "36–<50",
+            "BAL-29": "26–<36",
+            "BAL-40": "19–<26",
+            "BAL-FZ": "<19"
+          }
+        },
+        {
+          "slope_type": "upslope",
+          "slope_range_degrees": ">0° (effective upslope under veg)",
+          "distance_thresholds_m": {
+            "BAL-LOW": ">=100",
+            "BAL-12.5": "74–<100",
+            "BAL-19": "55–<74",
+            "BAL-29": "40–<55",
+            "BAL-40": "29–<40",
+            "BAL-FZ": "<29"
+          }
+        }
+      ]
+    },
+    {
+      "class": "B",
+      "name": "Woodland",
+      "slope_rows": [
+        {
+          "slope_type": "downslope",
+          "slope_range_degrees": ">0° (effective downslope under veg)",
+          "distance_thresholds_m": {
+            "BAL-LOW": ">=100",
+            "BAL-12.5": "29–<100",
+            "BAL-19": "20–<29",
+            "BAL-29": "14–<20",
+            "BAL-40": "10–<14",
+            "BAL-FZ": "<10"
+          }
+        },
+        {
+          "slope_type": "flat",
+          "slope_range_degrees": "0",
+          "distance_thresholds_m": {
+            "BAL-LOW": ">=100",
+            "BAL-12.5": "29–<100",
+            "BAL-19": "20–<29",
+            "BAL-29": "14–<20",
+            "BAL-40": "10–<14",
+            "BAL-FZ": "<10"
+          }
+        },
+        {
+          "slope_type": "upslope",
+          "slope_range_degrees": ">0° (effective upslope under veg)",
+          "distance_thresholds_m": {
+            "BAL-LOW": ">=100",
+            "BAL-12.5": "46–<100",
+            "BAL-19": "34–<46",
+            "BAL-29": "25–<34",
+            "BAL-40": "18–<25",
+            "BAL-FZ": "<18"
+          }
+        }
+      ]
+    },
+    {
+      "class": "C",
+      "name": "Shrubland",
+      "slope_rows": [
+        {
+          "slope_type": "downslope",
+          "slope_range_degrees": ">0° (effective downslope under veg)",
+          "distance_thresholds_m": {
+            "BAL-LOW": ">=100",
+            "BAL-12.5": "28–<100",
+            "BAL-19": "20–<28",
+            "BAL-29": "14–<20",
+            "BAL-40": "10–<14",
+            "BAL-FZ": "<10"
+          }
+        },
+        {
+          "slope_type": "flat",
+          "slope_range_degrees": "0",
+          "distance_thresholds_m": {
+            "BAL-LOW": ">=100",
+            "BAL-12.5": "29–<100",
+            "BAL-19": "20–<29",
+            "BAL-29": "14–<20",
+            "BAL-40": "10–<14",
+            "BAL-FZ": "<10"
+          }
+        },
+        {
+          "slope_type": "upslope",
+          "slope_range_degrees": ">0° (effective upslope under veg)",
+          "distance_thresholds_m": {
+            "BAL-LOW": ">=100",
+            "BAL-12.5": "45–<100",
+            "BAL-19": "33–<45",
+            "BAL-29": "24–<33",
+            "BAL-40": "17–<24",
+            "BAL-FZ": "<17"
+          }
+        }
+      ]
+    },
+    {
+      "class": "D",
+      "name": "Scrub",
+      "slope_rows": [
+        {
+          "slope_type": "downslope",
+          "slope_range_degrees": ">0° (effective downslope under veg)",
+          "distance_thresholds_m": {
+            "BAL-LOW": ">=100",
+            "BAL-12.5": "31–<100",
+            "BAL-19": "22–<31",
+            "BAL-29": "15–<22",
+            "BAL-40": "11–<15",
+            "BAL-FZ": "<11"
+          }
+        },
+        {
+          "slope_type": "flat",
+          "slope_range_degrees": "0",
+          "distance_thresholds_m": {
+            "BAL-LOW": ">=100",
+            "BAL-12.5": "32–<100",
+            "BAL-19": "22–<32",
+            "BAL-29": "15–<22",
+            "BAL-40": "11–<15",
+            "BAL-FZ": "<11"
+          }
+        },
+        {
+          "slope_type": "upslope",
+          "slope_range_degrees": ">0° (effective upslope under veg)",
+          "distance_thresholds_m": {
+            "BAL-LOW": ">=100",
+            "BAL-12.5": "50–<100",
+            "BAL-19": "36–<50",
+            "BAL-29": "26–<36",
+            "BAL-40": "19–<26",
+            "BAL-FZ": "<19"
+          }
+        }
+      ]
+    },
+    {
+      "class": "E",
+      "name": "Mallee / Mulga",
+      "slope_rows": [
+        {
+          "slope_type": "downslope",
+          "slope_range_degrees": ">0° (effective downslope under veg)",
+          "distance_thresholds_m": {
+            "BAL-LOW": ">=100",
+            "BAL-12.5": "28–<100",
+            "BAL-19": "20–<28",
+            "BAL-29": "14–<20",
+            "BAL-40": "10–<14",
+            "BAL-FZ": "<10"
+          }
+        },
+        {
+          "slope_type": "flat",
+          "slope_range_degrees": "0",
+          "distance_thresholds_m": {
+            "BAL-LOW": ">=100",
+            "BAL-12.5": "29–<100",
+            "BAL-19": "20–<29",
+            "BAL-29": "14–<20",
+            "BAL-40": "10–<14",
+            "BAL-FZ": "<10"
+          }
+        },
+        {
+          "slope_type": "upslope",
+          "slope_range_degrees": ">0° (effective upslope under veg)",
+          "distance_thresholds_m": {
+            "BAL-LOW": ">=100",
+            "BAL-12.5": "45–<100",
+            "BAL-19": "33–<45",
+            "BAL-29": "24–<33",
+            "BAL-40": "17–<24",
+            "BAL-FZ": "<17"
+          }
+        }
+      ]
+    },
+    {
+      "class": "F",
+      "name": "Rainforest",
+      "slope_rows": [
+        {
+          "slope_type": "downslope",
+          "slope_range_degrees": "N/A (typically excluded if dense/moist)",
+          "distance_thresholds_m": {
+            "BAL-LOW": "Typically all distances (low threat/excluded per 2.2.3.2)",
+            "BAL-12.5": null,
+            "BAL-19": null,
+            "BAL-29": null,
+            "BAL-40": null,
+            "BAL-FZ": null
+          }
+        },
+        {
+          "slope_type": "flat",
+          "slope_range_degrees": "0",
+          "distance_thresholds_m": {
+            "BAL-LOW": "Typically all distances (low threat/excluded per 2.2.3.2)",
+            "BAL-12.5": null,
+            "BAL-19": null,
+            "BAL-29": null,
+            "BAL-40": null,
+            "BAL-FZ": null
+          }
+        },
+        {
+          "slope_type": "upslope",
+          "slope_range_degrees": "N/A (typically excluded if dense/moist)",
+          "distance_thresholds_m": {
+            "BAL-LOW": "Typically all distances (low threat/excluded per 2.2.3.2)",
+            "BAL-12.5": null,
+            "BAL-19": null,
+            "BAL-29": null,
+            "BAL-40": null,
+            "BAL-FZ": null
+          }
+        }
+      ]
+    },
+    {
+      "class": "G",
+      "name": "Grassland",
+      "slope_rows": [
+        {
+          "slope_type": "downslope",
+          "slope_range_degrees": ">0° (effective downslope under veg)",
+          "distance_thresholds_m": {
+            "BAL-LOW": ">=50",
+            "BAL-12.5": "20–<50",
+            "BAL-19": "14–<20",
+            "BAL-29": "9–<14",
+            "BAL-40": "7–<9",
+            "BAL-FZ": "<7"
+          }
+        },
+        {
+          "slope_type": "flat",
+          "slope_range_degrees": "0",
+          "distance_thresholds_m": {
+            "BAL-LOW": ">=50",
+            "BAL-12.5": "17–<50",
+            "BAL-19": "12–<17",
+            "BAL-29": "8–<12",
+            "BAL-40": "6–<8",
+            "BAL-FZ": "<6"
+          }
+        },
+        {
+          "slope_type": "upslope",
+          "slope_range_degrees": ">0° (effective upslope under veg)",
+          "distance_thresholds_m": {
+            "BAL-LOW": ">=50",
+            "BAL-12.5": "31–<50",
+            "BAL-19": "22–<31",
+            "BAL-29": "15–<22",
+            "BAL-40": "11–<15",
+            "BAL-FZ": "<11"
+          }
+        }
+      ]
+    }
+  ]
+}

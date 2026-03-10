@@ -347,7 +347,7 @@ const PLOT_VEGETATION_CLASSES = [
   'Exclusion 2.2.3.2 A'
 ];
 
-const BAL_DISTANCE_TABLE = {
+const LEGACY_BAL_DISTANCE_TABLE = {
   'Class A Forest': {
     'Upslope/0 Degrees':    [[10, 'BAL-FZ'], [16, 'BAL-40'], [24, 'BAL-29'], [32, 'BAL-19'], [49, 'BAL-12.5']],
     'Downslope/5 Degrees':  [[16, 'BAL-FZ'], [20, 'BAL-40'], [29, 'BAL-29'], [38, 'BAL-19'], [57, 'BAL-12.5']],
@@ -357,9 +357,97 @@ const BAL_DISTANCE_TABLE = {
   }
 };
 
+const BAL_CONFIG_PATH = 'config/as3959_bal_2018_wa_fdi80.json';
+const BAL_PRIORITY = ['BAL-FZ', 'BAL-40', 'BAL-29', 'BAL-19', 'BAL-12.5', 'BAL-LOW'];
+let balRatingConfig = null;
+
+async function loadBalRatingConfig() {
+  if (balRatingConfig || typeof fetch !== 'function') return balRatingConfig;
+  try {
+    const response = await fetch(BAL_CONFIG_PATH, { cache: 'no-store' });
+    if (!response.ok) throw new Error(`HTTP ${response.status}`);
+    balRatingConfig = await response.json();
+    log('✅ BAL rating config loaded from JSON file.');
+  } catch (err) {
+    console.warn('⚠️ Failed to load BAL rating JSON config, using fallback table.', err);
+  }
+  return balRatingConfig;
+}
+
+function normalizeSlopeType(slope) {
+  const value = String(slope || '').toLowerCase();
+  if (value.includes('downslope')) return 'downslope';
+  if (value.includes('flat')) return 'flat';
+  if (value.includes('upslope') && value.includes('/0')) return 'flat';
+  if (value.includes('upslope')) return 'upslope';
+  return 'flat';
+}
+
+function getVegetationClassCode(classification) {
+  const text = String(classification || '');
+  const directMatch = text.match(/class\s*([a-g])\b/i);
+  if (directMatch) return directMatch[1].toUpperCase();
+  if (/forest/i.test(text)) return 'A';
+  if (/woodland/i.test(text)) return 'B';
+  if (/shrubland/i.test(text)) return 'C';
+  if (/scrub/i.test(text)) return 'D';
+  if (/mallee|mulga/i.test(text)) return 'E';
+  if (/rainforest/i.test(text)) return 'F';
+  if (/grassland/i.test(text)) return 'G';
+  return 'A';
+}
+
+function thresholdMatchesDistance(threshold, distanceM) {
+  if (!threshold || !Number.isFinite(distanceM)) return false;
+  const compact = String(threshold).replace(/\s+/g, '');
+
+  if (/^>=\d+(\.\d+)?$/i.test(compact)) {
+    const min = Number(compact.replace('>=', ''));
+    return distanceM >= min;
+  }
+
+  if (/^<\d+(\.\d+)?$/i.test(compact)) {
+    const max = Number(compact.replace('<', ''));
+    return distanceM < max;
+  }
+
+  const rangeMatch = compact.match(/^(\d+(?:\.\d+)?)\D+<(\d+(?:\.\d+)?)$/);
+  if (rangeMatch) {
+    const min = Number(rangeMatch[1]);
+    const max = Number(rangeMatch[2]);
+    return distanceM >= min && distanceM < max;
+  }
+
+  return false;
+}
+
+function calculateBalFromConfig(classification, slope, distanceM) {
+  if (!balRatingConfig || !Array.isArray(balRatingConfig.vegetation_classes)) return null;
+  const vegetationClassCode = getVegetationClassCode(classification);
+  const classConfig = balRatingConfig.vegetation_classes.find(v => v.class === vegetationClassCode);
+  if (!classConfig?.slope_rows) return null;
+
+  const slopeType = normalizeSlopeType(slope);
+  const slopeRow = classConfig.slope_rows.find(row => row.slope_type === slopeType)
+    || classConfig.slope_rows.find(row => row.slope_type === 'flat')
+    || classConfig.slope_rows[0];
+  if (!slopeRow?.distance_thresholds_m) return null;
+
+  for (const bal of BAL_PRIORITY) {
+    const threshold = slopeRow.distance_thresholds_m[bal];
+    if (thresholdMatchesDistance(threshold, distanceM)) return bal;
+  }
+
+  return null;
+}
+
 function calculateBalForPlot(classification, slope, distanceM) {
   if (!classification || String(classification).toLowerCase().includes('exclusion')) return 'BAL-LOW';
-  const byClass = BAL_DISTANCE_TABLE[classification] || BAL_DISTANCE_TABLE['Class A Forest'];
+
+  const configBal = calculateBalFromConfig(classification, slope, distanceM);
+  if (configBal) return configBal;
+
+  const byClass = LEGACY_BAL_DISTANCE_TABLE[classification] || LEGACY_BAL_DISTANCE_TABLE['Class A Forest'];
   const rows = byClass?.[slope] || byClass?.['Upslope/0 Degrees'];
   if (!rows || !Number.isFinite(distanceM)) return 'BAL-LOW';
   for (const [maxDist, bal] of rows) {
@@ -367,6 +455,8 @@ function calculateBalForPlot(classification, slope, distanceM) {
   }
   return 'BAL-LOW';
 }
+
+loadBalRatingConfig();
 
 function ensurePlotEditorModal() {
   if (document.getElementById('plotEditorModal')) return;
