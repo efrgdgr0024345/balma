@@ -536,13 +536,65 @@ function scoreAddressForLot($lotGeom, array $frontageSegs, array $allSegs, array
 
 // -------------------- 1) PRIMARY LOT --------------------
 $LOT_LAYER = "https://public-services.slip.wa.gov.au/public/rest/services/SLIP_Public_Services/Property_and_Planning/MapServer/2";
-$lotRes = querySLIP($LOT_LAYER, [
-    'geometry' => "$lng,$lat",
-    'geometryType' => 'esriGeometryPoint',
-    'resultRecordCount' => 1
-]);
 
-$lotFeature = $lotRes['features'][0] ?? null;
+/**
+ * Resolve the primary lot for a clicked point.
+ *
+ * Why: for some clicks near parcel boundaries/driveways, strict point-intersects
+ * can return no lot even though nearby polygons exist. We retry with a small
+ * distance window and choose the most plausible lot.
+ */
+function resolvePrimaryLotForPoint(string $lotLayer, float $lng, float $lat): ?array {
+    $attempts = [
+        ['distance' => 0,  'resultRecordCount' => 1],
+        ['distance' => 8,  'resultRecordCount' => 40],
+        ['distance' => 25, 'resultRecordCount' => 120],
+    ];
+
+    foreach ($attempts as $a) {
+        $params = [
+            'geometry' => "{$lng},{$lat}",
+            'geometryType' => 'esriGeometryPoint',
+            'units' => 'esriSRUnit_Meter',
+            'resultRecordCount' => $a['resultRecordCount'],
+        ];
+        if ((int)$a['distance'] > 0) $params['distance'] = $a['distance'];
+
+        $res = querySLIP($lotLayer, $params);
+        $features = $res['features'] ?? [];
+        if (!is_array($features) || !$features) continue;
+
+        // 1) Best case: clicked point is inside one of the candidates.
+        foreach ($features as $f) {
+            $g = $f['geometry'] ?? null;
+            if (is_array($g) && pointInPolygonOuterRing($g, $lng, $lat)) {
+                return $f;
+            }
+        }
+
+        // 2) Fallback: choose closest lot boundary to clicked point.
+        $best = null;
+        $bestD = null;
+        foreach ($features as $f) {
+            $g = $f['geometry'] ?? null;
+            if (!is_array($g)) continue;
+            $d = distancePointToPolygonBoundaryMeters($g, $lng, $lat);
+            if ($d === null) continue;
+            if ($bestD === null || $d < $bestD) {
+                $bestD = $d;
+                $best = $f;
+            }
+        }
+        if ($best) return $best;
+
+        // 3) Last-resort: first feature returned by service.
+        return $features[0] ?? null;
+    }
+
+    return null;
+}
+
+$lotFeature = resolvePrimaryLotForPoint($LOT_LAYER, $lng, $lat);
 sendEvent('lot', $lotFeature ?? ['error' => 'No lot found']);
 
 // If no lot geometry, continue to stream other layers but address will fail gracefully

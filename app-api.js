@@ -1073,7 +1073,10 @@ function startAuditAt(lat, lng) {
         
         loadPhotosFromLotBoundary(data);
       } else {
-        log('⚠️ LOT EVENT: No geometry in data');
+        log('⚠️ LOT EVENT: No geometry in data. Audit cannot continue to 150m circle/veg until a valid lot is resolved.');
+        setStatus('lot', 'error');
+        setStatus('veg', '');
+        return;
       }
       setStatus('lot', 'success'); 
       setStatus('veg', 'success');
