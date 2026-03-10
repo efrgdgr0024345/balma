@@ -518,7 +518,7 @@ if ($success === false) {
 echo json_encode([
     'ok' => true,
     'message' => 'Report data generated successfully',
-    'reportUrl' => "./projects/report.php?project=" . urlencode($projectName),
+    'reportUrl' => "./report.php?project=" . urlencode($projectName),
     'projectName' => $projectName
 ]);
 ?>
