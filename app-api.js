@@ -418,13 +418,30 @@ function refreshPhotoMarkerStyles() {
 }
 
 function applyPhotoSelectionByPlot() {
+  const byPlot = {};
   groups.photos.eachLayer(m => {
     const meta = photoMarkerMeta.get(m);
     if (!meta?.plotNumber) return;
-    // Default behavior: include all visible photos unless user/system explicitly marked excluded.
-    if (typeof meta.includedInReport === 'undefined') {
-      meta.includedInReport = true;
+    const key = String(meta.plotNumber);
+    if (!byPlot[key]) byPlot[key] = [];
+    byPlot[key].push(meta);
+  });
+
+  Object.keys(byPlot).forEach(plotNum => {
+    const arr = byPlot[plotNum].slice().sort((a, b) => (a.photoNumber || 0) - (b.photoNumber || 0));
+    if (arr.length <= 3) {
+      arr.forEach(m => { m.includedInReport = true; });
+      return;
     }
+
+    // Keep 3 representative photos per plot: first, middle, last.
+    const left = arr[0];
+    const right = arr[arr.length - 1];
+    const mid = arr[Math.floor((arr.length - 1) / 2)];
+    const keepRefs = new Set([left.ref, right.ref, mid.ref]);
+    arr.forEach(m => {
+      m.includedInReport = keepRefs.has(m.ref);
+    });
   });
 
   refreshPhotoMarkerStyles();
