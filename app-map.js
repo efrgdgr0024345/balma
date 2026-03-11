@@ -549,7 +549,7 @@ function renderPlotLabelHTML(plotNum, classification, slope, balRating) {
 
 function createPlotLabels(vegGeoJSON, lotCenterLatLng, circle150mBounds) {
   groups.plotLabels.clearLayers();
-  
+
   if (!vegGeoJSON?.features?.length || !lotCenterLatLng) {
     log('⚠️ Plot labels: missing vegetation or lot center');
     return;
@@ -558,146 +558,238 @@ function createPlotLabels(vegGeoJSON, lotCenterLatLng, circle150mBounds) {
   const features = vegGeoJSON.features;
   const lotCenter = [lotCenterLatLng.lng, lotCenterLatLng.lat];
   const lotCenterPoint = turf.point(lotCenter);
-  
-  // Calculate centroids and prepare plot data
+
+  const labelIconSize = [124, 58];
+  const halfW = labelIconSize[0] / 2;
+  const halfH = labelIconSize[1] / 2;
+  const halfDiagPx = Math.sqrt((halfW * halfW) + (halfH * halfH));
+
+  const pxToMeters = (px) => {
+    const c = map.getSize();
+    const a = map.containerPointToLatLng([c.x / 2, c.y / 2]);
+    const b = map.containerPointToLatLng([c.x / 2 + px, c.y / 2]);
+    return map.distance(a, b);
+  };
+
+  const outsideBufferM = 6;
+  const minRadiusM = 150 + pxToMeters(halfDiagPx) + outsideBufferM;
+  const baseRadiusM = minRadiusM + 6;
+  const maxRadiusM = minRadiusM + 42;
+  const minLabelDistanceM = 44;
+
+  const circle150m = turf.circle(lotCenterPoint, 0.15, { units: 'kilometers', steps: 128 });
+  const circleLineString = turf.polygonToLine(circle150m);
+
+  function coordsFromLineLike(lineLike) {
+    const g = lineLike?.geometry;
+    if (!g) return [];
+    if (g.type === 'LineString') return g.coordinates || [];
+    if (g.type === 'MultiLineString') return (g.coordinates || []).flat();
+    return [];
+  }
+
   const plots = [];
   for (let i = 0; i < features.length; i++) {
     const feature = features[i];
     if (!feature?.geometry) continue;
-    
+
     try {
       const centroid = turf.centroid(feature);
       const centroidCoords = centroid.geometry.coordinates;
-      
-      // Calculate distance from lot center to plot centroid
       const distanceKm = turf.distance(lotCenterPoint, centroid, { units: 'kilometers' });
       const distanceM = distanceKm * 1000;
-      
-      // Simple elevation proxy: assume downslope if south/lower latitude
-      // TODO: In production, query an elevation API or analyze contour intersections
-      // For now, north of lot center = upslope (0°), south = downslope (5°)
       const isUpslope = centroidCoords[1] > lotCenter[1];
-      
+
+      const boundaryLine = turf.polygonToLine(feature);
+      const boundaryCoords = coordsFromLineLike(boundaryLine);
+
+      // Anchor direction based on shortest plot-edge to 150m-circle distance.
+      let best = null;
+      for (const c of boundaryCoords) {
+        if (!Array.isArray(c) || c.length < 2) continue;
+        const edgePt = turf.point([c[0], c[1]]);
+        const nearestOnCircle = turf.nearestPointOnLine(circleLineString, edgePt, { units: 'meters' });
+        const d = Number(nearestOnCircle?.properties?.dist);
+        if (!Number.isFinite(d)) continue;
+        if (!best || d < best.dist) {
+          best = {
+            dist: d,
+            edgeCoords: [c[0], c[1]],
+            circleCoords: nearestOnCircle.geometry.coordinates
+          };
+        }
+      }
+
+      const anchorCoords = best?.circleCoords || centroidCoords;
+      const angle = Math.atan2(anchorCoords[1] - lotCenter[1], anchorCoords[0] - lotCenter[0]);
+
       plots.push({
         number: i + 1,
-        centroid: centroidCoords,
         centroidLatLng: L.latLng(centroidCoords[1], centroidCoords[0]),
-        centroidPoint: centroid,
+        boundaryLine,
         isUpslope,
         distanceM,
+        anchorCoords,
+        angle,
         feature
       });
     } catch (e) {
       log(`⚠️ Failed to process plot ${i + 1}: ${e.message}`);
     }
   }
-  
+
   if (!plots.length) {
     log('⚠️ No valid plots to label');
     return;
   }
 
-  // Create 150m circle as a GeoJSON feature for calculations
-  const circle150m = turf.circle(lotCenterPoint, 0.15, { units: 'kilometers', steps: 64 });
-  const circleLineString = turf.polygonToLine(circle150m);
-  
-  // Calculate optimal label positions - shortest distance to circle edge
-  const labelPositions = [];
-  
-  for (const plot of plots) {
-    // Find nearest point on circle to this plot's centroid
-    const nearestOnCircle = turf.nearestPointOnLine(circleLineString, plot.centroidPoint, { units: 'meters' });
-    const nearestCoords = nearestOnCircle.geometry.coordinates;
-    const nearestLatLng = L.latLng(nearestCoords[1], nearestCoords[0]);
-    
-    // Calculate direction vector from lot center to nearest point (to place label outside)
-    const dx = nearestCoords[0] - lotCenter[0];
-    const dy = nearestCoords[1] - lotCenter[1];
-    const length = Math.sqrt(dx * dx + dy * dy);
-    
-    // Normalize and extend beyond circle edge
-    const offsetDistance = 0.00065; // ~70m in degrees (approximation)
-    const labelLng = nearestCoords[0] + (dx / length) * offsetDistance;
-    const labelLat = nearestCoords[1] + (dy / length) * offsetDistance;
-    const labelLatLng = L.latLng(labelLat, labelLng);
-    
-    labelPositions.push({
-      plot,
-      labelLatLng,
-      nearestLatLng,
-      angle: Math.atan2(dy, dx) // Store angle for collision detection
-    });
-  }
-  
-  // Simple collision avoidance - adjust labels that are too close
-  const minAngleSeparation = 0.3; // radians (~17 degrees)
-  labelPositions.sort((a, b) => a.angle - b.angle);
-  
-  for (let i = 0; i < labelPositions.length; i++) {
-    const current = labelPositions[i];
-    const next = labelPositions[(i + 1) % labelPositions.length];
-    
-    let angleDiff = next.angle - current.angle;
-    if (angleDiff < 0) angleDiff += 2 * Math.PI;
-    
-    // If labels are too close, nudge the next one
-    if (angleDiff < minAngleSeparation && i < labelPositions.length - 1) {
-      const newAngle = current.angle + minAngleSeparation;
-      const radius = 0.00065;
-      const newLng = lotCenter[0] + Math.cos(newAngle) * (0.00135 + radius);
-      const newLat = lotCenter[1] + Math.sin(newAngle) * (0.00135 + radius);
-      next.labelLatLng = L.latLng(newLat, newLng);
-      next.angle = newAngle;
+  const labelNodes = plots.map(plot => ({
+    plot,
+    angle: plot.angle,
+    radiusM: baseRadiusM,
+    latLng: null,
+    vx: 0,
+    vy: 0
+  }));
+
+  const toLatLng = (angle, radiusM) => {
+    const bearing = ((angle * 180 / Math.PI) + 360) % 360;
+    const dest = turf.destination(lotCenterPoint, radiusM / 1000, bearing, { units: 'kilometers' });
+    return L.latLng(dest.geometry.coordinates[1], dest.geometry.coordinates[0]);
+  };
+
+  const projectNode = (n) => {
+    n.radiusM = Math.max(minRadiusM, Math.min(maxRadiusM, n.radiusM));
+    n.latLng = toLatLng(n.angle, n.radiusM);
+  };
+
+  labelNodes.forEach(projectNode);
+
+  // Fast force-like relaxation: mild attraction to anchor + pairwise repulsion.
+  for (let iter = 0; iter < 14; iter++) {
+    for (const n of labelNodes) {
+      const targetAngle = Math.atan2(n.plot.anchorCoords[1] - lotCenter[1], n.plot.anchorCoords[0] - lotCenter[0]);
+      let da = targetAngle - n.angle;
+      while (da > Math.PI) da -= 2 * Math.PI;
+      while (da < -Math.PI) da += 2 * Math.PI;
+      n.vx += da * 0.08;
+      n.vy += (baseRadiusM - n.radiusM) * 0.02;
+    }
+
+    for (let i = 0; i < labelNodes.length; i++) {
+      for (let j = i + 1; j < labelNodes.length; j++) {
+        const a = labelNodes[i], b = labelNodes[j];
+        const d = map.distance(a.latLng, b.latLng);
+        if (d >= minLabelDistanceM) continue;
+        const push = (minLabelDistanceM - d) / Math.max(minLabelDistanceM, 1);
+
+        let da = a.angle - b.angle;
+        while (da > Math.PI) da -= 2 * Math.PI;
+        while (da < -Math.PI) da += 2 * Math.PI;
+        const dir = da >= 0 ? 1 : -1;
+
+        a.vx += 0.09 * push * dir;
+        b.vx -= 0.09 * push * dir;
+        a.vy += 1.3 * push;
+        b.vy += 1.3 * push;
+      }
+    }
+
+    for (const n of labelNodes) {
+      n.angle += n.vx;
+      n.radiusM += n.vy;
+      n.vx *= 0.58;
+      n.vy *= 0.58;
+      projectNode(n);
     }
   }
-  
-  // Draw labels and connecting lines
-  for (const { plot, labelLatLng } of labelPositions) {
-    
-    // Create label content - different text based on distance from site
+
+  const ensureOutsideCircle = (latLng) => {
+    const d = map.distance(latLng, lotCenterLatLng);
+    if (d >= minRadiusM) return latLng;
+    const bearing = turf.bearing(lotCenterPoint, turf.point([latLng.lng, latLng.lat]));
+    const bumped = turf.destination(lotCenterPoint, minRadiusM / 1000, bearing, { units: 'kilometers' });
+    return L.latLng(bumped.geometry.coordinates[1], bumped.geometry.coordinates[0]);
+  };
+
+  const getLabelEdgeAnchor = (labelMarker, targetLatLng) => {
+    const centerPt = map.latLngToContainerPoint(labelMarker.getLatLng());
+    const targetPt = map.latLngToContainerPoint(targetLatLng);
+    const dx = targetPt.x - centerPt.x;
+    const dy = targetPt.y - centerPt.y;
+    const len = Math.sqrt(dx * dx + dy * dy);
+    if (len < 1) return labelMarker.getLatLng();
+    const scale = 1 / Math.max(Math.abs(dx) / halfW, Math.abs(dy) / halfH);
+    const edgePt = L.point(centerPt.x + dx * scale, centerPt.y + dy * scale);
+    return map.containerPointToLatLng(edgePt);
+  };
+
+  for (const n of labelNodes) {
+    const plot = n.plot;
+    const labelLatLng = ensureOutsideCircle(n.latLng);
+
     let classification, slope;
-    
     if (plot.distanceM > 100) {
-      // Plot is >100m from site - show exclusion
       classification = 'Exclusion 2.2.3.2 A';
       slope = null;
     } else {
-      // Plot is <=100m from site - show normal classification
       classification = 'Class A Forest';
-      const slopeText = plot.isUpslope ? 'Upslope/0 Degrees' : 'Downslope/5 Degrees';
-      slope = slopeText;
+      slope = plot.isUpslope ? 'Upslope/0 Degrees' : 'Downslope/5 Degrees';
     }
+
     const balRating = calculateBalForPlot(classification, slope || 'Upslope/0 Degrees', Math.round(plot.distanceM));
-    
-    // Store label data in feature properties
-    // CRITICAL: Use spread operator to create NEW properties object (avoid reference sharing!)
-    plot.feature.properties = { 
+
+    plot.feature.properties = {
       ...plot.feature.properties,
       plotNumber: plot.number,
-      classification: classification,
-      slope: slope,
+      classification,
+      slope,
       distanceM: Math.round(plot.distanceM),
       balRating
     };
-    
-    console.log(`✓ Plot ${plot.number}: Set plotNumber on feature (ref check: ${plot.feature.properties.plotNumber})`);
-    
-    // Create label marker
+
     const labelMarker = L.marker(labelLatLng, {
       icon: L.divIcon({
         className: 'plot-label-marker',
         html: renderPlotLabelHTML(plot.number, classification, slope, balRating),
-        iconSize: [140, 70],
-        iconAnchor: [70, 35]
+        iconSize: labelIconSize,
+        iconAnchor: [halfW, halfH]
       }),
       interactive: true,
       draggable: true,
       autoPan: false
     });
 
-    labelMarker.on('drag', () => {
-      line.setLatLngs([labelMarker.getLatLng(), plot.centroidLatLng]);
-    });
+    const line = L.polyline([labelLatLng, plot.centroidLatLng], {
+      color: '#ffffff',
+      weight: 2.1,
+      opacity: 0.78,
+      dashArray: '3,6',
+      className: 'plot-label-line'
+    }).addTo(groups.plotLabels);
+
+    const getNearestPlotEdgeLatLng = () => {
+      try {
+        const markerPoint = turf.point([labelMarker.getLatLng().lng, labelMarker.getLatLng().lat]);
+        const nearest = turf.nearestPointOnLine(plot.boundaryLine, markerPoint, { units: 'meters' });
+        const c = nearest?.geometry?.coordinates;
+        if (Array.isArray(c) && c.length >= 2) return L.latLng(c[1], c[0]);
+      } catch {}
+      return plot.centroidLatLng;
+    };
+
+    const updateConnector = () => {
+      const safeLabel = ensureOutsideCircle(labelMarker.getLatLng());
+      if (!safeLabel.equals(labelMarker.getLatLng())) labelMarker.setLatLng(safeLabel);
+      const target = getNearestPlotEdgeLatLng();
+      const fromEdge = getLabelEdgeAnchor(labelMarker, target);
+      line.setLatLngs([fromEdge, target]);
+    };
+
+    labelMarker.on('drag', updateConnector);
+    labelMarker.on('dragend', updateConnector);
+    map.on('zoomend', updateConnector);
+    map.on('moveend', updateConnector);
 
     labelMarker.on('dblclick', (e) => {
       L.DomEvent.stopPropagation(e);
@@ -706,27 +798,19 @@ function createPlotLabels(vegGeoJSON, lotCenterLatLng, circle150mBounds) {
         labelMarker.setIcon(L.divIcon({
           className: 'plot-label-marker',
           html: renderPlotLabelHTML(plot.number, changes.classification, changes.slope, changes.balRating),
-          iconSize: [140, 70],
-          iconAnchor: [70, 35]
+          iconSize: labelIconSize,
+          iconAnchor: [halfW, halfH]
         }));
+        updateConnector();
       });
     });
-    
-    const line = L.polyline([labelLatLng, plot.centroidLatLng], {
-      color: '#ffffff',
-      weight: 2.5,
-      opacity: 0.8,
-      dashArray: '3,6',
-      className: 'plot-label-line'
-    }).addTo(groups.plotLabels);
 
     labelMarker.addTo(groups.plotLabels);
+    updateConnector();
   }
-  
-  // Count excluded vs normal plots
-  const excludedCount = labelPositions.filter(lp => lp.plot.distanceM > 100).length;
-  const normalCount = labelPositions.length - excludedCount;
-  
+
+  const excludedCount = labelNodes.filter(lp => lp.plot.distanceM > 100).length;
+  const normalCount = labelNodes.length - excludedCount;
   log(`🏷️ Created ${plots.length} plot labels (${normalCount} Class A Forest, ${excludedCount} Exclusion 2.2.3.2 A)`);
 }
 

@@ -61,8 +61,17 @@ function safe_project(string $p): string {
 
 function read_project_json(string $project): array {
   if ($project === '') return [];
-  $path = __DIR__ . "/{$project}/projectdetails.json";
-  if (!is_file($path)) return [];
+
+  // Preferred location after project storage consolidation.
+  $path = __DIR__ . "/projects/{$project}/projectdetails.json";
+
+  // Backward compatibility for older deployments that stored directly under root.
+  if (!is_file($path)) {
+    $legacyPath = __DIR__ . "/{$project}/projectdetails.json";
+    $path = is_file($legacyPath) ? $legacyPath : '';
+  }
+
+  if ($path === '' || !is_file($path)) return [];
   $raw = file_get_contents($path);
   $j = json_decode((string)$raw, true);
   return (json_last_error() === JSON_ERROR_NONE && is_array($j)) ? $j : [];

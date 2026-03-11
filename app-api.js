@@ -99,6 +99,21 @@ async function updateAddressFromAPI(lat, lng) {
 // ============================================================================
 // ROAD PARCELS API
 // ============================================================================
+
+function isReportMapMode() {
+  if (window.__BAL_REPORT_MAP_ONLY === true) return true;
+  const path = (window.location?.pathname || '').toLowerCase();
+  const params = new URLSearchParams(window.location?.search || '');
+  return path.endsWith('/map_only.php') && params.has('name');
+}
+
+function getSavedIncludedPhotoRefs(manifest) {
+  const refs = (manifest?.photos?.photos || [])
+    .map(p => p?.reference)
+    .filter(ref => typeof ref === 'string' && ref.trim() !== '');
+  return new Set(refs);
+}
+
 const ROAD_PARCEL_STYLE = {
   color: '#cbd5e1',        // Light slate grey outline
   weight: 2,
@@ -419,6 +434,7 @@ function applyPhotoSelectionByPlot() {
       return;
     }
 
+    // Keep 3 representative photos per plot: first, middle, last.
     const left = arr[0];
     const right = arr[arr.length - 1];
     const mid = arr[Math.floor((arr.length - 1) / 2)];
@@ -758,8 +774,9 @@ function filterPhotosToVegetation(vegGeo) {
   }
 
   const maxDistM = getPhotoMaxDistM();
-  let kept = 0, dropped = 0;
+  let kept = 0, dropped = 0, hiddenNotSelected = 0;
   let photoCounter = 1;
+  const savedIncludedRefs = window.__BAL_REPORT_INCLUDED_REFS instanceof Set ? window.__BAL_REPORT_INCLUDED_REFS : null;
 
   groups.parrows.clearLayers();
   groups.photos.clearLayers();
@@ -775,9 +792,6 @@ function filterPhotosToVegetation(vegGeo) {
       dropped++;
       continue;
     }
-
-    meta.photoNumber = photoCounter;
-    photoCounter++;
 
     const n = best.nearest;
     const nLng = n?.geometry?.coordinates?.[0];
@@ -813,8 +827,20 @@ function filterPhotosToVegetation(vegGeo) {
     }
     
     meta.plotNumber = resolvedPlotNumber;
-    if (typeof meta.includedInReport === 'undefined') meta.includedInReport = true;
-    
+    if (savedIncludedRefs && savedIncludedRefs.size > 0) {
+      meta.includedInReport = savedIncludedRefs.has(meta.ref);
+    } else if (typeof meta.includedInReport === 'undefined') {
+      meta.includedInReport = true;
+    }
+
+    if (isReportMapMode() && meta.includedInReport === false) {
+      hiddenNotSelected++;
+      continue;
+    }
+
+    meta.photoNumber = photoCounter;
+    photoCounter++;
+
     console.log(`   meta.plotNumber set to: ${meta.plotNumber}`);
     console.log(`━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━`);
     
@@ -880,7 +906,8 @@ function filterPhotosToVegetation(vegGeo) {
   }
 
   setStatus('parrows', 'success');
-  log(`📌 Photos filtered & numbered: kept ${kept}, removed ${dropped} (max edge dist = ${maxDistM} m).`);
+  const hiddenMsg = hiddenNotSelected > 0 ? `, hidden not-selected ${hiddenNotSelected}` : '';
+  log(`📌 Photos filtered & numbered: kept ${kept}, removed ${dropped}${hiddenMsg} (max edge dist = ${maxDistM} m).`);
   
   // Debug: Show plot assignments
   console.log('');
@@ -906,7 +933,11 @@ function filterPhotosToVegetation(vegGeo) {
   window.correctPhotosByPlot = plotGroups;
   console.log('✅ Saved correct photo-to-plot mapping to window.correctPhotosByPlot');
 
-  applyPhotoSelectionByPlot();
+  if (!(savedIncludedRefs && savedIncludedRefs.size > 0)) {
+    applyPhotoSelectionByPlot();
+  } else {
+    refreshPhotoMarkerStyles();
+  }
   
   console.log('═══════════════════════════════════════');
   console.log('');
@@ -1761,12 +1792,9 @@ document.getElementById('traceBtn').onclick = async () => {
 };
 
 
-// ============================================================================
-// SAVE PROJECT BUTTON
-// ============================================================================
-document.getElementById('saveProjectBtn')?.addEventListener('click', async function() {
-  const btn = this;
-  const originalText = btn.textContent;
+async function saveCurrentProject({ buttonEl = null, silent = false } = {}) {
+  const btn = buttonEl;
+  const originalText = btn?.textContent || '💾 SAVE';
   
   try {
     // First, log what global variables we have
@@ -1778,8 +1806,10 @@ document.getElementById('saveProjectBtn')?.addEventListener('click', async funct
     log(`neighborFeatures: ${neighborFeatures ? `✓ ${neighborFeatures.length} neighbors` : '✗ NULL'}`);
     log(`roadParcels: ${roadParcels ? `✓ ${roadParcels.length} roads` : '✗ NULL'}`);
     
-    btn.textContent = '💾 Saving...';
-    btn.disabled = true;
+    if (btn) {
+      btn.textContent = '💾 Saving...';
+      btn.disabled = true;
+    }
     
     const manifest = collectManifestData();
     
@@ -1793,8 +1823,10 @@ document.getElementById('saveProjectBtn')?.addEventListener('click', async funct
             '5. Wait for green polygons\n' +
             '6. THEN click SAVE\n\n' +
             'Check console (F12) for details.');
-      btn.textContent = originalText;
-      btn.disabled = false;
+      if (btn) {
+        btn.textContent = originalText;
+        btn.disabled = false;
+      }
       return;
     }
     
@@ -1863,24 +1895,49 @@ document.getElementById('saveProjectBtn')?.addEventListener('click', async funct
       // Store project name for report generation
       window.currentProjectName = result.projectName;
       
-      btn.textContent = '✓ SAVED';
+      if (btn) btn.textContent = '✓ SAVED';
       
-      setTimeout(() => {
-        const msg = result.isUpdate 
-          ? `Project updated!\n\nID: ${result.projectId}\nVersion: v${result.version}\nLocation: ${result.displayName}\n\nThis is an update to an existing project.`
-          : `Project saved!\n\nID: ${result.projectId}\nVersion: v${result.version}\nLocation: ${result.displayName}\n\nYou can now load this project anytime.`;
-        alert(msg);
+      if (!silent) {
+        setTimeout(() => {
+          const msg = result.isUpdate 
+            ? `Project updated!\n\nID: ${result.projectId}\nVersion: v${result.version}\nLocation: ${result.displayName}\n\nThis is an update to an existing project.`
+            : `Project saved!\n\nID: ${result.projectId}\nVersion: v${result.version}\nLocation: ${result.displayName}\n\nYou can now load this project anytime.`;
+          alert(msg);
+          if (btn) {
+            btn.textContent = originalText;
+            btn.disabled = false;
+          }
+        }, 800);
+      } else if (btn) {
         btn.textContent = originalText;
         btn.disabled = false;
-      }, 800);
+      }
+
+      return result;
     } else {
       throw new Error(result.error || 'Save failed');
     }
   } catch (err) {
     log(`❌ Save error: ${err.message}`);
-    alert(`Failed to save project: ${err.message}`);
-    btn.textContent = originalText;
-    btn.disabled = false;
+    if (!silent) {
+      alert(`Failed to save project: ${err.message}`);
+    }
+    if (btn) {
+      btn.textContent = originalText;
+      btn.disabled = false;
+    }
+    throw err;
+  }
+}
+
+// ============================================================================
+// SAVE PROJECT BUTTON
+// ============================================================================
+document.getElementById('saveProjectBtn')?.addEventListener('click', async function() {
+  try {
+    await saveCurrentProject({ buttonEl: this, silent: false });
+  } catch (_) {
+    // Errors handled in saveCurrentProject
   }
 });
 
@@ -1892,14 +1949,14 @@ document.getElementById('reportBtn')?.addEventListener('click', async function()
   const originalText = btn.textContent;
   
   try {
-    // Check if project has been saved
-    if (!window.currentProjectName) {
-      alert('⚠️ Please SAVE your project first!\n\nThe report needs a saved project to work with.\n\nClick "💾 SAVE" and then try "📋 GENERATE REPORT" again.');
-      return;
-    }
-    
     btn.textContent = '⏳ Generating...';
     btn.disabled = true;
+
+    // Always save first so report matches current map selections/photos
+    const saveResult = await saveCurrentProject({ silent: true });
+    if (!saveResult?.projectName && !window.currentProjectName) {
+      throw new Error('Unable to save the current project before generating report');
+    }
     
     log(`📋 Generating report for project: ${window.currentProjectName}`);
     
@@ -1943,7 +2000,7 @@ document.getElementById('reportBtn')?.addEventListener('click', async function()
     }
   } catch (err) {
     log(`❌ Report generation error: ${err.message}`);
-    alert(`Failed to generate report:\n\n${err.message}\n\nMake sure you've saved your project first!`);
+    alert(`Failed to generate report:\n\n${err.message}`);
     btn.textContent = originalText;
     btn.disabled = false;
   }
@@ -2195,6 +2252,8 @@ async function loadProject(projectName) {
       }
     }
     
+    window.__BAL_REPORT_INCLUDED_REFS = getSavedIncludedPhotoRefs(manifest);
+
     // Restore ALL raw photos (before filtering)
     if (manifest.photoAll && manifest.photoAll.length > 0) {
       log(`📷 Restoring ${manifest.photoAll.length} raw photos...`);
@@ -2275,10 +2334,10 @@ async function loadProject(projectName) {
           document.getElementById('minLotArea').value = manifest.settings.minLotArea || 1200;
         }
         if (document.getElementById('minVegPlotArea')) {
-          document.getElementById('minVegPlotArea').value = manifest.settings.minVegPlotArea || 50;
+          document.getElementById('minVegPlotArea').value = manifest.settings.minVegPlotArea || 300;
         }
         if (document.getElementById('mergeDistM')) {
-          document.getElementById('mergeDistM').value = manifest.settings.mergeDistM || 1.5;
+          document.getElementById('mergeDistM').value = manifest.settings.mergeDistM || 15;
         }
         const sensValue = manifest.settings.vegSensitivity || 18;
         if (document.getElementById('sensSlider')) {
