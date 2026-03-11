@@ -144,6 +144,13 @@ const DATA = {
 
 const imageryUrl = 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}';
 const map = L.map('map', { zoomControl: true, maxZoom: 19 }).setView([<?php echo $lotCentroid['lat']; ?>, <?php echo $lotCentroid['lng']; ?>], 17);
+const plotLabelLayer = L.layerGroup().addTo(map);
+
+const layoutObstacleState = {
+  photoPins: [],
+  photoLines: [],
+  distanceLines: []
+};
 
 L.tileLayer(imageryUrl, { maxZoom: 19, crossOrigin: 'anonymous' }).addTo(map);
 
@@ -229,46 +236,130 @@ DATA.plots.forEach(plot => {
   }).bindPopup('<strong>Plot ' + plot.plotNumber + '</strong><br>Classification: ' + plot.classification + '<br>Area: ' + plot.area + ' m²<br>Distance: ' + plot.distanceFromSite + ' m').addTo(map);
 });
 
-if (DATA.lot && DATA.plots.length > 0) {
-  // Use the SAME buffer150m that was calculated from lot edge
+function placePlotLabelsWithForces() {
+  plotLabelLayer.clearLayers();
+  if (!DATA.lot || !DATA.plots?.length) return;
+
   const lotFeature = { type: 'Feature', geometry: DATA.lot };
   const buffer150m = turf.buffer(lotFeature, 150, { units: 'meters' });
   const circleLineString = turf.polygonToLine(buffer150m);
-  
   const lotCenter = turf.centroid(lotFeature);
   const lotCenterCoords = lotCenter.geometry.coordinates;
-  const labelPositions = [];
-  
-  for (const plot of DATA.plots) {
+
+  const labelSizePx = { w: 140, h: 70 };
+  const halfDiagPx = Math.sqrt((labelSizePx.w / 2) ** 2 + (labelSizePx.h / 2) ** 2);
+  const metersPerPx = map.distance(
+    map.containerPointToLatLng([0, 0]),
+    map.containerPointToLatLng([100, 0])
+  ) / 100;
+  const minRadiusM = 150 + (halfDiagPx * metersPerPx) + 2;
+  const baseRadiusM = minRadiusM + 5;
+  const maxRadiusM = minRadiusM + 24;
+
+  const vegBoundaryLines = buildVegetationBoundaryLines({
+    type: 'FeatureCollection',
+    features: DATA.plots.map(plot => ({ type: 'Feature', geometry: plot.geometry, properties: {} }))
+  });
+
+  const toLatLng = (angle, radiusM) => {
+    const bearing = ((angle * 180 / Math.PI) + 360) % 360;
+    const dest = turf.destination(lotCenter, radiusM / 1000, bearing, { units: 'kilometers' });
+    return L.latLng(dest.geometry.coordinates[1], dest.geometry.coordinates[0]);
+  };
+
+  const nodes = DATA.plots.map((plot) => {
     const plotCenter = turf.point([plot.centroid.lng, plot.centroid.lat]);
     const nearestOnCircle = turf.nearestPointOnLine(circleLineString, plotCenter, { units: 'meters' });
-    const nearestCoords = nearestOnCircle.geometry.coordinates;
-    const dx = nearestCoords[0] - lotCenterCoords[0];
-    const dy = nearestCoords[1] - lotCenterCoords[1];
-    const length = Math.sqrt(dx * dx + dy * dy);
-    const offsetDistance = 0.00065;
-    const labelLng = nearestCoords[0] + (dx / length) * offsetDistance;
-    const labelLat = nearestCoords[1] + (dy / length) * offsetDistance;
-    labelPositions.push({ plot, labelLatLng: L.latLng(labelLat, labelLng), centroidLatLng: L.latLng(plot.centroid.lat, plot.centroid.lng), angle: Math.atan2(dy, dx) });
-  }
-  
-  const minAngleSeparation = 0.3;
-  labelPositions.sort((a, b) => a.angle - b.angle);
-  for (let i = 0; i < labelPositions.length; i++) {
-    const current = labelPositions[i];
-    const next = labelPositions[(i + 1) % labelPositions.length];
-    let angleDiff = next.angle - current.angle;
-    if (angleDiff < 0) angleDiff += 2 * Math.PI;
-    if (angleDiff < minAngleSeparation && i < labelPositions.length - 1) {
-      const newAngle = current.angle + minAngleSeparation;
-      const radius = 0.00065;
-      next.labelLatLng = L.latLng(lotCenterCoords[1] + Math.sin(newAngle) * (0.00135 + radius), lotCenterCoords[0] + Math.cos(newAngle) * (0.00135 + radius));
-      next.angle = newAngle;
+    const anchorCoords = nearestOnCircle.geometry.coordinates;
+    return {
+      plot,
+      angle: Math.atan2(anchorCoords[1] - lotCenterCoords[1], anchorCoords[0] - lotCenterCoords[0]),
+      radiusM: baseRadiusM,
+      vx: 0,
+      vy: 0,
+      latLng: null
+    };
+  });
+
+  const avoidPoints = [...layoutObstacleState.photoPins];
+  const avoidLines = [...layoutObstacleState.photoLines, ...layoutObstacleState.distanceLines];
+
+  for (let iter = 0; iter < 22; iter++) {
+    for (const n of nodes) {
+      n.latLng = toLatLng(n.angle, n.radiusM);
+
+      // Keep labels close to their own plot direction and 150m ring.
+      const target = turf.point([n.plot.centroid.lng, n.plot.centroid.lat]);
+      const nearCircle = turf.nearestPointOnLine(circleLineString, target, { units: 'meters' });
+      const tc = nearCircle.geometry.coordinates;
+      const targetAngle = Math.atan2(tc[1] - lotCenterCoords[1], tc[0] - lotCenterCoords[0]);
+      let da = targetAngle - n.angle;
+      while (da > Math.PI) da -= 2 * Math.PI;
+      while (da < -Math.PI) da += 2 * Math.PI;
+      n.vx += da * 0.06;
+      n.vy += (baseRadiusM - n.radiusM) * 0.05;
+
+      // Repulse from photo pins + key points.
+      for (const p of avoidPoints) {
+        const d = map.distance(n.latLng, p);
+        if (d > 42) continue;
+        const push = (42 - d) / 42;
+        const bearingFromCenter = turf.bearing(lotCenter, turf.point([p.lng, p.lat])) * Math.PI / 180;
+        n.vx += Math.sin(n.angle - bearingFromCenter) * 0.09 * push;
+        n.vy += 1.2 * push;
+      }
+
+      // Repulse from distance/photo lines.
+      for (const line of avoidLines) {
+        const nearest = turf.nearestPointOnLine(line, turf.point([n.latLng.lng, n.latLng.lat]), { units: 'meters' });
+        const d = Number(nearest?.properties?.dist);
+        if (!Number.isFinite(d) || d > 36) continue;
+        const push = (36 - d) / 36;
+        n.vy += 1.0 * push;
+        const c = nearest.geometry.coordinates;
+        const obstacleAngle = Math.atan2(c[1] - lotCenterCoords[1], c[0] - lotCenterCoords[0]);
+        n.vx += Math.sin(n.angle - obstacleAngle) * 0.07 * push;
+      }
+
+      // Repulse from vegetation polygons.
+      const nearestVeg = nearestOnLines(turf.point([n.latLng.lng, n.latLng.lat]), vegBoundaryLines);
+      if (Number.isFinite(nearestVeg.distM) && nearestVeg.distM < 30) {
+        n.vy += ((30 - nearestVeg.distM) / 30) * 1.0;
+      }
+    }
+
+    for (let i = 0; i < nodes.length; i++) {
+      for (let j = i + 1; j < nodes.length; j++) {
+        const a = nodes[i], b = nodes[j];
+        const d = map.distance(a.latLng, b.latLng);
+        if (d > 48) continue;
+        const push = (48 - d) / 48;
+        let da = a.angle - b.angle;
+        while (da > Math.PI) da -= 2 * Math.PI;
+        while (da < -Math.PI) da += 2 * Math.PI;
+        const dir = da >= 0 ? 1 : -1;
+        a.vx += 0.08 * push * dir;
+        b.vx -= 0.08 * push * dir;
+        a.vy += 1.1 * push;
+        b.vy += 1.1 * push;
+      }
+    }
+
+    for (const n of nodes) {
+      n.angle += n.vx;
+      n.radiusM = Math.max(minRadiusM, Math.min(maxRadiusM, n.radiusM + n.vy));
+      n.vx *= 0.55;
+      n.vy *= 0.55;
     }
   }
-  
-  for (const { plot, labelLatLng, centroidLatLng } of labelPositions) {
-    L.polyline([labelLatLng, centroidLatLng], { color: '#ffffff', weight: 2.5, opacity: 0.8, dashArray: '3,6', className: 'plot-label-line' }).addTo(map);
+
+  for (const n of nodes) {
+    const plot = n.plot;
+    const labelLatLng = toLatLng(n.angle, n.radiusM);
+    const centroidLatLng = L.latLng(plot.centroid.lat, plot.centroid.lng);
+
+    L.polyline([labelLatLng, centroidLatLng], { color: '#ffffff', weight: 2.5, opacity: 0.8, dashArray: '3,6', className: 'plot-label-line' }).addTo(plotLabelLayer);
+
     let labelHTML;
     if (plot.distanceFromSite > 100) {
       labelHTML = '<div class="plot-label-box"><div class="plot-label-number">Plot ' + plot.plotNumber + '</div><div class="plot-label-class">Exclusion 2.2.3.2 A</div></div>';
@@ -276,10 +367,13 @@ if (DATA.lot && DATA.plots.length > 0) {
       const classification = plot.classification === 'Class A Forest' ? 'Flame Zone' : plot.classification;
       labelHTML = '<div class="plot-label-box"><div class="plot-label-number">Plot ' + plot.plotNumber + '</div><div class="plot-label-class">' + classification + '</div><div class="plot-label-slope downslope">Downslope/5 Degrees</div></div>';
     }
-    L.marker(labelLatLng, { icon: L.divIcon({ className: 'plot-label-marker', html: labelHTML, iconSize: [140, 70], iconAnchor: [70, 35] }), interactive: false }).addTo(map);
+
+    L.marker(labelLatLng, { icon: L.divIcon({ className: 'plot-label-marker', html: labelHTML, iconSize: [140, 70], iconAnchor: [70, 35] }), interactive: false }).addTo(plotLabelLayer);
   }
-  
-  // Draw distance measurements (yellow arrows from lot to vegetation)
+}
+
+if (DATA.lot && DATA.plots.length > 0) {
+  const lotFeature = { type: 'Feature', geometry: DATA.lot };
   const vegGeo = {
     type: 'FeatureCollection',
     features: DATA.plots.map(plot => ({
@@ -394,6 +488,7 @@ function drawDistanceMeasurements(vegGeo, lotFeature) {
             opacity: 0.8,
             dashArray: '4,4'
           }).addTo(map);
+          layoutObstacleState.distanceLines.push(turf.lineString([[fromLL.lng, fromLL.lat], [toLL.lng, toLL.lat]]));
           
           // Circle marker at lot edge
           L.circleMarker(fromLL, {
@@ -608,6 +703,7 @@ function filterAndDisplayPhotos() {
     );
     
     marker.addTo(map);
+    layoutObstacleState.photoPins.push(ll);
     
     // Arrow line and head
     if (Number.isFinite(photo.nearestLat) && Number.isFinite(photo.nearestLng)) {
@@ -620,6 +716,8 @@ function filterAndDisplayPhotos() {
         opacity: 0.75,
         dashArray: '6,6'
       }).addTo(map);
+      layoutObstacleState.photoLines.push(turf.lineString([[ll.lng, ll.lat], [toLL.lng, toLL.lat]]));
+      layoutObstacleState.photoPins.push(toLL);
       
       // Arrow head
       L.marker(toLL, {
@@ -633,6 +731,7 @@ function filterAndDisplayPhotos() {
 // Run photo filtering after map loads
 setTimeout(() => {
   filterAndDisplayPhotos();
+  placePlotLabelsWithForces();
 }, 100);
 
 // Fit map bounds
