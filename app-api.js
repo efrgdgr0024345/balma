@@ -99,6 +99,21 @@ async function updateAddressFromAPI(lat, lng) {
 // ============================================================================
 // ROAD PARCELS API
 // ============================================================================
+
+function isReportMapMode() {
+  if (window.__BAL_REPORT_MAP_ONLY === true) return true;
+  const path = (window.location?.pathname || '').toLowerCase();
+  const params = new URLSearchParams(window.location?.search || '');
+  return path.endsWith('/map_only.php') && params.has('name');
+}
+
+function getSavedIncludedPhotoRefs(manifest) {
+  const refs = (manifest?.photos?.photos || [])
+    .map(p => p?.reference)
+    .filter(ref => typeof ref === 'string' && ref.trim() !== '');
+  return new Set(refs);
+}
+
 const ROAD_PARCEL_STYLE = {
   color: '#cbd5e1',        // Light slate grey outline
   weight: 2,
@@ -758,8 +773,9 @@ function filterPhotosToVegetation(vegGeo) {
   }
 
   const maxDistM = getPhotoMaxDistM();
-  let kept = 0, dropped = 0;
+  let kept = 0, dropped = 0, hiddenNotSelected = 0;
   let photoCounter = 1;
+  const savedIncludedRefs = window.__BAL_REPORT_INCLUDED_REFS instanceof Set ? window.__BAL_REPORT_INCLUDED_REFS : null;
 
   groups.parrows.clearLayers();
   groups.photos.clearLayers();
@@ -775,9 +791,6 @@ function filterPhotosToVegetation(vegGeo) {
       dropped++;
       continue;
     }
-
-    meta.photoNumber = photoCounter;
-    photoCounter++;
 
     const n = best.nearest;
     const nLng = n?.geometry?.coordinates?.[0];
@@ -813,8 +826,20 @@ function filterPhotosToVegetation(vegGeo) {
     }
     
     meta.plotNumber = resolvedPlotNumber;
-    if (typeof meta.includedInReport === 'undefined') meta.includedInReport = true;
-    
+    if (savedIncludedRefs && savedIncludedRefs.size > 0) {
+      meta.includedInReport = savedIncludedRefs.has(meta.ref);
+    } else if (typeof meta.includedInReport === 'undefined') {
+      meta.includedInReport = true;
+    }
+
+    if (isReportMapMode() && meta.includedInReport === false) {
+      hiddenNotSelected++;
+      continue;
+    }
+
+    meta.photoNumber = photoCounter;
+    photoCounter++;
+
     console.log(`   meta.plotNumber set to: ${meta.plotNumber}`);
     console.log(`━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━`);
     
@@ -880,7 +905,8 @@ function filterPhotosToVegetation(vegGeo) {
   }
 
   setStatus('parrows', 'success');
-  log(`📌 Photos filtered & numbered: kept ${kept}, removed ${dropped} (max edge dist = ${maxDistM} m).`);
+  const hiddenMsg = hiddenNotSelected > 0 ? `, hidden not-selected ${hiddenNotSelected}` : '';
+  log(`📌 Photos filtered & numbered: kept ${kept}, removed ${dropped}${hiddenMsg} (max edge dist = ${maxDistM} m).`);
   
   // Debug: Show plot assignments
   console.log('');
@@ -906,7 +932,11 @@ function filterPhotosToVegetation(vegGeo) {
   window.correctPhotosByPlot = plotGroups;
   console.log('✅ Saved correct photo-to-plot mapping to window.correctPhotosByPlot');
 
-  applyPhotoSelectionByPlot();
+  if (!(savedIncludedRefs && savedIncludedRefs.size > 0)) {
+    applyPhotoSelectionByPlot();
+  } else {
+    refreshPhotoMarkerStyles();
+  }
   
   console.log('═══════════════════════════════════════');
   console.log('');
@@ -2221,6 +2251,8 @@ async function loadProject(projectName) {
       }
     }
     
+    window.__BAL_REPORT_INCLUDED_REFS = getSavedIncludedPhotoRefs(manifest);
+
     // Restore ALL raw photos (before filtering)
     if (manifest.photoAll && manifest.photoAll.length > 0) {
       log(`📷 Restoring ${manifest.photoAll.length} raw photos...`);

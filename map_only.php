@@ -73,6 +73,7 @@ if ($name && !preg_match('/^[a-zA-Z0-9_-]+$/', $name)) {
   <script>
     // Expose autoload name to your existing app
     window.__BAL_AUTOLOAD_NAME = <?php echo json_encode($name, JSON_UNESCAPED_SLASHES); ?>;
+    window.__BAL_REPORT_MAP_ONLY = true;
   </script>
 </head>
 
