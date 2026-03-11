@@ -559,6 +559,25 @@ function createPlotLabels(vegGeoJSON, lotCenterLatLng, circle150mBounds) {
   const lotCenter = [lotCenterLatLng.lng, lotCenterLatLng.lat];
   const lotCenterPoint = turf.point(lotCenter);
 
+  const labelIconSize = [124, 58];
+  const halfW = labelIconSize[0] / 2;
+  const halfH = labelIconSize[1] / 2;
+  const halfDiagPx = Math.sqrt((halfW * halfW) + (halfH * halfH));
+
+  const pxToMeters = (px) => {
+    const c = map.getSize();
+    const a = map.containerPointToLatLng([c.x / 2, c.y / 2]);
+    const b = map.containerPointToLatLng([c.x / 2 + px, c.y / 2]);
+    return map.distance(a, b);
+  };
+
+  const labelEdgeBufferM = 8;
+  const minRadiusM = 150 + pxToMeters(halfDiagPx) + labelEdgeBufferM; // full textbox outside 150m circle
+  const baseRadiusM = minRadiusM + 18;
+  const maxRadiusM = minRadiusM + 95;
+  const minAngleSeparation = 0.25;
+  const minLabelDistanceM = 48;
+
   const plots = [];
   for (let i = 0; i < features.length; i++) {
     const feature = features[i];
@@ -592,12 +611,6 @@ function createPlotLabels(vegGeoJSON, lotCenterLatLng, circle150mBounds) {
     return;
   }
 
-  const minRadiusM = 162;
-  const baseRadiusM = 178;
-  const maxRadiusM = 235;
-  const minAngleSeparation = 0.24;
-  const minLabelDistanceM = 52;
-
   const labelPositions = plots
     .map(plot => ({ plot, angle: plot.angle, radiusM: baseRadiusM, labelLatLng: null }))
     .sort((a, b) => a.angle - b.angle);
@@ -614,7 +627,7 @@ function createPlotLabels(vegGeoJSON, lotCenterLatLng, circle150mBounds) {
     return L.latLng(dest.geometry.coordinates[1], dest.geometry.coordinates[0]);
   };
 
-  for (let pass = 0; pass < 6; pass++) {
+  for (let pass = 0; pass < 7; pass++) {
     for (let i = 0; i < labelPositions.length; i++) {
       const current = labelPositions[i];
       const prev = labelPositions[(i - 1 + labelPositions.length) % labelPositions.length];
@@ -622,16 +635,12 @@ function createPlotLabels(vegGeoJSON, lotCenterLatLng, circle150mBounds) {
 
       if (i > 0) {
         const gapPrev = current.angle - prev.angle;
-        if (gapPrev < minAngleSeparation) {
-          current.angle = prev.angle + minAngleSeparation;
-        }
+        if (gapPrev < minAngleSeparation) current.angle = prev.angle + minAngleSeparation;
       }
 
       if (i < labelPositions.length - 1) {
         const gapNext = next.angle - current.angle;
-        if (gapNext < minAngleSeparation) {
-          current.angle -= (minAngleSeparation - gapNext) * 0.5;
-        }
+        if (gapNext < minAngleSeparation) current.angle -= (minAngleSeparation - gapNext) * 0.5;
       }
 
       current.angle = normalizeAngle(current.angle);
@@ -645,8 +654,8 @@ function createPlotLabels(vegGeoJSON, lotCenterLatLng, circle150mBounds) {
         const b = labelPositions[j];
         const d = map.distance(a.labelLatLng, b.labelLatLng);
         if (d < minLabelDistanceM) {
-          a.radiusM = Math.min(maxRadiusM, a.radiusM + 6);
-          b.radiusM = Math.min(maxRadiusM, b.radiusM + 6);
+          a.radiusM = Math.min(maxRadiusM, a.radiusM + 8);
+          b.radiusM = Math.min(maxRadiusM, b.radiusM + 8);
           a.labelLatLng = toLatLng(a.angle, a.radiusM);
           b.labelLatLng = toLatLng(b.angle, b.radiusM);
         }
@@ -654,9 +663,32 @@ function createPlotLabels(vegGeoJSON, lotCenterLatLng, circle150mBounds) {
     }
   }
 
-  for (const { plot, labelLatLng } of labelPositions) {
-    let classification, slope;
+  const ensureOutsideCircle = (markerLatLng) => {
+    const d = map.distance(markerLatLng, lotCenterLatLng);
+    if (d >= minRadiusM) return markerLatLng;
+    const bearing = turf.bearing(lotCenterPoint, turf.point([markerLatLng.lng, markerLatLng.lat]));
+    const bumped = turf.destination(lotCenterPoint, minRadiusM / 1000, bearing, { units: 'kilometers' });
+    return L.latLng(bumped.geometry.coordinates[1], bumped.geometry.coordinates[0]);
+  };
 
+  const getLabelEdgeAnchor = (labelMarker, targetLatLng) => {
+    const centerPt = map.latLngToContainerPoint(labelMarker.getLatLng());
+    const targetPt = map.latLngToContainerPoint(targetLatLng);
+    const dx = targetPt.x - centerPt.x;
+    const dy = targetPt.y - centerPt.y;
+    const len = Math.sqrt(dx * dx + dy * dy);
+    if (len < 1) return labelMarker.getLatLng();
+
+    const scale = 1 / Math.max(Math.abs(dx) / halfW, Math.abs(dy) / halfH);
+    const edgePt = L.point(centerPt.x + dx * scale, centerPt.y + dy * scale);
+    return map.containerPointToLatLng(edgePt);
+  };
+
+  for (const pos of labelPositions) {
+    const { plot } = pos;
+    const labelLatLng = ensureOutsideCircle(pos.labelLatLng);
+
+    let classification, slope;
     if (plot.distanceM > 100) {
       classification = 'Exclusion 2.2.3.2 A';
       slope = null;
@@ -670,8 +702,8 @@ function createPlotLabels(vegGeoJSON, lotCenterLatLng, circle150mBounds) {
     plot.feature.properties = {
       ...plot.feature.properties,
       plotNumber: plot.number,
-      classification: classification,
-      slope: slope,
+      classification,
+      slope,
       distanceM: Math.round(plot.distanceM),
       balRating
     };
@@ -680,17 +712,35 @@ function createPlotLabels(vegGeoJSON, lotCenterLatLng, circle150mBounds) {
       icon: L.divIcon({
         className: 'plot-label-marker',
         html: renderPlotLabelHTML(plot.number, classification, slope, balRating),
-        iconSize: [124, 58],
-        iconAnchor: [62, 29]
+        iconSize: labelIconSize,
+        iconAnchor: [halfW, halfH]
       }),
       interactive: true,
       draggable: true,
       autoPan: false
     });
 
-    labelMarker.on('drag', () => {
-      line.setLatLngs([labelMarker.getLatLng(), plot.centroidLatLng]);
-    });
+    const line = L.polyline([labelLatLng, plot.centroidLatLng], {
+      color: '#ffffff',
+      weight: 2.1,
+      opacity: 0.78,
+      dashArray: '3,6',
+      className: 'plot-label-line'
+    }).addTo(groups.plotLabels);
+
+    const updateConnector = () => {
+      const safeLabel = ensureOutsideCircle(labelMarker.getLatLng());
+      if (!safeLabel.equals(labelMarker.getLatLng())) {
+        labelMarker.setLatLng(safeLabel);
+      }
+      const fromEdge = getLabelEdgeAnchor(labelMarker, plot.centroidLatLng);
+      line.setLatLngs([fromEdge, plot.centroidLatLng]);
+    };
+
+    labelMarker.on('drag', updateConnector);
+    labelMarker.on('dragend', updateConnector);
+    map.on('zoomend', updateConnector);
+    map.on('moveend', updateConnector);
 
     labelMarker.on('dblclick', (e) => {
       L.DomEvent.stopPropagation(e);
@@ -699,21 +749,15 @@ function createPlotLabels(vegGeoJSON, lotCenterLatLng, circle150mBounds) {
         labelMarker.setIcon(L.divIcon({
           className: 'plot-label-marker',
           html: renderPlotLabelHTML(plot.number, changes.classification, changes.slope, changes.balRating),
-          iconSize: [124, 58],
-          iconAnchor: [62, 29]
+          iconSize: labelIconSize,
+          iconAnchor: [halfW, halfH]
         }));
+        updateConnector();
       });
     });
 
-    const line = L.polyline([labelLatLng, plot.centroidLatLng], {
-      color: '#ffffff',
-      weight: 2.25,
-      opacity: 0.78,
-      dashArray: '3,6',
-      className: 'plot-label-line'
-    }).addTo(groups.plotLabels);
-
     labelMarker.addTo(groups.plotLabels);
+    updateConnector();
   }
 
   const excludedCount = labelPositions.filter(lp => lp.plot.distanceM > 100).length;

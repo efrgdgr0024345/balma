@@ -418,29 +418,13 @@ function refreshPhotoMarkerStyles() {
 }
 
 function applyPhotoSelectionByPlot() {
-  const byPlot = {};
   groups.photos.eachLayer(m => {
     const meta = photoMarkerMeta.get(m);
     if (!meta?.plotNumber) return;
-    const key = String(meta.plotNumber);
-    if (!byPlot[key]) byPlot[key] = [];
-    byPlot[key].push(meta);
-  });
-
-  Object.keys(byPlot).forEach(plotNum => {
-    const arr = byPlot[plotNum].slice().sort((a, b) => (a.photoNumber || 0) - (b.photoNumber || 0));
-    if (arr.length <= 3) {
-      arr.forEach(m => { m.includedInReport = true; });
-      return;
+    // Default behavior: include all visible photos unless user/system explicitly marked excluded.
+    if (typeof meta.includedInReport === 'undefined') {
+      meta.includedInReport = true;
     }
-
-    const left = arr[0];
-    const right = arr[arr.length - 1];
-    const mid = arr[Math.floor((arr.length - 1) / 2)];
-    const keepRefs = new Set([left.ref, right.ref, mid.ref]);
-    arr.forEach(m => {
-      m.includedInReport = keepRefs.has(m.ref);
-    });
   });
 
   refreshPhotoMarkerStyles();
@@ -2333,10 +2317,10 @@ async function loadProject(projectName) {
           document.getElementById('minLotArea').value = manifest.settings.minLotArea || 1200;
         }
         if (document.getElementById('minVegPlotArea')) {
-          document.getElementById('minVegPlotArea').value = manifest.settings.minVegPlotArea || 50;
+          document.getElementById('minVegPlotArea').value = manifest.settings.minVegPlotArea || 300;
         }
         if (document.getElementById('mergeDistM')) {
-          document.getElementById('mergeDistM').value = manifest.settings.mergeDistM || 1.5;
+          document.getElementById('mergeDistM').value = manifest.settings.mergeDistM || 15;
         }
         const sensValue = manifest.settings.vegSensitivity || 18;
         if (document.getElementById('sensSlider')) {

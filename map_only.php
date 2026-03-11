@@ -97,8 +97,8 @@ if ($name && !preg_match('/^[a-zA-Z0-9_-]+$/', $name)) {
         <input type="range" id="sensSlider" min="5" max="50" value="18" style="width:100%">
 
         <input type="text" id="minLotArea" value="1200">
-        <input type="text" id="minVegPlotArea" value="50">
-        <input type="text" id="mergeDistM" value="1.5">
+        <input type="text" id="minVegPlotArea" value="300">
+        <input type="text" id="mergeDistM" value="15">
         <input type="text" id="photoMaxDistM" value="20">
         <input type="text" id="photoSearchRM" value="150">
         <input type="text" id="photoAutoPop" value="0">

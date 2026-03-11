@@ -142,6 +142,7 @@ $addressData['lga'] = $lga;
 // Process vegetation plots
 $plots = [];
 $plotCount = 0;
+$photosForReportPages = [];
 if (isset($manifest['vegetation']['plots']) && is_array($manifest['vegetation']['plots'])) {
     error_log("Processing vegetation plots: " . count($manifest['vegetation']['plots']) . " plots found");
     
@@ -254,6 +255,20 @@ if (isset($manifest['vegetation']['plots']) && is_array($manifest['vegetation'][
             sort($photoNumbers);
             error_log("Plot {$plotNumber} photo numbers: [" . implode(', ', $photoNumbers) . "]");
             
+            // Preserve all selected photos for this plot in report photo pages
+            foreach ($plotPhotos as $photo) {
+                $ref = $photo['reference'] ?? $photo['ref'] ?? $photo['imageUrl'] ?? '';
+                $headingVal = $photo['heading'] ?? 0;
+                $photosForReportPages[] = [
+                    'photo_number' => $photo['photoNumber'] ?? null,
+                    'ref' => $ref,
+                    'url' => $ref ? "https://easyai.com.au/natasha/liveapi/photoapi.php?ref=" . urlencode($ref) . "&heading=" . $headingVal : '',
+                    'coordinates' => $photo['coordinates'] ?? null,
+                    'heading' => $headingVal,
+                    'plot_number' => $photo['plotNumber'] ?? $plotNumber
+                ];
+            }
+
             // Use first photo as primary for display
             if (count($plotPhotos) > 0) {
                 $firstPhoto = $plotPhotos[0];
@@ -454,12 +469,15 @@ if (isset($manifest['photoAll']) && is_array($manifest['photoAll'])) {
 
 // Process filtered photos (the ones shown with numbers on map)
 $filteredPhotos = [];
-if (isset($manifest['photos']['photos']) && is_array($manifest['photos']['photos'])) {
+if (!empty($photosForReportPages)) {
+    $filteredPhotos = $photosForReportPages;
+} elseif (isset($manifest['photos']['photos']) && is_array($manifest['photos']['photos'])) {
     foreach ($manifest['photos']['photos'] as $photo) {
+        $ref = $photo['reference'] ?? $photo['ref'] ?? '';
         $filteredPhotos[] = [
             'photo_number' => $photo['photoNumber'] ?? null,
-            'ref' => $photo['reference'] ?? $photo['ref'] ?? '',
-            'url' => isset($photo['reference']) ? "https://easyai.com.au/natasha/liveapi/photoapi.php?ref={$photo['reference']}&heading=" . ($photo['heading'] ?? 0) : '',
+            'ref' => $ref,
+            'url' => $ref ? "https://easyai.com.au/natasha/liveapi/photoapi.php?ref=" . urlencode($ref) . "&heading=" . ($photo['heading'] ?? 0) : '',
             'coordinates' => $photo['coordinates'] ?? null,
             'heading' => $photo['heading'] ?? 0,
             'plot_number' => $photo['plotNumber'] ?? null
