@@ -547,6 +547,8 @@ function renderPlotLabelHTML(plotNum, classification, slope, balRating) {
     </div>`;
 }
 
+let plotLabelPxToMetersCache = { zoom: null, value: null };
+
 function createPlotLabels(vegGeoJSON, lotCenterLatLng, circle150mBounds) {
   groups.plotLabels.clearLayers();
 
@@ -565,10 +567,17 @@ function createPlotLabels(vegGeoJSON, lotCenterLatLng, circle150mBounds) {
   const halfDiagPx = Math.sqrt((halfW * halfW) + (halfH * halfH));
 
   const pxToMeters = (px) => {
-    const c = map.getSize();
-    const a = map.containerPointToLatLng([c.x / 2, c.y / 2]);
-    const b = map.containerPointToLatLng([c.x / 2 + px, c.y / 2]);
-    return map.distance(a, b);
+    const zoom = map.getZoom();
+    if (plotLabelPxToMetersCache.zoom !== zoom || !Number.isFinite(plotLabelPxToMetersCache.value)) {
+      const c = map.getSize();
+      const a = map.containerPointToLatLng([c.x / 2, c.y / 2]);
+      const b = map.containerPointToLatLng([c.x / 2 + 1, c.y / 2]);
+      plotLabelPxToMetersCache = {
+        zoom,
+        value: map.distance(a, b)
+      };
+    }
+    return px * plotLabelPxToMetersCache.value;
   };
 
   const outsideBufferM = 6;
