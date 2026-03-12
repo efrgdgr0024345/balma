@@ -6,6 +6,47 @@
   <title>GIS Pro | BAL Audit v2.1 (Mobile-Friendly)</title>
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
   <link rel="stylesheet" href="styles.css?v=2.1">
+
+  <script>
+    (function () {
+      const params = new URLSearchParams(window.location.search || '');
+      const autoloadName = (params.get('name') || params.get('project') || params.get('p') || '').trim();
+      const reportMode = params.get('report_map') === '1';
+      window.__BAL_AUTOLOAD_NAME = autoloadName;
+      window.__BAL_REPORT_MAP_ONLY = reportMode;
+      if (reportMode) {
+        document.documentElement.classList.add('report-map-mode');
+      }
+    })();
+  </script>
+  <style>
+    .report-map-mode .side,
+    .report-map-mode .sidebar-overlay,
+    .report-map-mode .sidebar-toggle,
+    .report-map-mode #addrBar,
+    .report-map-mode #hoverBox,
+    .report-map-mode #rcHint,
+    .report-map-mode #crosshairLayer,
+    .report-map-mode #loadProjectModal,
+    .report-map-mode #vegEditCanvas,
+    .report-map-mode #vegEditCursor {
+      display: none !important;
+    }
+    .report-map-mode .map-wrap {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100vh;
+      margin: 0;
+      padding: 0;
+    }
+    .report-map-mode #map {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+    }
+  </style>
 </head>
 <body>
 
@@ -221,5 +262,79 @@
 <script src="./app-core.js?v=2.1"></script>
 <script src="./app-map.js?v=2.1"></script>
 <script src="./app-api.js?v=2.1"></script>
+
+<script>
+(function () {
+  const name = (window.__BAL_AUTOLOAD_NAME || '').trim();
+  if (!name) return;
+
+  function tryCallLoader() {
+    const candidates = [
+      () => window.loadProjectByName?.(name),
+      () => window.BAL?.loadProjectByName?.(name),
+      () => window.BAL?.loadProject?.(name),
+      () => window.loadProject?.(name),
+    ];
+
+    for (const fn of candidates) {
+      try {
+        const r = fn();
+        if (r !== undefined) return true;
+      } catch (e) {}
+    }
+    return false;
+  }
+
+  function clickLoadUIFallback() {
+    const btn = document.getElementById('loadProjectBtn');
+    if (btn) btn.click();
+
+    const tryFill = () => {
+      const input =
+        document.querySelector('#loadProjectModal input[type="text"]') ||
+        document.querySelector('input[name="name"]') ||
+        document.querySelector('input[name="project"]');
+      if (input) {
+        input.value = name;
+        input.dispatchEvent(new Event('input', { bubbles: true }));
+      }
+
+      const loadBtn =
+        document.querySelector('#loadProjectModal button[data-action="load"]') ||
+        Array.from(document.querySelectorAll('#loadProjectModal button'))
+          .find(b => (b.textContent || '').toLowerCase().includes('load'));
+
+      if (loadBtn) loadBtn.click();
+    };
+
+    setTimeout(tryFill, 300);
+    setTimeout(tryFill, 800);
+  }
+
+  function forceLeafletResize() {
+    try { window.map?.invalidateSize?.(true); } catch(e){}
+    try { window._map?.invalidateSize?.(true); } catch(e){}
+    try { window.BAL?.map?.invalidateSize?.(true); } catch(e){}
+  }
+
+  window.addEventListener('load', () => {
+    let attempts = 0;
+    const timer = setInterval(() => {
+      attempts++;
+      forceLeafletResize();
+
+      if (tryCallLoader()) {
+        clearInterval(timer);
+        setTimeout(forceLeafletResize, 600);
+        setTimeout(forceLeafletResize, 1600);
+        return;
+      }
+
+      if (attempts === 8) clickLoadUIFallback();
+      if (attempts >= 14) clearInterval(timer);
+    }, 250);
+  });
+})();
+</script>
 </body>
 </html>
