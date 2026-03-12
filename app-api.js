@@ -104,6 +104,7 @@ function isReportMapMode() {
   if (window.__BAL_REPORT_MAP_ONLY === true) return true;
   const path = (window.location?.pathname || '').toLowerCase();
   const params = new URLSearchParams(window.location?.search || '');
+  if (params.get('report_map') === '1') return true;
   return path.endsWith('/map_only.php') && params.has('name');
 }
 

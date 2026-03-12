@@ -4,7 +4,7 @@ declare(strict_types=1);
 /**
  * report.php — AS 3959 BAL Assessment Report (Single-file, vanilla JS)
  * UPDATED (this revision):
- * - Embed live BAL map (map_only.php) into Page 2 Site Plan area using project=... URL
+ * - Embed live BAL map (index.html in report-map mode) into Page 2 Site Plan area using project=... URL
  * - Added CSP directive: frame-src 'self' (explicitly allow same-origin iframe)
  */
 
@@ -17,7 +17,7 @@ $csp = [
   "default-src 'self'",
   "base-uri 'self'",
   "frame-ancestors 'self'",
-  "frame-src 'self'", // ✅ allow same-origin iframe embed (map_only.php)
+  "frame-src 'self'", // ✅ allow same-origin iframe embed
   "form-action 'self'",
   "script-src 'self' 'unsafe-inline' https://cdn.tailwindcss.com",
   "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://cdn.tailwindcss.com",
@@ -451,7 +451,7 @@ $storageKey = 'as3959_bal_report_v' . APP_VERSION . ($project ? ('__' . $project
             style="border:0"
             loading="lazy"
             referrerpolicy="strict-origin-when-cross-origin"
-            src="./map_only.php?name=<?= h($project) ?>"
+            src="./index.html?report_map=1&name=<?= h($project) ?>"
           ></iframe>
 
           <!-- Optional label (safe, can remove later) -->

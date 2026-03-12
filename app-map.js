@@ -582,9 +582,8 @@ function createPlotLabels(vegGeoJSON, lotCenterLatLng, circle150mBounds) {
 
   const outsideBufferM = 6;
   const minRadiusM = 150 + pxToMeters(halfDiagPx) + outsideBufferM;
-  const baseRadiusM = minRadiusM + 6;
-  const maxRadiusM = minRadiusM + 42;
-  const minLabelDistanceM = 44;
+  const baseRadiusM = minRadiusM + 4;
+  const maxRadiusM = minRadiusM + 26;
 
   const circle150m = turf.circle(lotCenterPoint, 0.15, { units: 'kilometers', steps: 128 });
   const circleLineString = turf.polygonToLine(circle150m);
@@ -652,14 +651,7 @@ function createPlotLabels(vegGeoJSON, lotCenterLatLng, circle150mBounds) {
     return;
   }
 
-  const labelNodes = plots.map(plot => ({
-    plot,
-    angle: plot.angle,
-    radiusM: baseRadiusM,
-    latLng: null,
-    vx: 0,
-    vy: 0
-  }));
+  const labelNodes = plots.map(plot => ({ plot, latLng: null, candidates: [] }));
 
   const toLatLng = (angle, radiusM) => {
     const bearing = ((angle * 180 / Math.PI) + 360) % 360;
@@ -667,220 +659,177 @@ function createPlotLabels(vegGeoJSON, lotCenterLatLng, circle150mBounds) {
     return L.latLng(dest.geometry.coordinates[1], dest.geometry.coordinates[0]);
   };
 
-  const projectNode = (n) => {
-    n.radiusM = Math.max(minRadiusM, Math.min(maxRadiusM, n.radiusM));
-    n.latLng = toLatLng(n.angle, n.radiusM);
+  const toContainerRect = (latLng) => {
+    const p = map.latLngToContainerPoint(latLng);
+    return {
+      left: p.x - halfW,
+      right: p.x + halfW,
+      top: p.y - halfH,
+      bottom: p.y + halfH,
+      center: p
+    };
   };
 
-  labelNodes.forEach(projectNode);
+  const rectsOverlapPx = (a, b, pad = 8) => (
+    a.left < b.right + pad &&
+    a.right > b.left - pad &&
+    a.top < b.bottom + pad &&
+    a.bottom > b.top - pad
+  );
 
-  // Build obstacle primitives once per render, in screen space.
-  const obstaclePrimitives = [];
-  const pushPointObstacle = (pt, kind) => {
-    obstaclePrimitives.push({
-      type: 'point',
-      kind,
-      x: pt.x,
-      y: pt.y,
-      minX: pt.x,
-      minY: pt.y,
-      maxX: pt.x,
-      maxY: pt.y
-    });
-  };
-  const pushSegmentObstacle = (a, b, kind) => {
-    if (!a || !b) return;
-    obstaclePrimitives.push({
-      type: 'segment',
-      kind,
-      ax: a.x,
-      ay: a.y,
-      bx: b.x,
-      by: b.y,
-      minX: Math.min(a.x, b.x),
-      minY: Math.min(a.y, b.y),
-      maxX: Math.max(a.x, b.x),
-      maxY: Math.max(a.y, b.y)
-    });
+  const distancePointToSegmentPx = (p, a, b) => {
+    const dx = b.x - a.x;
+    const dy = b.y - a.y;
+    if (dx === 0 && dy === 0) return Math.hypot(p.x - a.x, p.y - a.y);
+    const t = Math.max(0, Math.min(1, ((p.x - a.x) * dx + (p.y - a.y) * dy) / (dx * dx + dy * dy)));
+    const projX = a.x + t * dx;
+    const projY = a.y + t * dy;
+    return Math.hypot(p.x - projX, p.y - projY);
   };
 
-  groups.photos.eachLayer((layer) => {
-    if (typeof layer.getLatLng !== 'function') return;
-    pushPointObstacle(map.latLngToContainerPoint(layer.getLatLng()), 'photo-pin');
-  });
-
-  const addLineSegments = (layerGroup, kind, minSegPx = 7) => {
-    layerGroup.eachLayer((layer) => {
-      if (typeof layer.getLatLngs !== 'function') return;
-      const raw = layer.getLatLngs();
-      const latLngs = Array.isArray(raw?.[0]) ? raw.flat() : raw;
-      if (!Array.isArray(latLngs) || latLngs.length < 2) return;
-      const points = latLngs.map(ll => map.latLngToContainerPoint(ll));
-      let anchor = points[0];
-      for (let i = 1; i < points.length; i++) {
-        const p = points[i];
-        const dx = p.x - anchor.x;
-        const dy = p.y - anchor.y;
-        if ((dx * dx + dy * dy) < (minSegPx * minSegPx) && i < points.length - 1) continue;
-        pushSegmentObstacle(anchor, p, kind);
-        anchor = p;
+  const flattenLatLngs = (latLngs) => {
+    if (!Array.isArray(latLngs)) return [];
+    const out = [];
+    const walk = (arr) => {
+      for (const item of arr) {
+        if (!item) continue;
+        if (Array.isArray(item)) walk(item);
+        else if (typeof item.lat === 'number' && typeof item.lng === 'number') out.push(item);
       }
-    });
+    };
+    walk(latLngs);
+    return out;
   };
 
-  addLineSegments(groups.measurements, 'distance-line');
-  addLineSegments(groups.parrows, 'distance-line');
+  const obstaclePointsPx = [];
+  const obstacleSegmentsPx = [];
 
-  for (const feature of features) {
-    try {
-      const lineLike = turf.polygonToLine(feature);
-      const coords = coordsFromLineLike(lineLike);
-      if (!coords.length) continue;
-      const sampled = [];
-      const sampleStep = Math.max(1, Math.floor(coords.length / 24));
-      for (let i = 0; i < coords.length; i += sampleStep) sampled.push(coords[i]);
-      if (coords.length > 1) sampled.push(coords[coords.length - 1]);
-      for (let i = 0; i < sampled.length - 1; i++) {
-        const a = sampled[i], b = sampled[i + 1];
-        if (!Array.isArray(a) || !Array.isArray(b)) continue;
-        pushSegmentObstacle(
-          map.latLngToContainerPoint(L.latLng(a[1], a[0])),
-          map.latLngToContainerPoint(L.latLng(b[1], b[0])),
-          'veg-boundary'
-        );
+  for (const layer of groups.photos.getLayers()) {
+    if (typeof layer.getLatLng === 'function') {
+      obstaclePointsPx.push(map.latLngToContainerPoint(layer.getLatLng()));
+    }
+  }
+  for (const grp of [groups.parrows, groups.measurements]) {
+    for (const layer of grp.getLayers()) {
+      if (typeof layer.getLatLngs !== 'function') continue;
+      const pts = flattenLatLngs(layer.getLatLngs()).map(ll => map.latLngToContainerPoint(ll));
+      for (let i = 0; i < pts.length; i++) {
+        obstaclePointsPx.push(pts[i]);
+        if (i > 0) obstacleSegmentsPx.push([pts[i - 1], pts[i]]);
       }
-    } catch {}
+    }
+  }
+  for (const plot of plots) {
+    const coords = coordsFromLineLike(plot.boundaryLine);
+    for (const c of coords) {
+      if (!Array.isArray(c) || c.length < 2) continue;
+      obstaclePointsPx.push(map.latLngToContainerPoint(L.latLng(c[1], c[0])));
+    }
   }
 
-  const obstacleGridByZoom = new Map();
-  const getObstacleGrid = () => {
-    const zoom = map.getZoom();
-    if (obstacleGridByZoom.has(zoom)) return obstacleGridByZoom.get(zoom);
-    const cellSize = Math.max(labelIconSize[0], labelIconSize[1]);
-    const buckets = new Map();
-    const keyFor = (ix, iy) => `${ix},${iy}`;
-    const put = (prim) => {
-      const minX = Math.floor(prim.minX / cellSize);
-      const maxX = Math.floor(prim.maxX / cellSize);
-      const minY = Math.floor(prim.minY / cellSize);
-      const maxY = Math.floor(prim.maxY / cellSize);
-      for (let ix = minX; ix <= maxX; ix++) {
-        for (let iy = minY; iy <= maxY; iy++) {
-          const k = keyFor(ix, iy);
-          if (!buckets.has(k)) buckets.set(k, []);
-          buckets.get(k).push(prim);
-        }
-      }
-    };
-    obstaclePrimitives.forEach(put);
-    const grid = {
-      cellSize,
-      buckets,
-      query(rect) {
-        const out = new Set();
-        const minX = Math.floor(rect.minX / cellSize);
-        const maxX = Math.floor(rect.maxX / cellSize);
-        const minY = Math.floor(rect.minY / cellSize);
-        const maxY = Math.floor(rect.maxY / cellSize);
-        for (let ix = minX; ix <= maxX; ix++) {
-          for (let iy = minY; iy <= maxY; iy++) {
-            const chunk = buckets.get(keyFor(ix, iy));
-            if (!chunk) continue;
-            for (const prim of chunk) out.add(prim);
-          }
-        }
-        return out;
-      }
-    };
-    obstacleGridByZoom.set(zoom, grid);
-    return grid;
+  const obstaclePenalty = (rect) => {
+    const center = rect.center;
+    let penalty = 0;
+    for (const op of obstaclePointsPx) {
+      const d = Math.hypot(op.x - center.x, op.y - center.y);
+      if (d < 24) penalty += (24 - d) * 4;
+    }
+    for (const [a, b] of obstacleSegmentsPx) {
+      const d = distancePointToSegmentPx(center, a, b);
+      if (d < 18) penalty += (18 - d) * 5;
+    }
+    return penalty;
   };
 
-  // Fast force-like relaxation: mild attraction to anchor + pairwise repulsion.
-  const maxIter = 14;
-  const iterLimit = Math.min(maxIter, 6 + (2 * labelNodes.length));
-  const obstacleGrid = getObstacleGrid();
-  for (let iter = 0; iter < iterLimit; iter++) {
-    let overlapCount = 0;
+  const nearestPlotEdgeTo = (plot, latLng) => {
+    try {
+      const markerPoint = turf.point([latLng.lng, latLng.lat]);
+      const nearest = turf.nearestPointOnLine(plot.boundaryLine, markerPoint, { units: 'meters' });
+      const c = nearest?.geometry?.coordinates;
+      if (Array.isArray(c) && c.length >= 2) {
+        return L.latLng(c[1], c[0]);
+      }
+    } catch {}
+    return plot.centroidLatLng;
+  };
 
-    for (const n of labelNodes) {
-      const targetAngle = Math.atan2(n.plot.anchorCoords[1] - lotCenter[1], n.plot.anchorCoords[0] - lotCenter[0]);
-      let da = targetAngle - n.angle;
-      while (da > Math.PI) da -= 2 * Math.PI;
-      while (da < -Math.PI) da += 2 * Math.PI;
-      n.vx += da * 0.08;
-      n.vy += (baseRadiusM - n.radiusM) * 0.02;
-    }
+  const connectorDistanceM = (plot, labelLatLng) => {
+    const target = nearestPlotEdgeTo(plot, labelLatLng);
+    return map.distance(labelLatLng, target);
+  };
 
-    for (let i = 0; i < labelNodes.length; i++) {
-      for (let j = i + 1; j < labelNodes.length; j++) {
-        const a = labelNodes[i], b = labelNodes[j];
-        const d = map.distance(a.latLng, b.latLng);
-        if (d >= minLabelDistanceM) continue;
-        overlapCount++;
-        const push = (minLabelDistanceM - d) / Math.max(minLabelDistanceM, 1);
+  const normalizedDelta = (a, b) => {
+    let d = a - b;
+    while (d > Math.PI) d -= 2 * Math.PI;
+    while (d < -Math.PI) d += 2 * Math.PI;
+    return Math.abs(d);
+  };
 
-        let da = a.angle - b.angle;
-        while (da > Math.PI) da -= 2 * Math.PI;
-        while (da < -Math.PI) da += 2 * Math.PI;
-        const dir = da >= 0 ? 1 : -1;
-
-        a.vx += 0.09 * push * dir;
-        b.vx -= 0.09 * push * dir;
-        a.vy += 1.3 * push;
-        b.vy += 1.3 * push;
+  for (const node of labelNodes) {
+    const candidateList = [];
+    const radii = [minRadiusM, baseRadiusM, Math.min(maxRadiusM, baseRadiusM + 10), maxRadiusM];
+    const angleSteps = [0, 0.12, -0.12, 0.22, -0.22, 0.34, -0.34, 0.48, -0.48];
+    for (const radiusM of radii) {
+      for (const offset of angleSteps) {
+        const angle = node.plot.angle + offset;
+        const latLng = toLatLng(angle, radiusM);
+        const rect = toContainerRect(latLng);
+        const connM = connectorDistanceM(node.plot, latLng);
+        const score =
+          connM * 1.6 +
+          obstaclePenalty(rect) +
+          normalizedDelta(angle, node.plot.angle) * 40 +
+          (radiusM - minRadiusM) * 1.2;
+        candidateList.push({ latLng, rect, score, connM });
       }
     }
+    candidateList.sort((a, b) => a.score - b.score);
+    node.candidates = candidateList.slice(0, 10);
+    node.latLng = node.candidates[0]?.latLng || toLatLng(node.plot.angle, baseRadiusM);
+  }
 
-    for (const n of labelNodes) {
-      const c = map.latLngToContainerPoint(n.latLng);
-      const rect = {
-        minX: c.x - halfW,
-        minY: c.y - halfH,
-        maxX: c.x + halfW,
-        maxY: c.y + halfH
-      };
-      const nearby = obstacleGrid.query({
-        minX: rect.minX - 20,
-        minY: rect.minY - 20,
-        maxX: rect.maxX + 20,
-        maxY: rect.maxY + 20
-      });
+  const placed = [];
+  const overlapPenalty = (rect) => {
+    let penalty = 0;
+    for (const p of placed) if (rectsOverlapPx(rect, p.rect)) penalty += 1500;
+    return penalty;
+  };
 
-      for (const prim of nearby) {
-        if (prim.maxX < rect.minX || prim.minX > rect.maxX || prim.maxY < rect.minY || prim.minY > rect.maxY) continue;
-        overlapCount++;
-        if (prim.type === 'point') {
-          const dx = c.x - prim.x;
-          const dy = c.y - prim.y;
-          const len = Math.max(1, Math.sqrt(dx * dx + dy * dy));
-          n.vx += (dx / len) * 0.02;
-          n.vy += 0.45;
-        } else {
-          const sx = prim.bx - prim.ax;
-          const sy = prim.by - prim.ay;
-          const segLen2 = Math.max(1, (sx * sx) + (sy * sy));
-          const t = Math.max(0, Math.min(1, (((c.x - prim.ax) * sx) + ((c.y - prim.ay) * sy)) / segLen2));
-          const px = prim.ax + (sx * t);
-          const py = prim.ay + (sy * t);
-          const dx = c.x - px;
-          const dy = c.y - py;
-          const len = Math.max(1, Math.sqrt(dx * dx + dy * dy));
-          n.vx += (dx / len) * 0.018;
-          n.vy += 0.28;
+  labelNodes.sort((a, b) => a.plot.distanceM - b.plot.distanceM);
+  for (const node of labelNodes) {
+    let best = null;
+    for (const c of node.candidates) {
+      const totalScore = c.score + overlapPenalty(c.rect);
+      if (!best || totalScore < best.totalScore) best = { ...c, totalScore };
+    }
+    node.latLng = best?.latLng || node.latLng;
+    const rect = best?.rect || toContainerRect(node.latLng);
+    placed.push({ node, rect });
+  }
+
+  for (let pass = 0; pass < 5; pass++) {
+    let moved = 0;
+    for (const p of placed) {
+      let bestRect = p.rect;
+      let bestLatLng = p.node.latLng;
+      let bestScore = Infinity;
+      for (const c of p.node.candidates) {
+        let score = c.score;
+        for (const other of placed) {
+          if (other === p) continue;
+          if (rectsOverlapPx(c.rect, other.rect)) score += 1500;
+        }
+        if (score < bestScore) {
+          bestScore = score;
+          bestRect = c.rect;
+          bestLatLng = c.latLng;
         }
       }
+      if (!bestLatLng.equals(p.node.latLng)) moved++;
+      p.node.latLng = bestLatLng;
+      p.rect = bestRect;
     }
-
-    for (const n of labelNodes) {
-      n.angle += n.vx;
-      n.radiusM += n.vy;
-      n.vx *= 0.58;
-      n.vy *= 0.58;
-      projectNode(n);
-    }
-
-    if (overlapCount === 0) break;
+    if (moved === 0) break;
   }
 
   const ensureOutsideCircle = (latLng) => {
