@@ -149,7 +149,8 @@ const plotLabelLayer = L.layerGroup().addTo(map);
 const layoutObstacleState = {
   photoPins: [],
   photoLines: [],
-  distanceLines: []
+  distanceLines: [],
+  plotLabelAnchors: []
 };
 
 L.tileLayer(imageryUrl, { maxZoom: 19, crossOrigin: 'anonymous' }).addTo(map);
@@ -238,6 +239,7 @@ DATA.plots.forEach(plot => {
 
 function placePlotLabelsWithForces() {
   plotLabelLayer.clearLayers();
+  layoutObstacleState.plotLabelAnchors = [];
   if (!DATA.lot || !DATA.plots?.length) return;
 
   const lotFeature = { type: 'Feature', geometry: DATA.lot };
@@ -357,6 +359,7 @@ function placePlotLabelsWithForces() {
     const plot = n.plot;
     const labelLatLng = toLatLng(n.angle, n.radiusM);
     const centroidLatLng = L.latLng(plot.centroid.lat, plot.centroid.lng);
+    layoutObstacleState.plotLabelAnchors.push(labelLatLng);
 
     L.polyline([labelLatLng, centroidLatLng], { color: '#ffffff', weight: 2.5, opacity: 0.8, dashArray: '3,6', className: 'plot-label-line' }).addTo(plotLabelLayer);
 
@@ -728,21 +731,39 @@ function filterAndDisplayPhotos() {
   });
 }
 
-// Run photo filtering after map loads
+function fitReportMapForExport() {
+  if (!DATA.lot) return;
+
+  const lotFeature = { type: 'Feature', geometry: DATA.lot };
+  const buffer250m = turf.buffer(lotFeature, 250, { units: 'meters' }); // 150m ring + 100m breathing room
+  const bbox = turf.bbox(buffer250m);
+  const bounds = L.latLngBounds([[bbox[1], bbox[0]], [bbox[3], bbox[2]]]);
+
+  for (const ll of layoutObstacleState.plotLabelAnchors || []) {
+    if (ll && Number.isFinite(ll.lat) && Number.isFinite(ll.lng)) bounds.extend(ll);
+  }
+
+  const obstaclePts = [...(layoutObstacleState.photoPins || [])];
+  for (const ll of obstaclePts) {
+    if (ll && Number.isFinite(ll.lat) && Number.isFinite(ll.lng)) bounds.extend(ll);
+  }
+
+  map.fitBounds(bounds, {
+    paddingTopLeft: [60, 60],
+    paddingBottomRight: [60, 60],
+    maxZoom: 18
+  });
+}
+
+// Run photo filtering and layout after map loads
 setTimeout(() => {
   filterAndDisplayPhotos();
   placePlotLabelsWithForces();
-}, 100);
+  fitReportMapForExport();
 
-// Fit map bounds
-setTimeout(() => {
-  if (DATA.lot) {
-    const lotFeature = { type: 'Feature', geometry: DATA.lot };
-    const buffer150m = turf.buffer(lotFeature, 150, { units: 'meters' });
-    const bbox = turf.bbox(buffer150m);
-    map.fitBounds([[bbox[1], bbox[0]], [bbox[3], bbox[2]]], { padding: [50, 50] });
-  }
-}, 500);
+  // One follow-up fit after layout settles to avoid clipped labels near edges.
+  setTimeout(() => fitReportMapForExport(), 250);
+}, 100);
 </script>
 </body>
 </html>
