@@ -648,36 +648,37 @@ input[type="range"]{
 }
 
 .plot-label-box {
+  --plot-label-scale: 1;
   background: rgba(255, 255, 255, 0.96);
   border: 1px solid rgba(15, 23, 42, 0.18);
-  border-radius: 6px;
-  padding: 4px 6px;
+  border-radius: calc(6px * var(--plot-label-scale));
+  padding: calc(4px * var(--plot-label-scale)) calc(6px * var(--plot-label-scale));
   box-shadow: 0 3px 9px rgba(0, 0, 0, 0.38);
   text-align: left;
-  min-width: 112px;
+  min-width: calc(112px * var(--plot-label-scale));
   line-height: 1.15;
   backdrop-filter: blur(2px);
 }
 
 .plot-label-number {
   font-weight: 800;
-  font-size: 10px;
+  font-size: calc(10px * var(--plot-label-scale));
   color: #0a0f1c;
-  margin-bottom: 1px;
+  margin-bottom: calc(1px * var(--plot-label-scale));
   letter-spacing: 0.01em;
 }
 
 .plot-label-class {
   font-weight: 700;
-  font-size: 9px;
+  font-size: calc(9px * var(--plot-label-scale));
   color: #0a0f1c;
-  margin-bottom: 1px;
+  margin-bottom: calc(1px * var(--plot-label-scale));
 }
 
 .plot-label-slope {
   font-weight: 600;
-  font-size: 8px;
-  margin-top: 1px;
+  font-size: calc(8px * var(--plot-label-scale));
+  margin-top: calc(1px * var(--plot-label-scale));
 }
 
 .plot-label-slope.upslope {
@@ -698,9 +699,9 @@ input[type="range"]{
 }
 
 .plot-label-bal {
-  margin-top: 2px;
+  margin-top: calc(2px * var(--plot-label-scale));
   font-weight: 800;
-  font-size: 9px;
+  font-size: calc(9px * var(--plot-label-scale));
   color: #1d4ed8;
 }
 
