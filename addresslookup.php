@@ -148,6 +148,25 @@ function slipFindAddressCandidates(float $lat, float $lng, int $distanceM, int $
     return curl_json($url, $debug);
 }
 
+function slipFindAddressCandidatesByQuery(string $query, int $maxLocations, array &$debug): array {
+    $query = trim($query);
+    if ($query === '') {
+        return [];
+    }
+
+    $maxLocations = max(1, min(25, $maxLocations));
+    $base = "https://services.slip.wa.gov.au/public/rest/services/Geocoder/ESRIWAGeocoder/GeocodeServer/findAddressCandidates";
+    $url  = $base . "?" . http_build_query([
+        'f' => 'json',
+        'SingleLine' => $query,
+        'maxLocations' => $maxLocations,
+        'outSR' => 4326,
+        'outFields' => '*',
+    ]);
+
+    return curl_json($url, $debug);
+}
+
 function formatFrontageAddress(array $props): string {
     $lot  = trim((string)($props['lot_number'] ?? ''));
     $n1   = trim((string)($props['road_number_1'] ?? ''));
@@ -260,6 +279,27 @@ function help_payload(): array {
 }
 
 /* ===================== API HANDLER ===================== */
+
+$action = strtolower(trim((string)fget('action', '')));
+if ($action === 'geocode') {
+    $debug = [];
+    $query = trim((string)fget('q', fget('singleLine', '')));
+    if ($query === '') {
+        json_out(400, ['ok' => false, 'error' => 'Missing geocode query (q)']);
+    }
+
+    $geoMax = clamp_int(fget('maxLocations', fget('geoMax')), 1, 25, 5);
+    $geoRaw = slipFindAddressCandidatesByQuery($query, $geoMax, $debug);
+    $geoCands = $geoRaw['candidates'] ?? [];
+    if (!is_array($geoCands)) $geoCands = [];
+
+    json_out(200, [
+        'ok' => true,
+        'query' => $query,
+        'count' => count($geoCands),
+        'candidates' => $geoCands,
+    ]);
+}
 
 $latRaw = fget('lat', null);
 $lngRaw = fget('lng', null);

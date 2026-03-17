@@ -13,7 +13,6 @@
 // Use same-origin endpoint so API behavior matches deployed code in this repo.
 const ADDRESSLOOKUP_API = 'addresslookup.php';
 const ROAD_API_BASE = 'https://easyai.com.au/natasha/liveapi/road.php';
-const WA_GEOCODER_API = 'https://services.slip.wa.gov.au/public/rest/services/Geocoder/ESRIWAGeocoder/GeocodeServer/findAddressCandidates';
 
 // ============================================================================
 // ADDRESS LOOKUP API
@@ -58,19 +57,19 @@ async function geocodeAddressQuery(rawAddress) {
   const singleLine = normalizeAddressQuery(rawAddress);
   if (!singleLine) throw new Error('Missing address query');
 
-  const url = `${WA_GEOCODER_API}?${new URLSearchParams({
-    f: 'json',
-    SingleLine: singleLine,
-    maxLocations: '5',
-    outSR: '4326',
-    outFields: '*'
+  const url = `${ADDRESSLOOKUP_API}?${new URLSearchParams({
+    action: 'geocode',
+    q: singleLine,
+    maxLocations: '5'
   }).toString()}`;
 
-  log(`🔎 Geocoding address query → ${singleLine}`);
-  const res = await fetch(url, { method: 'GET', mode: 'cors', credentials: 'omit' });
+  log(`🔎 Geocoding address query (via local proxy) → ${singleLine}`);
+  const res = await fetch(url, { method: 'GET', credentials: 'same-origin' });
   if (!res.ok) throw new Error(`HTTP ${res.status}`);
 
   const j = await res.json();
+  if (!j || j.ok !== true) throw new Error(j?.error || 'Geocode API returned ok=false');
+
   const candidates = Array.isArray(j?.candidates) ? j.candidates : [];
   if (!candidates.length) throw new Error('No address candidates found');
 
