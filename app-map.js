@@ -535,11 +535,11 @@ function bindPlotEditor(plot, onChange) {
   modal.classList.add('open');
 }
 
-function renderPlotLabelHTML(plotNum, classification, slope, balRating) {
+function renderPlotLabelHTML(plotNum, classification, slope, balRating, scale = 1) {
   const slopeClass = String(slope || '').toLowerCase().includes('up') ? 'upslope' : 'downslope';
   const slopeLine = slope ? `<div class="plot-label-slope ${slopeClass}">${slope}</div>` : '';
   return `
-    <div class="plot-label-box" data-plot="${plotNum}" title="Drag to move. Double-click to edit.">
+    <div class="plot-label-box" data-plot="${plotNum}" title="Drag to move. Double-click to edit." style="--plot-label-scale:${scale};">
       <div class="plot-label-number">Plot ${plotNum}</div>
       <div class="plot-label-class">${classification || 'Class A Forest'}</div>
       ${slopeLine}
@@ -561,10 +561,26 @@ function createPlotLabels(vegGeoJSON, lotCenterLatLng, circle150mBounds) {
   const lotCenter = [lotCenterLatLng.lng, lotCenterLatLng.lat];
   const lotCenterPoint = turf.point(lotCenter);
 
-  const labelIconSize = [124, 58];
-  const halfW = labelIconSize[0] / 2;
-  const halfH = labelIconSize[1] / 2;
-  const halfDiagPx = Math.sqrt((halfW * halfW) + (halfH * halfH));
+  const baseLabelIconSize = [124, 58];
+  const referenceZoom = map.getZoom();
+  const getLabelScale = () => {
+    const zoomDelta = map.getZoom() - referenceZoom;
+    return Math.max(0.65, Math.min(1.2, 1 - (zoomDelta * 0.08)));
+  };
+  const getLabelMetrics = () => {
+    const scale = getLabelScale();
+    const width = baseLabelIconSize[0] * scale;
+    const height = baseLabelIconSize[1] * scale;
+    const halfW = width / 2;
+    const halfH = height / 2;
+    return {
+      scale,
+      iconSize: [width, height],
+      halfW,
+      halfH,
+      halfDiagPx: Math.sqrt((halfW * halfW) + (halfH * halfH))
+    };
+  };
 
   const pxToMeters = (px) => {
     const zoom = map.getZoom();
@@ -581,7 +597,11 @@ function createPlotLabels(vegGeoJSON, lotCenterLatLng, circle150mBounds) {
   };
 
   const outsideBufferM = 6;
-  const minRadiusM = 150 + pxToMeters(halfDiagPx) + outsideBufferM;
+  const getMinRadiusM = () => {
+    const { halfDiagPx } = getLabelMetrics();
+    return 150 + pxToMeters(halfDiagPx) + outsideBufferM;
+  };
+  const minRadiusM = getMinRadiusM();
   const baseRadiusM = minRadiusM + 4;
   const maxRadiusM = minRadiusM + 26;
 
@@ -660,6 +680,7 @@ function createPlotLabels(vegGeoJSON, lotCenterLatLng, circle150mBounds) {
   };
 
   const toContainerRect = (latLng) => {
+    const { halfW, halfH } = getLabelMetrics();
     const p = map.latLngToContainerPoint(latLng);
     return {
       left: p.x - halfW,
@@ -833,14 +854,18 @@ function createPlotLabels(vegGeoJSON, lotCenterLatLng, circle150mBounds) {
   }
 
   const ensureOutsideCircle = (latLng) => {
+    const minAllowedRadiusM = getMinRadiusM();
     const d = map.distance(latLng, lotCenterLatLng);
-    if (d >= minRadiusM) return latLng;
+    if (d >= minAllowedRadiusM) return latLng;
     const bearing = turf.bearing(lotCenterPoint, turf.point([latLng.lng, latLng.lat]));
-    const bumped = turf.destination(lotCenterPoint, minRadiusM / 1000, bearing, { units: 'kilometers' });
+    const bumped = turf.destination(lotCenterPoint, minAllowedRadiusM / 1000, bearing, { units: 'kilometers' });
     return L.latLng(bumped.geometry.coordinates[1], bumped.geometry.coordinates[0]);
   };
 
   const getLabelEdgeAnchor = (labelMarker, targetLatLng) => {
+    const currentIconSize = labelMarker?.options?.icon?.options?.iconSize || baseLabelIconSize;
+    const halfW = currentIconSize[0] / 2;
+    const halfH = currentIconSize[1] / 2;
     const centerPt = map.latLngToContainerPoint(labelMarker.getLatLng());
     const targetPt = map.latLngToContainerPoint(targetLatLng);
     const dx = targetPt.x - centerPt.x;
@@ -876,13 +901,18 @@ function createPlotLabels(vegGeoJSON, lotCenterLatLng, circle150mBounds) {
       balRating
     };
 
-    const labelMarker = L.marker(labelLatLng, {
-      icon: L.divIcon({
+    const createLabelIcon = (classificationValue, slopeValue, balRatingValue, scaleValue) => {
+      const { iconSize, halfW, halfH } = getLabelMetrics();
+      return L.divIcon({
         className: 'plot-label-marker',
-        html: renderPlotLabelHTML(plot.number, classification, slope, balRating),
-        iconSize: labelIconSize,
+        html: renderPlotLabelHTML(plot.number, classificationValue, slopeValue, balRatingValue, scaleValue),
+        iconSize,
         iconAnchor: [halfW, halfH]
-      }),
+      });
+    };
+
+    const labelMarker = L.marker(labelLatLng, {
+      icon: createLabelIcon(classification, slope, balRating, getLabelScale()),
       interactive: true,
       draggable: true,
       autoPan: false
@@ -906,7 +936,22 @@ function createPlotLabels(vegGeoJSON, lotCenterLatLng, circle150mBounds) {
       return plot.centroidLatLng;
     };
 
+    let lastScale = null;
+    const refreshLabelPresentation = (force = false) => {
+      const nextScale = getLabelScale();
+      if (!force && Number.isFinite(lastScale) && Math.abs(lastScale - nextScale) < 0.01) return;
+      const props = plot.feature.properties || {};
+      labelMarker.setIcon(createLabelIcon(
+        props.classification || classification,
+        props.slope ?? slope,
+        props.balRating || balRating,
+        nextScale
+      ));
+      lastScale = nextScale;
+    };
+
     const updateConnector = () => {
+      refreshLabelPresentation();
       const safeLabel = ensureOutsideCircle(labelMarker.getLatLng());
       if (!safeLabel.equals(labelMarker.getLatLng())) labelMarker.setLatLng(safeLabel);
       const target = getNearestPlotEdgeLatLng();
@@ -923,12 +968,7 @@ function createPlotLabels(vegGeoJSON, lotCenterLatLng, circle150mBounds) {
       L.DomEvent.stopPropagation(e);
       bindPlotEditor(plot, (changes) => {
         plot.feature.properties = { ...plot.feature.properties, ...changes };
-        labelMarker.setIcon(L.divIcon({
-          className: 'plot-label-marker',
-          html: renderPlotLabelHTML(plot.number, changes.classification, changes.slope, changes.balRating),
-          iconSize: labelIconSize,
-          iconAnchor: [halfW, halfH]
-        }));
+        refreshLabelPresentation(true);
         updateConnector();
       });
     });
