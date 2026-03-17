@@ -13,6 +13,7 @@
 // Use same-origin endpoint so API behavior matches deployed code in this repo.
 const ADDRESSLOOKUP_API = 'addresslookup.php';
 const ROAD_API_BASE = 'https://easyai.com.au/natasha/liveapi/road.php';
+const WA_GEOCODER_API = 'https://services.slip.wa.gov.au/public/rest/services/Geocoder/ESRIWAGeocoder/GeocodeServer/findAddressCandidates';
 
 // ============================================================================
 // ADDRESS LOOKUP API
@@ -42,6 +43,69 @@ function formatAddressFromBest(best) {
 
   const sub = [locality, extra].filter(Boolean).join('  •  ');
   return { line1, sub };
+}
+
+function normalizeAddressQuery(raw) {
+  const value = String(raw || '')
+    .replace(/\+/g, ' ')
+    .replace(/\s+-\s*$/, '')
+    .replace(/[\s,]+/g, ' ')
+    .trim();
+  return value;
+}
+
+async function geocodeAddressQuery(rawAddress) {
+  const singleLine = normalizeAddressQuery(rawAddress);
+  if (!singleLine) throw new Error('Missing address query');
+
+  const url = `${WA_GEOCODER_API}?${new URLSearchParams({
+    f: 'json',
+    SingleLine: singleLine,
+    maxLocations: '5',
+    outSR: '4326',
+    outFields: '*'
+  }).toString()}`;
+
+  log(`🔎 Geocoding address query → ${singleLine}`);
+  const res = await fetch(url, { method: 'GET', mode: 'cors', credentials: 'omit' });
+  if (!res.ok) throw new Error(`HTTP ${res.status}`);
+
+  const j = await res.json();
+  const candidates = Array.isArray(j?.candidates) ? j.candidates : [];
+  if (!candidates.length) throw new Error('No address candidates found');
+
+  candidates.sort((a, b) => Number(b?.score || 0) - Number(a?.score || 0));
+  const best = candidates[0] || {};
+  const x = safeNum(best?.location?.x);
+  const y = safeNum(best?.location?.y);
+  if (!Number.isFinite(x) || !Number.isFinite(y)) throw new Error('Geocoder returned invalid location');
+
+  return {
+    lat: y,
+    lng: x,
+    score: Number(best?.score || 0),
+    address: String(best?.address || best?.attributes?.LongLabel || singleLine)
+  };
+}
+
+async function autoloadAuditFromAddress(rawAddress) {
+  const query = normalizeAddressQuery(rawAddress);
+  if (!query) return;
+
+  try {
+    const best = await geocodeAddressQuery(query);
+    const latEl = document.getElementById('lat');
+    const lngEl = document.getElementById('lng');
+    if (latEl) latEl.value = best.lat.toFixed(6);
+    if (lngEl) lngEl.value = best.lng.toFixed(6);
+    localStorage.setItem('gis_pro_lat', String(best.lat.toFixed(6)));
+    localStorage.setItem('gis_pro_lng', String(best.lng.toFixed(6)));
+
+    log(`✅ Address resolved (${Math.round(best.score)}): ${best.address}`);
+    startAuditAt(best.lat, best.lng);
+  } catch (err) {
+    log(`❌ Address autoload failed: ${err?.message || err}`);
+  }
 }
 
 async function fetchAddressLookup(lat, lng, opts = {}) {

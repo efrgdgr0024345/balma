@@ -11,8 +11,10 @@
     (function () {
       const params = new URLSearchParams(window.location.search || '');
       const autoloadName = (params.get('name') || params.get('project') || params.get('p') || '').trim();
+      const autoloadAddress = (params.get('address') || params.get('addr') || params.get('a') || '').trim();
       const reportMode = params.get('report_map') === '1';
       window.__BAL_AUTOLOAD_NAME = autoloadName;
+      window.__BAL_AUTOLOAD_ADDRESS = autoloadAddress;
       window.__BAL_REPORT_MAP_ONLY = reportMode;
       if (reportMode) {
         document.documentElement.classList.add('report-map-mode');
@@ -266,7 +268,25 @@
 <script>
 (function () {
   const name = (window.__BAL_AUTOLOAD_NAME || '').trim();
-  if (!name) return;
+  const address = (window.__BAL_AUTOLOAD_ADDRESS || '').trim();
+  if (!name && !address) return;
+
+  if (!name && address) {
+    window.addEventListener('load', () => {
+      let attempts = 0;
+      const timer = setInterval(() => {
+        attempts++;
+        const fn = window.autoloadAuditFromAddress;
+        if (typeof fn === 'function') {
+          clearInterval(timer);
+          fn(address);
+          return;
+        }
+        if (attempts >= 20) clearInterval(timer);
+      }, 250);
+    });
+    return;
+  }
 
   function tryCallLoader() {
     const candidates = [
