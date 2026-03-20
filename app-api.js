@@ -44,6 +44,69 @@ function formatAddressFromBest(best) {
   return { line1, sub };
 }
 
+function normalizeAddressQuery(raw) {
+  const value = String(raw || '')
+    .replace(/\+/g, ' ')
+    .replace(/\s+-\s*$/, '')
+    .replace(/[\s,]+/g, ' ')
+    .trim();
+  return value;
+}
+
+async function geocodeAddressQuery(rawAddress) {
+  const singleLine = normalizeAddressQuery(rawAddress);
+  if (!singleLine) throw new Error('Missing address query');
+
+  const url = `${ADDRESSLOOKUP_API}?${new URLSearchParams({
+    action: 'geocode',
+    q: singleLine,
+    maxLocations: '5'
+  }).toString()}`;
+
+  log(`🔎 Geocoding address query (via local proxy) → ${singleLine}`);
+  const res = await fetch(url, { method: 'GET', credentials: 'same-origin' });
+  if (!res.ok) throw new Error(`HTTP ${res.status}`);
+
+  const j = await res.json();
+  if (!j || j.ok !== true) throw new Error(j?.error || 'Geocode API returned ok=false');
+
+  const candidates = Array.isArray(j?.candidates) ? j.candidates : [];
+  if (!candidates.length) throw new Error('No address candidates found');
+
+  candidates.sort((a, b) => Number(b?.score || 0) - Number(a?.score || 0));
+  const best = candidates[0] || {};
+  const x = safeNum(best?.location?.x);
+  const y = safeNum(best?.location?.y);
+  if (!Number.isFinite(x) || !Number.isFinite(y)) throw new Error('Geocoder returned invalid location');
+
+  return {
+    lat: y,
+    lng: x,
+    score: Number(best?.score || 0),
+    address: String(best?.address || best?.attributes?.LongLabel || singleLine)
+  };
+}
+
+async function autoloadAuditFromAddress(rawAddress) {
+  const query = normalizeAddressQuery(rawAddress);
+  if (!query) return;
+
+  try {
+    const best = await geocodeAddressQuery(query);
+    const latEl = document.getElementById('lat');
+    const lngEl = document.getElementById('lng');
+    if (latEl) latEl.value = best.lat.toFixed(6);
+    if (lngEl) lngEl.value = best.lng.toFixed(6);
+    localStorage.setItem('gis_pro_lat', String(best.lat.toFixed(6)));
+    localStorage.setItem('gis_pro_lng', String(best.lng.toFixed(6)));
+
+    log(`✅ Address resolved (${Math.round(best.score)}): ${best.address}`);
+    startAuditAt(best.lat, best.lng);
+  } catch (err) {
+    log(`❌ Address autoload failed: ${err?.message || err}`);
+  }
+}
+
 async function fetchAddressLookup(lat, lng, opts = {}) {
   const qLat = safeNum(lat), qLng = safeNum(lng);
   if (!Number.isFinite(qLat) || !Number.isFinite(qLng)) throw new Error('Invalid lat/lng');
