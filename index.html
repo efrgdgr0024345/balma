@@ -63,20 +63,21 @@
   <div class="card collapsible">
     <div class="card-header" data-card="location" role="button" tabindex="0" aria-expanded="true" aria-controls="card-content-location">
       <span class="card-number">1</span>
-      <span class="card-title">Primary Location</span>
+      <span class="card-title">Location & Audit Start</span>
       <span class="card-toggle">▼</span>
     </div>
     <div class="card-content" data-content="location" id="card-content-location">
-      <input type="text" id="lat" value="-31.90135" placeholder="Latitude" aria-label="Latitude">
-      <input type="text" id="lng" value="116.04742" placeholder="Longitude" aria-label="Longitude">
-      <button class="btn" id="analyzeBtn">BAL AUDIT</button>
-      <div class="mini">
-        Also pulls <b>road parcels</b> via: <span style="opacity:.9">/natasha/liveapi/road.php</span>
-      </div>
-      <div class="mini" style="margin-top:8px">
-        <b>Clicks:</b><br>
-        • <b>Right-click</b> = set GPS target (updates boxes).<br>
-        • <b>Left-click a lot</b> = first click removes red for that lot; click the <b>same lot again</b> (now "no red") to load the audit there.
+      <div class="mini compact-note">Primary workflow: load by URL address/lot input.</div>
+      <button class="btn" id="analyzeBtn">INITIALIZE AUDIT</button>
+      <button class="btn btn-ghost" id="gpsToggleBtn" type="button">GPS / Manual Target ▼</button>
+      <div class="gps-panel" id="gpsPanel" style="display:none">
+        <div class="row2">
+          <input type="text" id="lat" value="-31.90135" placeholder="Latitude" aria-label="Latitude">
+          <input type="text" id="lng" value="116.04742" placeholder="Longitude" aria-label="Longitude">
+        </div>
+        <div class="mini" style="margin-top:8px">
+          Right-click sets GPS target. Left-click lot once to clear red, click same lot again to load audit.
+        </div>
       </div>
     </div>
   </div>
@@ -97,30 +98,36 @@
       <div class="row3">
         <div>
           <div class="fieldLabel">MIN LOT AREA (m²)</div>
-          <input type="text" id="minLotArea" value="1200" placeholder="1200">
+          <input type="text" id="minLotArea" value="1200" placeholder="1200" readonly>
+          <input type="range" id="minLotAreaSlider" min="600" max="10000" step="100" value="1200">
         </div>
         <div>
           <div class="fieldLabel">MIN VEG PLOT (m²)</div>
-          <input type="text" id="minVegPlotArea" value="300" placeholder="300">
+          <input type="text" id="minVegPlotArea" value="300" placeholder="300" readonly>
+          <input type="range" id="minVegPlotAreaSlider" min="100" max="3000" step="50" value="300">
         </div>
         <div>
           <div class="fieldLabel">MERGE DIST (m)</div>
-          <input type="text" id="mergeDistM" value="15" placeholder="15">
+          <input type="text" id="mergeDistM" value="15" placeholder="15" readonly>
+          <input type="range" id="mergeDistMSlider" min="5" max="60" step="1" value="15">
         </div>
       </div>
 
       <div class="row3" style="margin-top:6px">
         <div>
           <div class="fieldLabel">PHOTO EDGE MAX (m)</div>
-          <input type="text" id="photoMaxDistM" value="200" placeholder="200">
+          <input type="text" id="photoMaxDistM" value="200" placeholder="200" readonly>
+          <input type="range" id="photoMaxDistMSlider" min="50" max="500" step="10" value="200">
         </div>
         <div>
           <div class="fieldLabel">PHOTO SEARCH R (m)</div>
-          <input type="text" id="photoSearchRM" value="200" placeholder="200">
+          <input type="text" id="photoSearchRM" value="200" placeholder="200" readonly>
+          <input type="range" id="photoSearchRMSlider" min="50" max="500" step="10" value="200">
         </div>
         <div>
           <div class="fieldLabel">AUTO POPUPS</div>
-          <input type="text" id="photoAutoPop" value="0" placeholder="0 or 1">
+          <input type="text" id="photoAutoPop" value="0" placeholder="0 or 1" readonly>
+          <input type="range" id="photoAutoPopSlider" min="0" max="1" step="1" value="0">
         </div>
       </div>
 

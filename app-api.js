@@ -13,6 +13,24 @@
 // Use same-origin endpoint so API behavior matches deployed code in this repo.
 const ADDRESSLOOKUP_API = 'addresslookup.php';
 const ROAD_API_BASE = 'https://easyai.com.au/natasha/liveapi/road.php';
+let autoTracePending = false;
+let autoTraceTimer = null;
+
+function maybeAutoTraceWhenReady() {
+  if (!autoTracePending) return;
+  if (!vegLayer || !mainLotFeature || !roadsReady || !neighborsReady) return;
+
+  if (autoTraceTimer) clearTimeout(autoTraceTimer);
+  autoTraceTimer = setTimeout(() => {
+    if (!autoTracePending) return;
+    autoTracePending = false;
+    const traceBtn = document.getElementById('traceBtn');
+    if (traceBtn) {
+      log('🤖 Auto-running CALCULATE RISK BLOCKS after layer load.');
+      traceBtn.click();
+    }
+  }, 450);
+}
 
 // ============================================================================
 // ADDRESS LOOKUP API
@@ -249,6 +267,7 @@ async function loadRoadParcelsAt(lat, lng, radiusM = 300) {
 
     log('🔄 Roads loaded, updating spectral exclusions...');
     scheduleSpectralUpdate();
+    maybeAutoTraceWhenReady();
   } catch (err) {
     setStatus('roads', 'error');
     roadsReady = false;
@@ -1074,6 +1093,7 @@ function startAuditAt(lat, lng) {
   global150m = null;
   roadsReady = false; 
   neighborsReady = false;
+  autoTracePending = true;
   mainLotFeature = null;
   neighborFeatures = [];
   
@@ -1175,6 +1195,7 @@ function startAuditAt(lat, lng) {
       }
       setStatus('lot', 'success'); 
       setStatus('veg', 'success');
+      maybeAutoTraceWhenReady();
     } catch (err) {
       log(`❌ LOT EVENT ERROR: ${err.message}`);
       console.error('Lot event error:', err);
@@ -1235,6 +1256,7 @@ function startAuditAt(lat, lng) {
 
       log('🔄 Neighbors loaded, updating spectral exclusions...');
       scheduleSpectralUpdate();
+      maybeAutoTraceWhenReady();
     } catch (err) {
       log(`❌ NEIGHBORS EVENT ERROR: ${err.message}`);
       console.error('Neighbors event error:', err);

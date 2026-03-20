@@ -861,7 +861,7 @@ function initVegEditOverlay() {
   }
 
   sidebar.addEventListener('click', function(e) {
-    if (e.target.tagName === 'BUTTON' && window.innerWidth <= 768) {
+    if (e.target.tagName === 'BUTTON' && e.target.id !== 'gpsToggleBtn' && window.innerWidth <= 768) {
       setTimeout(closeSidebar, 300);
     }
   });
@@ -922,6 +922,46 @@ function initVegEditOverlay() {
       const content = card.querySelector('.card-content');
       if (content) content.style.display = 'block';
     }
+  });
+
+  // Optional GPS panel (hidden by default; URL loading is primary workflow)
+  const gpsToggleBtn = document.getElementById('gpsToggleBtn');
+  const gpsPanel = document.getElementById('gpsPanel');
+  if (gpsToggleBtn && gpsPanel) {
+    gpsToggleBtn.addEventListener('click', () => {
+      const isOpen = gpsPanel.style.display !== 'none';
+      gpsPanel.style.display = isOpen ? 'none' : 'block';
+      gpsToggleBtn.textContent = isOpen ? 'GPS / Manual Target ▼' : 'GPS / Manual Target ▲';
+    });
+  }
+
+  // Numeric controls: slider drives readonly value box.
+  const sliderBindings = [
+    ['minLotAreaSlider', 'minLotArea'],
+    ['minVegPlotAreaSlider', 'minVegPlotArea'],
+    ['mergeDistMSlider', 'mergeDistM'],
+    ['photoMaxDistMSlider', 'photoMaxDistM'],
+    ['photoSearchRMSlider', 'photoSearchRM'],
+    ['photoAutoPopSlider', 'photoAutoPop'],
+  ];
+
+  sliderBindings.forEach(([sliderId, inputId]) => {
+    const slider = document.getElementById(sliderId);
+    const input = document.getElementById(inputId);
+    if (!slider || !input) return;
+
+    const apply = () => {
+      input.value = slider.value;
+      input.dispatchEvent(new Event('input', { bubbles: true }));
+      input.dispatchEvent(new Event('change', { bubbles: true }));
+    };
+
+    slider.addEventListener('input', apply);
+    // Sync slider with existing value at boot in case defaults differ.
+    if (input.value !== '') slider.value = String(input.value);
+    input.addEventListener('change', () => {
+      if (input.value !== '') slider.value = String(input.value);
+    });
   });
 })();
 
