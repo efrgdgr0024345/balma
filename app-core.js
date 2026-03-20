@@ -824,8 +824,10 @@ function initVegEditOverlay() {
 
     if (sidebar.classList.contains('open')) {
       sidebarToggle.textContent = '✕';
+      sidebarToggle.setAttribute('aria-expanded', 'true');
     } else {
       sidebarToggle.textContent = '☰';
+      sidebarToggle.setAttribute('aria-expanded', 'false');
     }
   }
 
@@ -833,11 +835,19 @@ function initVegEditOverlay() {
     sidebar.classList.remove('open');
     sidebarOverlay.classList.remove('active');
     sidebarToggle.textContent = '☰';
+    sidebarToggle.setAttribute('aria-expanded', 'false');
   }
 
   sidebarToggle.addEventListener('click', function(e) {
     e.stopPropagation();
     toggleSidebar();
+  });
+
+  sidebarToggle.addEventListener('keydown', function(e) {
+    if (e.key === 'Enter' || e.key === ' ') {
+      e.preventDefault();
+      toggleSidebar();
+    }
   });
 
   sidebarOverlay.addEventListener('click', closeSidebar);
@@ -869,7 +879,7 @@ function initVegEditOverlay() {
   const cardHeaders = document.querySelectorAll('.card-header');
 
   cardHeaders.forEach(header => {
-    header.addEventListener('click', function(e) {
+    function toggleCard(e) {
       if (e.target.tagName === 'INPUT' || e.target.tagName === 'BUTTON') {
         return;
       }
@@ -883,15 +893,25 @@ function initVegEditOverlay() {
       if (card.classList.contains('collapsed')) {
         content.style.display = 'none';
         toggle.textContent = '▶';
+        this.setAttribute('aria-expanded', 'false');
       } else {
         content.style.display = 'block';
         toggle.textContent = '▼';
+        this.setAttribute('aria-expanded', 'true');
 
         if (window.innerWidth <= 768) {
           setTimeout(() => {
             card.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
           }, 100);
         }
+      }
+    }
+
+    header.addEventListener('click', toggleCard);
+    header.addEventListener('keydown', function(e) {
+      if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        toggleCard.call(this, e);
       }
     });
   });

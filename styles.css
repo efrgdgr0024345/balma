@@ -75,6 +75,25 @@ body{
   transition: transform 0.3s ease-in-out;
 }
 
+.side-head{
+  margin-bottom:14px;
+  padding:14px;
+  border:1px solid rgba(255,255,255,.1);
+  border-radius:var(--r14);
+  background:linear-gradient(180deg, rgba(37,99,235,.18), rgba(15,23,42,.35));
+}
+.side-head-title{
+  font-weight:900;
+  letter-spacing:.02em;
+  font-size:15px;
+}
+.side-head-sub{
+  margin-top:4px;
+  color:rgba(238,243,255,.72);
+  font-size:12px;
+  line-height:1.35;
+}
+
 /* Mobile: sidebar slides in from left */
 @media (max-width: 768px) {
   .side {
@@ -165,6 +184,17 @@ body{
 
 .card-header:active {
   transform: scale(0.98);
+}
+
+.card-header:focus-visible,
+.btn:focus-visible,
+input[type="text"]:focus-visible,
+input[type="range"]:focus-visible,
+.chk-box:focus-visible,
+.sidebar-toggle:focus-visible,
+.load-modal-close:focus-visible {
+  outline:2px solid rgba(34,211,238,.95);
+  outline-offset:2px;
 }
 
 .card-number {
@@ -312,6 +342,9 @@ input[type="range"]{
   background:linear-gradient(180deg, rgba(15,118,110,1) 0%, rgba(13,148,136,1) 100%);
 }
 .btn-green:hover{filter:brightness(1.07)}
+.btn-danger{
+  background:linear-gradient(180deg, rgba(220,38,38,1) 0%, rgba(185,28,28,1) 100%);
+}
 
 /* Status board ----------------------------------------------------------- */
 .status-board{
@@ -804,6 +837,50 @@ input[type="range"]{
   transition: opacity 0.3s;
 }
 
+.load-modal{
+  display:none;
+  position:fixed;
+  top:0;left:0;right:0;bottom:0;
+  background:rgba(0,0,0,0.8);
+  z-index:10000;
+  align-items:center;
+  justify-content:center;
+  padding:20px;
+}
+.load-modal-panel{
+  background:var(--card);
+  border:1px solid var(--stroke);
+  border-radius:var(--r14);
+  padding:24px;
+  width:min(600px, 100%);
+  max-height:80vh;
+  overflow:auto;
+}
+.load-modal-head{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  margin-bottom:20px;
+}
+.load-modal-title{
+  margin:0;
+  font-size:18px;
+}
+.load-modal-close{
+  background:none;
+  border:none;
+  color:var(--text);
+  font-size:24px;
+  cursor:pointer;
+  padding:0;
+  width:32px;
+  height:32px;
+}
+.load-modal-list{
+  display:grid;
+  gap:12px;
+}
+
 @media (max-width: 768px) {
   .sidebar-overlay.active {
     display: block;
@@ -852,7 +929,6 @@ input[type="range"]{
   
   /* More padding on cards */
   .card {
-    padding: 18px;
     margin-bottom: 16px;
   }
   
