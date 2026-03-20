@@ -948,6 +948,13 @@ input[type="range"]{
 }
 
 @media (max-width: 768px) {
+  /* Move address bar lower so it doesn't overlap sidebar toggle */
+  #addrBar {
+    top: 78px;
+    left: 10px;
+    right: 10px;
+  }
+
   .sidebar-overlay.active {
     display: block;
     opacity: 1;
