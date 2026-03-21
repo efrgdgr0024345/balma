@@ -863,16 +863,7 @@ function filterPhotosToVegetation(vegGeo) {
   }
 
   const maxDistM = getPhotoMaxDistM();
-  const outsideCircleAllowanceM = 25;
-  let circleAllowanceArea = null;
-  if (global150m?.geometry) {
-    try {
-      circleAllowanceArea = turf.buffer(global150m, outsideCircleAllowanceM, { units: 'meters' });
-    } catch (e) {
-      log(`⚠️ Photos: failed to build ${outsideCircleAllowanceM}m outside-circle allowance: ${e?.message || e}`);
-    }
-  }
-  let kept = 0, dropped = 0, hiddenNotSelected = 0, keptByCircleAllowance = 0;
+  let kept = 0, dropped = 0, hiddenNotSelected = 0;
   let photoCounter = 1;
   const savedIncludedRefs = window.__BAL_REPORT_INCLUDED_REFS instanceof Set ? window.__BAL_REPORT_INCLUDED_REFS : null;
 
@@ -885,21 +876,11 @@ function filterPhotosToVegetation(vegGeo) {
 
     const pt = turf.point([meta.lng, meta.lat]);
     const best = nearestOnLines(pt, lastVegBoundaryLines);
-    const insideCircleAllowance = (() => {
-      if (!circleAllowanceArea) return false;
-      try {
-        return turf.booleanPointInPolygon(pt, circleAllowanceArea);
-      } catch {
-        return false;
-      }
-    })();
-
     const withinVegDistance = Number.isFinite(best.distM) && best.distM <= maxDistM;
-    if (!withinVegDistance && !insideCircleAllowance) {
+    if (!withinVegDistance) {
       dropped++;
       continue;
     }
-    if (!withinVegDistance && insideCircleAllowance) keptByCircleAllowance++;
 
     const n = best.nearest;
     const nLng = n?.geometry?.coordinates?.[0];
@@ -1015,8 +996,7 @@ function filterPhotosToVegetation(vegGeo) {
 
   setStatus('parrows', 'success');
   const hiddenMsg = hiddenNotSelected > 0 ? `, hidden not-selected ${hiddenNotSelected}` : '';
-  const allowanceMsg = keptByCircleAllowance > 0 ? `, kept by ${outsideCircleAllowanceM}m outside-circle allowance ${keptByCircleAllowance}` : '';
-  log(`📌 Photos filtered & numbered: kept ${kept}, removed ${dropped}${hiddenMsg}${allowanceMsg} (max edge dist = ${maxDistM} m).`);
+  log(`📌 Photos filtered & numbered: kept ${kept}, removed ${dropped}${hiddenMsg} (max edge dist = ${maxDistM} m).`);
   
   // Debug: Show plot assignments
   console.log('');
@@ -1061,6 +1041,8 @@ document.getElementById('photoMaxDistM').addEventListener('input', () => {
   window.__photoDebounce = setTimeout(() => {
     if (lastVegGeo && photoMarkers.length) {
       log('🔁 Re-filtering photos (threshold changed)…');
+      try { photoHoverPreview.style.display = 'none'; } catch {}
+      try { map.closePopup(); } catch {}
       filterPhotosToVegetation(lastVegGeo);
     }
   }, 220);
@@ -2462,7 +2444,7 @@ async function loadProject(projectName) {
           document.getElementById('photoMaxDistM').value = manifest.settings.photoMaxDistM || 200;
         }
         if (document.getElementById('photoSearchRM')) {
-          document.getElementById('photoSearchRM').value = manifest.settings.photoSearchRM || 200;
+          document.getElementById('photoSearchRM').value = manifest.settings.photoSearchRM || 300;
         }
       } catch (err) {
         log(`⚠️ Some settings could not be restored: ${err.message}`);

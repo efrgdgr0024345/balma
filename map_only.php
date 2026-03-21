@@ -100,7 +100,7 @@ if ($name && !preg_match('/^[a-zA-Z0-9_-]+$/', $name)) {
         <input type="text" id="minVegPlotArea" value="300">
         <input type="text" id="mergeDistM" value="15">
         <input type="text" id="photoMaxDistM" value="20">
-        <input type="text" id="photoSearchRM" value="150">
+        <input type="text" id="photoSearchRM" value="300">
         <input type="text" id="photoAutoPop" value="0">
 
         <button class="btn btn-green" id="traceBtn">CALCULATE RISK BLOCKS</button>
