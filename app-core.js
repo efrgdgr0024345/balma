@@ -824,8 +824,10 @@ function initVegEditOverlay() {
 
     if (sidebar.classList.contains('open')) {
       sidebarToggle.textContent = '✕';
+      sidebarToggle.setAttribute('aria-expanded', 'true');
     } else {
       sidebarToggle.textContent = '☰';
+      sidebarToggle.setAttribute('aria-expanded', 'false');
     }
   }
 
@@ -833,11 +835,19 @@ function initVegEditOverlay() {
     sidebar.classList.remove('open');
     sidebarOverlay.classList.remove('active');
     sidebarToggle.textContent = '☰';
+    sidebarToggle.setAttribute('aria-expanded', 'false');
   }
 
   sidebarToggle.addEventListener('click', function(e) {
     e.stopPropagation();
     toggleSidebar();
+  });
+
+  sidebarToggle.addEventListener('keydown', function(e) {
+    if (e.key === 'Enter' || e.key === ' ') {
+      e.preventDefault();
+      toggleSidebar();
+    }
   });
 
   sidebarOverlay.addEventListener('click', closeSidebar);
@@ -851,7 +861,7 @@ function initVegEditOverlay() {
   }
 
   sidebar.addEventListener('click', function(e) {
-    if (e.target.tagName === 'BUTTON' && window.innerWidth <= 768) {
+    if (e.target.tagName === 'BUTTON' && e.target.id !== 'gpsToggleBtn' && window.innerWidth <= 768) {
       setTimeout(closeSidebar, 300);
     }
   });
@@ -869,7 +879,7 @@ function initVegEditOverlay() {
   const cardHeaders = document.querySelectorAll('.card-header');
 
   cardHeaders.forEach(header => {
-    header.addEventListener('click', function(e) {
+    function toggleCard(e) {
       if (e.target.tagName === 'INPUT' || e.target.tagName === 'BUTTON') {
         return;
       }
@@ -883,15 +893,25 @@ function initVegEditOverlay() {
       if (card.classList.contains('collapsed')) {
         content.style.display = 'none';
         toggle.textContent = '▶';
+        this.setAttribute('aria-expanded', 'false');
       } else {
         content.style.display = 'block';
         toggle.textContent = '▼';
+        this.setAttribute('aria-expanded', 'true');
 
         if (window.innerWidth <= 768) {
           setTimeout(() => {
             card.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
           }, 100);
         }
+      }
+    }
+
+    header.addEventListener('click', toggleCard);
+    header.addEventListener('keydown', function(e) {
+      if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        toggleCard.call(this, e);
       }
     });
   });
@@ -902,6 +922,46 @@ function initVegEditOverlay() {
       const content = card.querySelector('.card-content');
       if (content) content.style.display = 'block';
     }
+  });
+
+  // Optional GPS panel (hidden by default; URL loading is primary workflow)
+  const gpsToggleBtn = document.getElementById('gpsToggleBtn');
+  const gpsPanel = document.getElementById('gpsPanel');
+  if (gpsToggleBtn && gpsPanel) {
+    gpsToggleBtn.addEventListener('click', () => {
+      const isOpen = gpsPanel.style.display !== 'none';
+      gpsPanel.style.display = isOpen ? 'none' : 'block';
+      gpsToggleBtn.textContent = isOpen ? 'GPS / Manual Target ▼' : 'GPS / Manual Target ▲';
+    });
+  }
+
+  // Numeric controls: slider drives readonly value box.
+  const sliderBindings = [
+    ['minLotAreaSlider', 'minLotArea'],
+    ['minVegPlotAreaSlider', 'minVegPlotArea'],
+    ['mergeDistMSlider', 'mergeDistM'],
+    ['photoMaxDistMSlider', 'photoMaxDistM'],
+    ['photoSearchRMSlider', 'photoSearchRM'],
+    ['photoAutoPopSlider', 'photoAutoPop'],
+  ];
+
+  sliderBindings.forEach(([sliderId, inputId]) => {
+    const slider = document.getElementById(sliderId);
+    const input = document.getElementById(inputId);
+    if (!slider || !input) return;
+
+    const apply = () => {
+      input.value = slider.value;
+      input.dispatchEvent(new Event('input', { bubbles: true }));
+      input.dispatchEvent(new Event('change', { bubbles: true }));
+    };
+
+    slider.addEventListener('input', apply);
+    // Sync slider with existing value at boot in case defaults differ.
+    if (input.value !== '') slider.value = String(input.value);
+    input.addEventListener('change', () => {
+      if (input.value !== '') slider.value = String(input.value);
+    });
   });
 })();
 

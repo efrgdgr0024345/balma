@@ -55,35 +55,40 @@
 <!-- Mobile sidebar overlay -->
 <div class="sidebar-overlay" id="sidebarOverlay"></div>
 
-<div class="side" id="sidebar">
+<div class="side" id="sidebar" role="complementary" aria-label="Audit controls">
+  <div class="side-head">
+    <div class="side-head-title">BAL Audit Control Panel</div>
+    <div class="side-head-sub">Configure location, thresholds, and evidence layers before generating reports.</div>
+  </div>
   <div class="card collapsible">
-    <div class="card-header" data-card="location">
+    <div class="card-header" data-card="location" role="button" tabindex="0" aria-expanded="true" aria-controls="card-content-location">
       <span class="card-number">1</span>
-      <span class="card-title">Primary Location</span>
+      <span class="card-title">Location & Audit Start</span>
       <span class="card-toggle">▼</span>
     </div>
-    <div class="card-content" data-content="location">
-      <input type="text" id="lat" value="-31.90135" placeholder="Latitude">
-      <input type="text" id="lng" value="116.04742" placeholder="Longitude">
-      <button class="btn" id="analyzeBtn">BAL AUDIT</button>
-      <div class="mini">
-        Also pulls <b>road parcels</b> via: <span style="opacity:.9">/natasha/liveapi/road.php</span>
-      </div>
-      <div class="mini" style="margin-top:8px">
-        <b>Clicks:</b><br>
-        • <b>Right-click</b> = set GPS target (updates boxes).<br>
-        • <b>Left-click a lot</b> = first click removes red for that lot; click the <b>same lot again</b> (now "no red") to load the audit there.
+    <div class="card-content" data-content="location" id="card-content-location">
+      <div class="mini compact-note">Primary workflow: load by URL address/lot input.</div>
+      <button class="btn" id="analyzeBtn">INITIALIZE AUDIT</button>
+      <button class="btn btn-ghost" id="gpsToggleBtn" type="button">GPS / Manual Target ▼</button>
+      <div class="gps-panel" id="gpsPanel" style="display:none">
+        <div class="row2">
+          <input type="text" id="lat" value="-31.90135" placeholder="Latitude" aria-label="Latitude">
+          <input type="text" id="lng" value="116.04742" placeholder="Longitude" aria-label="Longitude">
+        </div>
+        <div class="mini" style="margin-top:8px">
+          Right-click sets GPS target. Left-click lot once to clear red, click same lot again to load audit.
+        </div>
       </div>
     </div>
   </div>
 
   <div class="card collapsible">
-    <div class="card-header" data-card="spectral">
+    <div class="card-header" data-card="spectral" role="button" tabindex="0" aria-expanded="true" aria-controls="card-content-spectral">
       <span class="card-number">2</span>
       <span class="card-title">Spectral Adjustment</span>
       <span class="card-toggle">▼</span>
     </div>
-    <div class="card-content" data-content="spectral">
+    <div class="card-content" data-content="spectral" id="card-content-spectral">
 
       <div style="margin-bottom:10px">
         <label id="sensVal" style="font-size:11px;color:#888">VEG SENSITIVITY (GLI): 18</label>
@@ -93,30 +98,36 @@
       <div class="row3">
         <div>
           <div class="fieldLabel">MIN LOT AREA (m²)</div>
-          <input type="text" id="minLotArea" value="1200" placeholder="1200">
+          <input type="text" id="minLotArea" value="1200" placeholder="1200" readonly>
+          <input type="range" id="minLotAreaSlider" min="600" max="10000" step="100" value="1200">
         </div>
         <div>
           <div class="fieldLabel">MIN VEG PLOT (m²)</div>
-          <input type="text" id="minVegPlotArea" value="300" placeholder="300">
+          <input type="text" id="minVegPlotArea" value="300" placeholder="300" readonly>
+          <input type="range" id="minVegPlotAreaSlider" min="100" max="3000" step="50" value="300">
         </div>
         <div>
           <div class="fieldLabel">MERGE DIST (m)</div>
-          <input type="text" id="mergeDistM" value="15" placeholder="15">
+          <input type="text" id="mergeDistM" value="15" placeholder="15" readonly>
+          <input type="range" id="mergeDistMSlider" min="5" max="60" step="1" value="15">
         </div>
       </div>
 
       <div class="row3" style="margin-top:6px">
         <div>
           <div class="fieldLabel">PHOTO EDGE MAX (m)</div>
-          <input type="text" id="photoMaxDistM" value="200" placeholder="200">
+          <input type="text" id="photoMaxDistM" value="200" placeholder="200" readonly>
+          <input type="range" id="photoMaxDistMSlider" min="50" max="500" step="10" value="200">
         </div>
         <div>
           <div class="fieldLabel">PHOTO SEARCH R (m)</div>
-          <input type="text" id="photoSearchRM" value="200" placeholder="200">
+          <input type="text" id="photoSearchRM" value="200" placeholder="200" readonly>
+          <input type="range" id="photoSearchRMSlider" min="50" max="500" step="10" value="200">
         </div>
         <div>
           <div class="fieldLabel">AUTO POPUPS</div>
-          <input type="text" id="photoAutoPop" value="0" placeholder="0 or 1">
+          <input type="text" id="photoAutoPop" value="0" placeholder="0 or 1" readonly>
+          <input type="range" id="photoAutoPopSlider" min="0" max="1" step="1" value="0">
         </div>
       </div>
 
@@ -125,7 +136,7 @@
         <button class="btn" id="saveProjectBtn">💾 SAVE</button>
         <button class="btn" id="loadProjectBtn">📂 LOAD</button>
       </div>
-      <button class="btn" id="reportBtn" style="margin-top:6px;background:linear-gradient(180deg, rgba(220,38,38,1) 0%, rgba(185,28,28,1) 100%)">📋 GENERATE REPORT</button>
+      <button class="btn btn-danger" id="reportBtn" style="margin-top:6px">📋 GENERATE REPORT</button>
       <div style="font-size:10px;color:#666;margin-top:5px;">
         * Changes to <b>MIN LOT AREA</b> and <b>MIN VEG PLOT</b> auto-redraw red pixels.<br>
         * <b>MERGE DIST</b> change requires clicking "CALCULATE RISK BLOCKS" to apply.<br>
@@ -136,12 +147,12 @@
 
   <!-- NEW: manual vegetation editing -->
   <div class="card collapsible collapsed">
-    <div class="card-header" data-card="vegEdit">
+    <div class="card-header" data-card="vegEdit" role="button" tabindex="0" aria-expanded="false" aria-controls="card-content-vegEdit">
       <span class="card-number">3</span>
       <span class="card-title">Manual Vegetation Edit</span>
       <span class="card-toggle">▶</span>
     </div>
-    <div class="card-content" data-content="vegEdit" style="display:none">
+    <div class="card-content" data-content="vegEdit" id="card-content-vegEdit" style="display:none">
       <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px">
         <button class="btn" id="vegPaintBtn">🖍 Add Vegetation</button>
         <button class="btn" id="vegEraseBtn">🩹 Erase Vegetation</button>
@@ -174,12 +185,12 @@
   </div>
 
   <div class="card collapsible collapsed">
-    <div class="card-header" data-card="layers">
+    <div class="card-header" data-card="layers" role="button" tabindex="0" aria-expanded="false" aria-controls="card-content-layers">
       <span class="card-number">4</span>
       <span class="card-title">Map Layers</span>
       <span class="card-toggle">▶</span>
     </div>
-    <div class="card-content" data-content="layers" style="display:none">
+    <div class="card-content" data-content="layers" id="card-content-layers" style="display:none">
       <div class="status-board">
         <div id="h-cadastre" class="layer-heading"><span>WA Cadastre Overlay</span><div class="layer-ctrl"><input type="checkbox" class="chk-box" data-layer="cadastre" checked></div></div>
         <div id="h-contours" class="layer-heading"><span>Contour Lines (2m WA)</span><div class="layer-ctrl"><input type="checkbox" class="chk-box" data-layer="contours"></div></div>
@@ -198,12 +209,12 @@
   </div>
 
   <div class="card collapsible collapsed">
-    <div class="card-header" data-card="debug">
+    <div class="card-header" data-card="debug" role="button" tabindex="0" aria-expanded="false" aria-controls="card-content-debug">
       <span class="card-number">5</span>
       <span class="card-title">Debug Console</span>
       <span class="card-toggle">▶</span>
     </div>
-    <div class="card-content" data-content="debug" style="display:none">
+    <div class="card-content" data-content="debug" id="card-content-debug" style="display:none">
       <div id="debugBox">> System Ready.</div>
     </div>
   </div>
@@ -211,7 +222,7 @@
 
 <div class="map-wrap">
   <!-- Mobile sidebar toggle button -->
-  <button class="sidebar-toggle" id="sidebarToggle">☰</button>
+  <button class="sidebar-toggle" id="sidebarToggle" aria-label="Open or close control panel" aria-expanded="false">☰</button>
 
   <div id="addrBar" title="Main lot address">
     <div id="addrPill"></div>
@@ -243,13 +254,13 @@
 </div>
 
 <!-- Load Project Modal -->
-<div id="loadProjectModal" style="display:none;position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(0,0,0,0.8);z-index:10000;align-items:center;justify-content:center">
-  <div style="background:var(--card);border:1px solid var(--stroke);border-radius:var(--r14);padding:24px;width:600px;max-height:80vh;overflow:auto">
-    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:20px">
-      <h2 style="margin:0;font-size:18px">Load Saved Project</h2>
-      <button id="closeLoadModal" style="background:none;border:none;color:var(--text);font-size:24px;cursor:pointer;padding:0;width:32px;height:32px">&times;</button>
+<div id="loadProjectModal" class="load-modal" role="dialog" aria-modal="true" aria-labelledby="loadProjectTitle">
+  <div class="load-modal-panel">
+    <div class="load-modal-head">
+      <h2 id="loadProjectTitle" class="load-modal-title">Load Saved Project</h2>
+      <button id="closeLoadModal" class="load-modal-close" aria-label="Close load project dialog">&times;</button>
     </div>
-    <div id="projectList" style="display:grid;gap:12px">
+    <div id="projectList" class="load-modal-list">
       <!-- Projects will be loaded here -->
     </div>
   </div>
