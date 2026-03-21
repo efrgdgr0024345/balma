@@ -8,7 +8,7 @@
 
 // --- CONFIGURATION ---
 define('GOOGLE_API_KEY', 'AIzaSyBtOrhIJ0XTJ4KdUXSkeTrFy6sIIWbPqV4');
-define('SCAN_RADIUS', 150); // Meters
+define('SCAN_RADIUS', 350); // Meters
 define('GRID_STEP', 40);    // Meters between search points (lower = more thorough but slower)
 
 header('Access-Control-Allow-Origin: *');
