@@ -1494,7 +1494,7 @@ function collectVegetationData() {
         if (meta && correctPhotoNumbers.includes(meta.photoNumber)) {
           plotPhotos.push({
             ref: meta.ref,
-            url: `https://easyai.com.au/natasha/liveapi/photoapi.php?ref=${meta.ref}&heading=${meta.heading || 0}`,
+            url: photoViewerUrl(meta.ref, meta.heading || 0),
             heading: meta.heading || 0,
             photoNumber: meta.photoNumber,
             photoLabel: getPhotoDisplayLabel(meta),
@@ -1511,7 +1511,7 @@ function collectVegetationData() {
       const fallbackPhotos = photosByPlot[String(plotNumber)] || photosByPlot[plotNumber] || [];
       plotPhotos = fallbackPhotos.map(photo => ({
         ref: photo.ref || photo.reference,
-        url: `https://easyai.com.au/natasha/liveapi/photoapi.php?ref=${photo.ref || photo.reference}&heading=${photo.heading}`,
+        url: photoViewerUrl((photo.ref || photo.reference), photo.heading),
         heading: photo.heading,
         photoNumber: photo.photoNumber,
         photoLabel: photo.photoLabel || null,
@@ -1522,7 +1522,7 @@ function collectVegetationData() {
     
     const photos = plotPhotos.map(photo => ({
       ref: photo.ref || photo.reference,
-      url: `https://easyai.com.au/natasha/liveapi/photoapi.php?ref=${photo.ref || photo.reference}&heading=${photo.heading}`,
+      url: photoViewerUrl((photo.ref || photo.reference), photo.heading),
       heading: photo.heading,
       photoNumber: photo.photoNumber,
       photoLabel: photo.photoLabel || null,

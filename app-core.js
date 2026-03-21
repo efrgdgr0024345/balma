@@ -31,7 +31,7 @@ const manualExcluded = new Set();          // keys
 const manualExcludedFeatures = new Map();  // key -> GeoJSON Feature
 
 // Photos state
-const PHOTO_API_BASE = 'https://easyai.com.au/natasha/liveapi/photoapi.php';
+const PHOTO_API_BASE = 'photoapi.php';
 let photoAll = [];                 // raw results from API
 let photoMarkers = [];             // array of Leaflet layers
 let photoMarkerMeta = new WeakMap(); // marker -> meta
