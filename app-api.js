@@ -574,13 +574,19 @@ async function loadPhotosFromLotBoundary(lotFeature) {
   setStatus('photos', 'loading');
   
   try {
-    const radiusM = getPhotoSearchRM();
-    const searchArea = turf.buffer(lotFeature, radiusM, { units: 'meters' });
+    const requestedRadiusM = getPhotoSearchRM();
+    const outsideCircleAllowanceM = 25;
+    const minRadiusFor150mCircleWithAllowanceM = 150 + outsideCircleAllowanceM;
+    const effectiveRadiusM = Math.max(requestedRadiusM, minRadiusFor150mCircleWithAllowanceM);
+    const searchArea = turf.buffer(lotFeature, effectiveRadiusM, { units: 'meters' });
     const bbox = turf.bbox(searchArea);
     const centerLng = (bbox[0] + bbox[2]) / 2;
     const centerLat = (bbox[1] + bbox[3]) / 2;
-    
-    log(`📷 Photo search area: ${radiusM}m buffer from lot boundary (center: ${centerLat.toFixed(6)}, ${centerLng.toFixed(6)})`);
+
+    if (effectiveRadiusM > requestedRadiusM) {
+      log(`ℹ️ Photo search radius increased from ${requestedRadiusM}m to ${effectiveRadiusM}m to include pins up to ${outsideCircleAllowanceM}m outside the 150m circle.`);
+    }
+    log(`📷 Photo search area: ${effectiveRadiusM}m buffer from lot boundary (center: ${centerLat.toFixed(6)}, ${centerLng.toFixed(6)})`);
     
     const { results } = await fetchPhotos(centerLat, centerLng);
     
@@ -597,7 +603,7 @@ async function loadPhotosFromLotBoundary(lotFeature) {
     plotAllPhotos(filteredResults);
     photosReady = true;
     setStatus('photos', 'success');
-    log(`✅ Photos: ${results.length} total found, ${filteredResults.length} within ${radiusM}m of lot boundary.`);
+    log(`✅ Photos: ${results.length} total found, ${filteredResults.length} within ${effectiveRadiusM}m of lot boundary.`);
 
     if (lastVegGeo) {
       filterPhotosToVegetation(lastVegGeo);
