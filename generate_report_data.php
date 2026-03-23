@@ -52,7 +52,7 @@ if ($manifest === null) {
 }
 
 // Parse address from GIS Pro format
-function parseAddress($addressString) {
+function parseAddress($addressString, $addressParts = null) {
     // Example: "66 EWART ST, MIDLAND WA 6056"
     $address = [
         'unit' => '',
@@ -66,7 +66,16 @@ function parseAddress($addressString) {
     ];
     
     if (empty($addressString)) {
-        return $address;
+        $addressString = '';
+    }
+
+    if (is_array($addressParts)) {
+        $address['lot_no'] = trim((string)($addressParts['lot_no'] ?? $addressParts['lotNo'] ?? ''));
+        $address['street_no'] = trim((string)($addressParts['street_no'] ?? $addressParts['streetNo'] ?? ''));
+        $address['street_name'] = trim((string)($addressParts['street_name'] ?? $addressParts['streetName'] ?? ''));
+        $address['suburb'] = trim((string)($addressParts['suburb'] ?? $addressParts['locality'] ?? ''));
+        $address['state'] = trim((string)($addressParts['state'] ?? ''));
+        $address['postcode'] = trim((string)($addressParts['postcode'] ?? $addressParts['post_code'] ?? ''));
     }
     
     // Remove "Address: " prefix if present
@@ -78,11 +87,24 @@ function parseAddress($addressString) {
     if (count($parts) >= 1) {
         // First part: street number and name
         $streetPart = $parts[0];
-        if (preg_match('/^(\d+[A-Z]?)\s+(.+)$/', $streetPart, $matches)) {
-            $address['street_no'] = $matches[1];
-            $address['street_name'] = $matches[2];
+        if (preg_match('/^lot\s+([A-Za-z0-9\/-]+)\s+(.+)$/i', $streetPart, $lotMatches)) {
+            if ($address['lot_no'] === '') {
+                $address['lot_no'] = $lotMatches[1];
+            }
+            $streetPart = trim($lotMatches[2]);
+        }
+
+        if (preg_match('/^(\d+[A-Z]?(?:-\d+[A-Z]?)?)\s+(.+)$/', $streetPart, $matches)) {
+            if ($address['street_no'] === '') {
+                $address['street_no'] = $matches[1];
+            }
+            if ($address['street_name'] === '') {
+                $address['street_name'] = $matches[2];
+            }
         } else {
-            $address['street_name'] = $streetPart;
+            if ($address['street_name'] === '') {
+                $address['street_name'] = $streetPart;
+            }
         }
     }
     
@@ -90,11 +112,11 @@ function parseAddress($addressString) {
         // Second part: suburb, state, postcode
         $locationPart = $parts[1];
         if (preg_match('/^(.+?)\s+([A-Z]{2,3})\s+(\d{4})$/', $locationPart, $matches)) {
-            $address['suburb'] = $matches[1];
-            $address['state'] = $matches[2];
-            $address['postcode'] = $matches[3];
+            if ($address['suburb'] === '') $address['suburb'] = $matches[1];
+            if ($address['state'] === '') $address['state'] = $matches[2];
+            if ($address['postcode'] === '') $address['postcode'] = $matches[3];
         } else {
-            $address['suburb'] = $locationPart;
+            if ($address['suburb'] === '') $address['suburb'] = $locationPart;
         }
     }
     
@@ -117,7 +139,7 @@ function getDirectionFromHeading($heading) {
 }
 
 // Extract address info
-$addressData = parseAddress($manifest['address'] ?? '');
+$addressData = parseAddress($manifest['address'] ?? '', $manifest['addressParts'] ?? null);
 
 // Get coordinates for LGA lookup (simplified - you might want to add actual LGA API lookup)
 $lat = $manifest['coordinates']['lat'] ?? null;

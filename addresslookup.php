@@ -188,6 +188,30 @@ function formatFrontageAddress(array $props): string {
     return $street;
 }
 
+function extractFrontageAddressParts(array $props): array {
+    $lot      = trim((string)($props['lot_number'] ?? ''));
+    $n1       = trim((string)($props['road_number_1'] ?? ''));
+    $n2       = trim((string)($props['road_number_2'] ?? ''));
+    $road     = trim((string)($props['road_name'] ?? ''));
+    $type     = trim((string)($props['road_type'] ?? ''));
+    $suffix   = trim((string)($props['road_suffix'] ?? ''));
+    $locality = trim((string)($props['locality'] ?? ''));
+    $state    = trim((string)($props['state'] ?? ''));
+    $postcode = trim((string)($props['postcode'] ?? ''));
+
+    $houseNo = '';
+    if ($n1 !== '') $houseNo = $n1 . ($n2 !== '' ? "-{$n2}" : '');
+
+    return [
+        'lot_no' => $lot,
+        'street_no' => $houseNo,
+        'street_name' => trim(implode(' ', array_filter([$road, $type, $suffix]))),
+        'suburb' => $locality,
+        'state' => $state,
+        'postcode' => $postcode,
+    ];
+}
+
 function formatCandidateAddress(array $cand): string {
     if (!empty($cand['address']) && is_string($cand['address'])) return trim($cand['address']);
     $a = $cand['attributes'] ?? null;
@@ -462,14 +486,17 @@ if (!$bestPoly && !$bestGeo) {
 $bestOverall = $bestPoly ? [
     'source'  => 'polygon_hit',
     'address' => ($bestPoly['address_text'] ?: '(polygon hit but no address fields)'),
+    'address_parts' => extractFrontageAddressParts($bestPoly['properties'] ?? []),
     'meta'    => array_filter(['distance_m' => $bestPoly['distance_m'], 'mode' => $rescueMode]),
 ] : ($bestGeo ? [
     'source'  => 'geocoder',
     'address' => ($bestGeo['address'] ?: '(geocoder candidate but empty address)'),
+    'address_parts' => new stdClass(),
     'meta'    => array_filter(['score' => $bestGeo['score'], 'mode' => $rescueMode]),
 ] : [
     'source'  => 'none',
     'address' => 'No match',
+    'address_parts' => new stdClass(),
     'meta'    => new stdClass(),
 ]);
 
