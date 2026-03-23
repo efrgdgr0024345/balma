@@ -574,13 +574,19 @@ async function loadPhotosFromLotBoundary(lotFeature) {
   setStatus('photos', 'loading');
   
   try {
-    const radiusM = getPhotoSearchRM();
-    const searchArea = turf.buffer(lotFeature, radiusM, { units: 'meters' });
+    const requestedRadiusM = getPhotoSearchRM();
+    const outsideCircleAllowanceM = 25;
+    const minRadiusFor150mCircleWithAllowanceM = 150 + outsideCircleAllowanceM;
+    const effectiveRadiusM = Math.max(requestedRadiusM, minRadiusFor150mCircleWithAllowanceM);
+    const searchArea = turf.buffer(lotFeature, effectiveRadiusM, { units: 'meters' });
     const bbox = turf.bbox(searchArea);
     const centerLng = (bbox[0] + bbox[2]) / 2;
     const centerLat = (bbox[1] + bbox[3]) / 2;
-    
-    log(`📷 Photo search area: ${radiusM}m buffer from lot boundary (center: ${centerLat.toFixed(6)}, ${centerLng.toFixed(6)})`);
+
+    if (effectiveRadiusM > requestedRadiusM) {
+      log(`ℹ️ Photo search radius increased from ${requestedRadiusM}m to ${effectiveRadiusM}m to include pins up to ${outsideCircleAllowanceM}m outside the 150m circle.`);
+    }
+    log(`📷 Photo search area: ${effectiveRadiusM}m buffer from lot boundary (center: ${centerLat.toFixed(6)}, ${centerLng.toFixed(6)})`);
     
     const { results } = await fetchPhotos(centerLat, centerLng);
     
@@ -597,7 +603,7 @@ async function loadPhotosFromLotBoundary(lotFeature) {
     plotAllPhotos(filteredResults);
     photosReady = true;
     setStatus('photos', 'success');
-    log(`✅ Photos: ${results.length} total found, ${filteredResults.length} within ${radiusM}m of lot boundary.`);
+    log(`✅ Photos: ${results.length} total found, ${filteredResults.length} within ${effectiveRadiusM}m of lot boundary.`);
 
     if (lastVegGeo) {
       filterPhotosToVegetation(lastVegGeo);
@@ -870,8 +876,8 @@ function filterPhotosToVegetation(vegGeo) {
 
     const pt = turf.point([meta.lng, meta.lat]);
     const best = nearestOnLines(pt, lastVegBoundaryLines);
-
-    if (!Number.isFinite(best.distM) || best.distM > maxDistM) {
+    const withinVegDistance = Number.isFinite(best.distM) && best.distM <= maxDistM;
+    if (!withinVegDistance) {
       dropped++;
       continue;
     }
@@ -887,14 +893,14 @@ function filterPhotosToVegetation(vegGeo) {
       } catch { return 0; }
     })();
 
-    meta.distM = best.distM;
+    meta.distM = Number.isFinite(best.distM) ? best.distM : NaN;
     meta.heading = heading;
     meta.nearestLatLng = (Number.isFinite(nLat) && Number.isFinite(nLng)) ? L.latLng(nLat, nLng) : null;
     
     // Get plot number from the nearest line segment (which has plotNumber in properties)
     const nearestPlotNumber = best.nearest?.properties?.plotNumber;
     const sourceLinePlot = best.sourceLine?.properties?.plotNumber;
-    const resolvedPlotNumber = nearestPlotNumber || sourceLinePlot || null;
+    const resolvedPlotNumber = withinVegDistance ? (nearestPlotNumber || sourceLinePlot || null) : null;
     
     console.log(`━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━`);
     console.log(`📷 Photo #${photoCounter} (ref: ${meta.ref?.substring(0,10)}...)`);
@@ -1035,6 +1041,8 @@ document.getElementById('photoMaxDistM').addEventListener('input', () => {
   window.__photoDebounce = setTimeout(() => {
     if (lastVegGeo && photoMarkers.length) {
       log('🔁 Re-filtering photos (threshold changed)…');
+      try { photoHoverPreview.style.display = 'none'; } catch {}
+      try { map.closePopup(); } catch {}
       filterPhotosToVegetation(lastVegGeo);
     }
   }, 220);
@@ -1468,7 +1476,7 @@ function collectVegetationData() {
         if (meta && correctPhotoNumbers.includes(meta.photoNumber)) {
           plotPhotos.push({
             ref: meta.ref,
-            url: `https://easyai.com.au/natasha/liveapi/photoapi.php?ref=${meta.ref}&heading=${meta.heading || 0}`,
+            url: photoViewerUrl(meta.ref, meta.heading || 0),
             heading: meta.heading || 0,
             photoNumber: meta.photoNumber,
             photoLabel: getPhotoDisplayLabel(meta),
@@ -1485,7 +1493,7 @@ function collectVegetationData() {
       const fallbackPhotos = photosByPlot[String(plotNumber)] || photosByPlot[plotNumber] || [];
       plotPhotos = fallbackPhotos.map(photo => ({
         ref: photo.ref || photo.reference,
-        url: `https://easyai.com.au/natasha/liveapi/photoapi.php?ref=${photo.ref || photo.reference}&heading=${photo.heading}`,
+        url: photoViewerUrl((photo.ref || photo.reference), photo.heading),
         heading: photo.heading,
         photoNumber: photo.photoNumber,
         photoLabel: photo.photoLabel || null,
@@ -1496,7 +1504,7 @@ function collectVegetationData() {
     
     const photos = plotPhotos.map(photo => ({
       ref: photo.ref || photo.reference,
-      url: `https://easyai.com.au/natasha/liveapi/photoapi.php?ref=${photo.ref || photo.reference}&heading=${photo.heading}`,
+      url: photoViewerUrl((photo.ref || photo.reference), photo.heading),
       heading: photo.heading,
       photoNumber: photo.photoNumber,
       photoLabel: photo.photoLabel || null,
@@ -2436,7 +2444,7 @@ async function loadProject(projectName) {
           document.getElementById('photoMaxDistM').value = manifest.settings.photoMaxDistM || 200;
         }
         if (document.getElementById('photoSearchRM')) {
-          document.getElementById('photoSearchRM').value = manifest.settings.photoSearchRM || 200;
+          document.getElementById('photoSearchRM').value = manifest.settings.photoSearchRM || 300;
         }
       } catch (err) {
         log(`⚠️ Some settings could not be restored: ${err.message}`);

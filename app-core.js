@@ -31,7 +31,7 @@ const manualExcluded = new Set();          // keys
 const manualExcludedFeatures = new Map();  // key -> GeoJSON Feature
 
 // Photos state
-const PHOTO_API_BASE = 'https://easyai.com.au/natasha/liveapi/photoapi.php';
+const PHOTO_API_BASE = 'photoapi.php';
 let photoAll = [];                 // raw results from API
 let photoMarkers = [];             // array of Leaflet layers
 let photoMarkerMeta = new WeakMap(); // marker -> meta
@@ -77,7 +77,7 @@ function getMinLotAreaM2() { return parseNumberFromTextbox('minLotArea', 1200); 
 function getMinVegPlotAreaM2() { return parseNumberFromTextbox('minVegPlotArea', 300); }
 function getMergeDistM() { return parseNumberFromTextbox('mergeDistM', 15); }
 function getPhotoMaxDistM() { return parseNumberFromTextbox('photoMaxDistM', 200); }
-function getPhotoSearchRM() { return parseNumberFromTextbox('photoSearchRM', 200); }
+function getPhotoSearchRM() { return parseNumberFromTextbox('photoSearchRM', 300); }
 function getPhotoAutoPop() { return (String(document.getElementById('photoAutoPop')?.value||'0').trim() === '1'); }
 function getVegBrushSize() { return parseNumberFromTextbox('vegBrushSize', 14); }
 
