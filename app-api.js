@@ -15,6 +15,7 @@ const ADDRESSLOOKUP_API = 'addresslookup.php';
 const ROAD_API_BASE = 'https://easyai.com.au/natasha/liveapi/road.php';
 let autoTracePending = false;
 let autoTraceTimer = null;
+let lastResolvedAddressParts = null;
 
 function maybeAutoTraceWhenReady() {
   if (!autoTracePending) return;
@@ -46,20 +47,51 @@ function pickFirst(obj, keys) {
 function formatAddressFromBest(best) {
   if (!best || typeof best !== 'object') return { line1: '', sub: '' };
 
-  const line1 =
+  const parts = best?.address_parts || best?.properties || {};
+  const lotNo =
+    pickFirst(parts, ['lot_no', 'lotNo', 'lot_number', 'LOT_NO']) || '';
+  const streetNo =
+    pickFirst(parts, ['street_no', 'streetNo', 'road_number_1', 'house_number']) || '';
+  const streetName =
+    pickFirst(parts, ['street_name', 'streetName']) ||
+    [parts?.road_name, parts?.road_type, parts?.road_suffix].filter(Boolean).join(' ');
+
+  const fallbackLine1 =
     pickFirst(best, ['line1','address','address1','formatted','formatted_address','label','name','full','full_address','display','text']) ||
     '';
+  const line1 = [streetNo, streetName].filter(Boolean).join(' ').trim() || fallbackLine1;
 
   const locality =
+    pickFirst(parts, ['suburb','locality']) ||
     pickFirst(best, ['locality','suburb','city','town','place','locality_name']) ||
     '';
 
   const extra =
+    [
+      pickFirst(parts, ['state']),
+      pickFirst(parts, ['postcode', 'post_code', 'zip']),
+    ].filter(Boolean).join(' ') ||
     pickFirst(best, ['state','postcode','post_code','zip','lga','lga_name']) ||
     '';
 
-  const sub = [locality, extra].filter(Boolean).join('  •  ');
-  return { line1, sub };
+  const sub = [
+    lotNo ? `Lot ${lotNo}` : '',
+    locality,
+    extra
+  ].filter(Boolean).join('  •  ');
+
+  return {
+    line1,
+    sub,
+    parts: {
+      lot_no: lotNo || '',
+      street_no: streetNo || '',
+      street_name: (streetName || '').trim(),
+      suburb: locality || '',
+      state: pickFirst(parts, ['state']) || '',
+      postcode: pickFirst(parts, ['postcode', 'post_code', 'zip']) || ''
+    }
+  };
 }
 
 function normalizeAddressQuery(raw) {
@@ -162,7 +194,8 @@ async function updateAddressFromAPI(lat, lng) {
     });
 
     const best = j.best || j?.polygon_hits?.best || j?.geocoder?.best || null;
-    const { line1, sub } = formatAddressFromBest(best);
+    const { line1, sub, parts } = formatAddressFromBest(best);
+    lastResolvedAddressParts = parts || null;
 
     if (line1) {
       setAddressUI('success', line1, sub || '');
@@ -1604,6 +1637,7 @@ function collectManifestData() {
       projectName,
       generatedAt: new Date().toISOString(),
       address: addrText.textContent,
+      addressParts: lastResolvedAddressParts || null,
       coordinates: {
         lat: parseFloat(document.getElementById('lat').value),
         lng: parseFloat(document.getElementById('lng').value)
@@ -2222,6 +2256,7 @@ async function loadProject(projectName) {
     }
     
     const manifest = result.manifest;
+    lastResolvedAddressParts = manifest.addressParts || null;
     
     // Restore address and coordinates
     if (manifest.address) {
