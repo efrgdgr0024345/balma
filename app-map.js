@@ -264,6 +264,7 @@ const groups = {
   vblocks: L.featureGroup().addTo(map),
   plotLabels: L.featureGroup().addTo(map),  // Auto-generated plot labels
   photos: L.featureGroup().addTo(map),
+  sitePhotos: L.featureGroup().addTo(map),
   parrows: L.featureGroup().addTo(map),
   measurements: L.featureGroup().addTo(map),
 };
