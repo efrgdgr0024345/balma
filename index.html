@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
   <title>GIS Pro | BAL Audit v2.1 (Mobile-Friendly)</title>
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
-  <link rel="stylesheet" href="styles.css?v=28">
+  <link rel="stylesheet" href="styles.css?v=29">
 
   <script>
     (function () {
@@ -58,6 +58,13 @@
 <body>
 
 <div class="gis-toolbar" id="gisToolbar" role="toolbar" aria-label="Project tools">
+  <nav class="gis-menu" aria-label="Panels">
+    <button type="button" data-menu="vegEdit">Vegetation</button>
+    <button type="button" data-menu="layers">Layers</button>
+    <button type="button" data-menu="sitePhotos">Photos</button>
+    <button type="button" data-menu="debug">Debug</button>
+  </nav>
+  <span class="gis-sep"></span>
   <button type="button" data-tool="audit" title="Initialize audit"><svg viewBox="0 0 24 24"><path d="M6 3h9l3 3v15H6z"/><path d="M15 3v3h3"/><path d="M8 12h8M8 16h5"/></svg></button>
   <button type="button" data-tool="load" title="Load project"><svg viewBox="0 0 24 24"><path d="M3 7h6l2 2h10v10H3z"/></svg></button>
   <button type="button" data-tool="save" title="Save project"><svg viewBox="0 0 24 24"><path d="M5 3h11l3 3v15H5z"/><path d="M8 3v6h8V3"/><path d="M8 21v-7h8v7"/></svg></button>
@@ -73,6 +80,23 @@
   <button type="button" data-tool="paint" title="Add vegetation"><svg viewBox="0 0 24 24"><path d="M4 20c4-1 6-4 7-8 1 4 3 7 7 8"/><path d="M12 12V4"/><path d="M12 4c2 2 3 3 3 5"/></svg></button>
   <button type="button" data-tool="erase" title="Erase vegetation"><svg viewBox="0 0 24 24"><path d="M4 16l8-8 6 6-5 5H8z"/><path d="M3 21h18"/></svg></button>
   <button type="button" data-tool="help" title="Help"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M9.5 9a2.5 2.5 0 1 1 3.5 2.3c-.8.4-1.5 1-1.5 2.2"/><path d="M12 17h.01"/></svg></button>
+  <div class="gis-address">
+    <div id="addrPill"></div>
+    <div class="gis-address-read">
+      <div id="addrText">Address: (waiting for lot…)</div>
+      <div id="addrSub"></div>
+    </div>
+    <div class="gis-search">
+      <input id="addressSearch" type="text" placeholder="Find a WA address" autocomplete="off" aria-label="Find a Western Australian address" aria-autocomplete="list" aria-controls="addressSuggest">
+      <div id="addressSuggest" class="address-suggest" hidden></div>
+    </div>
+  </div>
+</div>
+<div hidden>
+  <button id="traceBtn" type="button">Calculate</button>
+  <button id="saveProjectBtn" type="button">Save</button>
+  <button id="loadProjectBtn" type="button">Load</button>
+  <button id="reportBtn" type="button">Report</button>
 </div>
 
 <!-- Mobile sidebar overlay -->
@@ -142,16 +166,8 @@
         <div class="slider-top"><label for="photoAutoPopSlider">AUTO POPUPS</label><input type="text" id="photoAutoPop" value="0" readonly></div>
         <input type="range" id="photoAutoPopSlider" min="0" max="1" step="1" value="0">
       </div>
-      <div class="audit-actions">
-        <button class="audit-action audit-action-calc" id="traceBtn" type="button"><svg viewBox="0 0 24 24"><circle cx="6" cy="7" r="2.2"/><circle cx="18" cy="7" r="2.2"/><circle cx="12" cy="17" r="2.2"/><path d="M8 8l3 7M16 8l-3 7M8.2 7h7.6"/></svg>Calculate Risk Blocks</button>
-        <button class="audit-action" id="saveProjectBtn" type="button"><svg viewBox="0 0 24 24"><path d="M5 3h11l3 3v15H5z"/><path d="M8 3v6h8V3"/><path d="M8 21v-7h8v7"/></svg>Save</button>
-        <button class="audit-action" id="loadProjectBtn" type="button"><svg viewBox="0 0 24 24"><path d="M3 7h6l2 2h10v10H3z"/></svg>Load</button>
-        <button class="audit-action audit-action-report" id="reportBtn" type="button"><svg viewBox="0 0 24 24"><path d="M6 3h9l3 3v15H6z"/><path d="M9 12h6M9 16h6"/></svg>Generate Report</button>
-      </div>
       <div class="audit-note">
-        Note: Changes to parameters auto-redraw risk blocks.<br>
-        Merge distance controls aggregation of adjacent vegetation plots.<br>
-        Photo filtering excludes edge and oblique imagery outside thresholds.
+        Use the top bar for calculate, save, load, photos, and the report. Vegetation, Layers, Photos, and Debug open from the menu on the left of that bar.
       </div>
     </div>
   </div>
@@ -253,12 +269,6 @@
   <!-- Mobile sidebar toggle button -->
   <button class="sidebar-toggle" id="sidebarToggle" aria-label="Open or close control panel" aria-expanded="false">☰</button>
 
-  <div id="addrBar" title="Main lot address">
-    <div id="addrPill"></div>
-    <div id="addrText">Address: (waiting for lot…)</div>
-    <div id="addrSub"></div>
-  </div>
-
   <div id="crosshairLayer">
     <div id="crosshairV" class="crosshair-line"></div>
     <div id="crosshairH" class="crosshair-line"></div>
@@ -274,7 +284,6 @@
   <div id="rcHint">
     <b>Tip:</b> Right-click anywhere on the map to set a new GPS target, then press <b>INITIALIZE AUDIT</b>.
   </div>
-  <button class="photo-link" id="photoLink" type="button" title="Your photos" aria-label="Open your photos">📷</button>
   <a class="help-link" id="helpLink" href="help.html" title="How to use this site" aria-label="How to use this site">?</a>
 
   <!-- NEW: manual vegetation edit overlay -->
@@ -305,7 +314,7 @@
 <!-- Load app modules in dependency order -->
 <script src="./app-core.js?v=27"></script>
 <script src="./app-map.js?v=28"></script>
-<script src="./app-api.js?v=28"></script>
+<script src="./app-api.js?v=29"></script>
 
 <script>
 (function () {
