@@ -1812,6 +1812,7 @@ document.getElementById('traceBtn').onclick = async () => {
   // Final min-area filtering still runs later in vector space.
   const exportMinAreaM2 = hasEdits ? 1 : minVegPlotAreaM2;
   const payload = vegLayer.exportViewportMask(map, { minAreaM2: exportMinAreaM2 });
+  log(`🧮 Hull mask ${Math.round(payload.cssW)}×${Math.round(payload.cssH)} css, dpr ${Number(payload.dpr).toFixed(2)}.`);
 
   try {
     const res = await fetch('hull_worker.php', {
@@ -1819,8 +1820,12 @@ document.getElementById('traceBtn').onclick = async () => {
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(payload)
     });
-
-    const geo = await res.json();
+    const text = await res.text();
+    if (!text) throw new Error(`empty response (HTTP ${res.status})`);
+    let geo;
+    try { geo = JSON.parse(text); }
+    catch { throw new Error(text.slice(0, 180)); }
+    if (geo.error) throw new Error(geo.error);
 
     if (!geo?.features) {
       setStatus('vblocks', 'error');
