@@ -861,7 +861,7 @@ function initVegEditOverlay() {
   }
 
   sidebar.addEventListener('click', function(e) {
-    if (e.target.tagName === 'BUTTON' && e.target.id !== 'gpsToggleBtn' && window.innerWidth <= 768) {
+    if (e.target.tagName === 'BUTTON' && e.target.id !== 'gpsToggleBtn' && e.target.closest('#card-content-sitePhotos') === null && window.innerWidth <= 768) {
       setTimeout(closeSidebar, 300);
     }
   });
