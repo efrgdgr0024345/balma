@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
   <title>GIS Pro | BAL Audit v2.1 (Mobile-Friendly)</title>
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
-  <link rel="stylesheet" href="styles.css?v=27">
+  <link rel="stylesheet" href="styles.css?v=28">
 
   <script>
     (function () {
@@ -30,6 +30,9 @@
     .report-map-mode #rcHint,
     .report-map-mode #helpLink,
     .report-map-mode #photoLink,
+    .report-map-mode #gisToolbar { display: none !important; }
+    .report-map-mode body { grid-template-rows: minmax(0, 1fr); }
+    .report-map-mode .map-wrap { grid-row: 1; grid-column: 1; }
     .report-map-mode #crosshairLayer,
     .report-map-mode #loadProjectModal,
     .report-map-mode #vegEditCanvas,
@@ -54,24 +57,44 @@
 </head>
 <body>
 
+<div class="gis-toolbar" id="gisToolbar" role="toolbar" aria-label="Project tools">
+  <button type="button" data-tool="audit" title="Initialize audit"><svg viewBox="0 0 24 24"><path d="M6 3h9l3 3v15H6z"/><path d="M15 3v3h3"/><path d="M8 12h8M8 16h5"/></svg></button>
+  <button type="button" data-tool="load" title="Load project"><svg viewBox="0 0 24 24"><path d="M3 7h6l2 2h10v10H3z"/></svg></button>
+  <button type="button" data-tool="save" title="Save project"><svg viewBox="0 0 24 24"><path d="M5 3h11l3 3v15H5z"/><path d="M8 3v6h8V3"/><path d="M8 21v-7h8v7"/></svg></button>
+  <span class="gis-sep"></span>
+  <button type="button" data-tool="photo" title="Add your photos"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="12" cy="12" r="3"/><path d="M8 5l1.5-2h5L16 5"/></svg></button>
+  <button type="button" data-tool="export" title="Generate report"><svg viewBox="0 0 24 24"><path d="M6 3h9l3 3v15H6z"/><path d="M12 11v6M9 14l3 3 3-3"/></svg></button>
+  <span class="gis-sep"></span>
+  <button type="button" data-tool="zoom-in" title="Zoom in"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6"/><path d="M11 8v6M8 11h6M16 16l4 4"/></svg></button>
+  <button type="button" data-tool="zoom-out" title="Zoom out"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6"/><path d="M8 11h6M16 16l4 4"/></svg></button>
+  <button type="button" data-tool="calc" title="Calculate risk blocks"><svg viewBox="0 0 24 24"><circle cx="6" cy="7" r="2.2"/><circle cx="18" cy="7" r="2.2"/><circle cx="12" cy="17" r="2.2"/><path d="M8 8l3 7M16 8l-3 7M8.2 7h7.6"/></svg></button>
+  <button type="button" data-tool="layers" title="Map layers"><svg viewBox="0 0 24 24"><path d="M12 3l9 5-9 5-9-5z"/><path d="M3 12l9 5 9-5"/><path d="M3 16l9 5 9-5"/></svg></button>
+  <span class="gis-sep"></span>
+  <button type="button" data-tool="paint" title="Add vegetation"><svg viewBox="0 0 24 24"><path d="M4 20c4-1 6-4 7-8 1 4 3 7 7 8"/><path d="M12 12V4"/><path d="M12 4c2 2 3 3 3 5"/></svg></button>
+  <button type="button" data-tool="erase" title="Erase vegetation"><svg viewBox="0 0 24 24"><path d="M4 16l8-8 6 6-5 5H8z"/><path d="M3 21h18"/></svg></button>
+  <button type="button" data-tool="help" title="Help"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M9.5 9a2.5 2.5 0 1 1 3.5 2.3c-.8.4-1.5 1-1.5 2.2"/><path d="M12 17h.01"/></svg></button>
+</div>
+
 <!-- Mobile sidebar overlay -->
 <div class="sidebar-overlay" id="sidebarOverlay"></div>
 
-<div class="side" id="sidebar" role="complementary" aria-label="Audit controls">
+<div class="side audit-skin" id="sidebar" role="complementary" aria-label="Audit controls">
   <div class="side-head">
-    <div class="side-head-title">BAL Audit Control Panel</div>
-    <div class="side-head-sub">Configure location, thresholds, and evidence layers before generating reports.</div>
+    <div class="side-head-title">Spectral Risk Audit</div>
   </div>
   <div class="card collapsible">
     <div class="card-header" data-card="location" role="button" tabindex="0" aria-expanded="true" aria-controls="card-content-location">
-      <span class="card-number">1</span>
+      <span class="sec-ico"><svg viewBox="0 0 24 24"><path d="M12 21s7-6.2 7-11a7 7 0 1 0-14 0c0 4.8 7 11 7 11z"/><circle cx="12" cy="10" r="2.2"/></svg></span>
       <span class="card-title">Location & Audit Start</span>
       <span class="card-toggle">▼</span>
     </div>
     <div class="card-content" data-content="location" id="card-content-location">
       <div class="mini compact-note">Primary workflow: load by URL address/lot input.</div>
-      <button class="btn" id="analyzeBtn">INITIALIZE AUDIT</button>
-      <button class="btn btn-ghost" id="gpsToggleBtn" type="button">GPS / Manual Target ▼</button>
+      <button class="btn audit-go" id="analyzeBtn" type="button">
+        <svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="14" rx="1.5"/><path d="M8 20h8M12 8v6M9 11l3 3 3-3"/></svg>
+        Initialize Audit
+      </button>
+      <button class="btn btn-ghost gps-select" id="gpsToggleBtn" type="button">GPS / Manual Target <span>▼</span></button>
       <div class="gps-panel" id="gpsPanel" style="display:none">
         <div class="row2">
           <input type="text" id="lat" value="-31.90135" placeholder="Latitude" aria-label="Latitude">
@@ -86,63 +109,49 @@
 
   <div class="card collapsible">
     <div class="card-header" data-card="spectral" role="button" tabindex="0" aria-expanded="true" aria-controls="card-content-spectral">
-      <span class="card-number">2</span>
+      <span class="sec-ico"><svg viewBox="0 0 24 24"><path d="M5 19c6-1 8-6 8-14 0 8 2 13 8 14-6 1-8 4-8 4s-2-3-8-4z"/></svg></span>
       <span class="card-title">Spectral Adjustment</span>
       <span class="card-toggle">▼</span>
     </div>
     <div class="card-content" data-content="spectral" id="card-content-spectral">
-
-      <div style="margin-bottom:10px">
-        <label id="sensVal" style="font-size:11px;color:#888">VEG SENSITIVITY (GLI): 18</label>
-        <input type="range" id="sensSlider" min="5" max="50" value="18" style="width:100%">
+      <div class="slider-row">
+        <div class="slider-top"><label for="sensSlider">VEG SENSITIVITY (GLI)</label><span id="sensVal">18</span></div>
+        <input type="range" id="sensSlider" min="5" max="50" value="18">
       </div>
-
-      <div class="row3">
-        <div>
-          <div class="fieldLabel">MIN LOT AREA (m²)</div>
-          <input type="text" id="minLotArea" value="1200" placeholder="1200" readonly>
-          <input type="range" id="minLotAreaSlider" min="600" max="10000" step="100" value="1200">
-        </div>
-        <div>
-          <div class="fieldLabel">MIN VEG PLOT (m²)</div>
-          <input type="text" id="minVegPlotArea" value="300" placeholder="300" readonly>
-          <input type="range" id="minVegPlotAreaSlider" min="100" max="3000" step="50" value="300">
-        </div>
-        <div>
-          <div class="fieldLabel">MERGE DIST (m)</div>
-          <input type="text" id="mergeDistM" value="15" placeholder="15" readonly>
-          <input type="range" id="mergeDistMSlider" min="5" max="60" step="1" value="15">
-        </div>
+      <div class="slider-row">
+        <div class="slider-top"><label for="minLotAreaSlider">MIN LOT AREA (m²)</label><input type="text" id="minLotArea" value="1200" readonly></div>
+        <input type="range" id="minLotAreaSlider" min="600" max="10000" step="100" value="1200">
       </div>
-
-      <div class="row3" style="margin-top:6px">
-        <div>
-          <div class="fieldLabel">PHOTO EDGE MAX (m)</div>
-          <input type="text" id="photoMaxDistM" value="200" placeholder="200" readonly>
-          <input type="range" id="photoMaxDistMSlider" min="50" max="500" step="10" value="200">
-        </div>
-        <div>
-          <div class="fieldLabel">PHOTO SEARCH R (m)</div>
-          <input type="text" id="photoSearchRM" value="300" placeholder="300" readonly>
-          <input type="range" id="photoSearchRMSlider" min="50" max="500" step="10" value="300">
-        </div>
-        <div>
-          <div class="fieldLabel">AUTO POPUPS</div>
-          <input type="text" id="photoAutoPop" value="0" placeholder="0 or 1" readonly>
-          <input type="range" id="photoAutoPopSlider" min="0" max="1" step="1" value="0">
-        </div>
+      <div class="slider-row">
+        <div class="slider-top"><label for="minVegPlotAreaSlider">MIN VEG PLOT (m²)</label><input type="text" id="minVegPlotArea" value="300" readonly></div>
+        <input type="range" id="minVegPlotAreaSlider" min="100" max="3000" step="50" value="300">
       </div>
-
-      <button class="btn btn-green" id="traceBtn">CALCULATE RISK BLOCKS</button>
-      <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:6px">
-        <button class="btn" id="saveProjectBtn">💾 SAVE</button>
-        <button class="btn" id="loadProjectBtn">📂 LOAD</button>
+      <div class="slider-row">
+        <div class="slider-top"><label for="mergeDistMSlider">MERGE DIST (m)</label><input type="text" id="mergeDistM" value="15" readonly></div>
+        <input type="range" id="mergeDistMSlider" min="5" max="60" step="1" value="15">
       </div>
-      <button class="btn btn-danger" id="reportBtn" style="margin-top:6px">📋 GENERATE REPORT</button>
-      <div style="font-size:10px;color:#666;margin-top:5px;">
-        * Changes to <b>MIN LOT AREA</b> and <b>MIN VEG PLOT</b> auto-redraw red pixels.<br>
-        * <b>MERGE DIST</b> change requires clicking "CALCULATE RISK BLOCKS" to apply.<br>
-        * Then filter photos to within PHOTO EDGE MAX of vegetation boundary.
+      <div class="slider-row">
+        <div class="slider-top"><label for="photoMaxDistMSlider">PHOTO EDGE MAX (m)</label><input type="text" id="photoMaxDistM" value="200" readonly></div>
+        <input type="range" id="photoMaxDistMSlider" min="50" max="500" step="10" value="200">
+      </div>
+      <div class="slider-row">
+        <div class="slider-top"><label for="photoSearchRMSlider">PHOTO SEARCH R (m)</label><input type="text" id="photoSearchRM" value="300" readonly></div>
+        <input type="range" id="photoSearchRMSlider" min="50" max="500" step="10" value="300">
+      </div>
+      <div class="slider-row">
+        <div class="slider-top"><label for="photoAutoPopSlider">AUTO POPUPS</label><input type="text" id="photoAutoPop" value="0" readonly></div>
+        <input type="range" id="photoAutoPopSlider" min="0" max="1" step="1" value="0">
+      </div>
+      <div class="audit-actions">
+        <button class="audit-action audit-action-calc" id="traceBtn" type="button"><svg viewBox="0 0 24 24"><circle cx="6" cy="7" r="2.2"/><circle cx="18" cy="7" r="2.2"/><circle cx="12" cy="17" r="2.2"/><path d="M8 8l3 7M16 8l-3 7M8.2 7h7.6"/></svg>Calculate Risk Blocks</button>
+        <button class="audit-action" id="saveProjectBtn" type="button"><svg viewBox="0 0 24 24"><path d="M5 3h11l3 3v15H5z"/><path d="M8 3v6h8V3"/><path d="M8 21v-7h8v7"/></svg>Save</button>
+        <button class="audit-action" id="loadProjectBtn" type="button"><svg viewBox="0 0 24 24"><path d="M3 7h6l2 2h10v10H3z"/></svg>Load</button>
+        <button class="audit-action audit-action-report" id="reportBtn" type="button"><svg viewBox="0 0 24 24"><path d="M6 3h9l3 3v15H6z"/><path d="M9 12h6M9 16h6"/></svg>Generate Report</button>
+      </div>
+      <div class="audit-note">
+        Note: Changes to parameters auto-redraw risk blocks.<br>
+        Merge distance controls aggregation of adjacent vegetation plots.<br>
+        Photo filtering excludes edge and oblique imagery outside thresholds.
       </div>
     </div>
   </div>
@@ -295,8 +304,8 @@
 
 <!-- Load app modules in dependency order -->
 <script src="./app-core.js?v=27"></script>
-<script src="./app-map.js?v=26"></script>
-<script src="./app-api.js?v=27"></script>
+<script src="./app-map.js?v=28"></script>
+<script src="./app-api.js?v=28"></script>
 
 <script>
 (function () {
