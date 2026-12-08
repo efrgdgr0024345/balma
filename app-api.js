@@ -15,21 +15,44 @@ const ADDRESSLOOKUP_API = 'addresslookup.php';
 const ROAD_API_BASE = 'https://easyai.com.au/natasha/liveapi/road.php';
 let autoTracePending = false;
 let autoTraceTimer = null;
+let autoTraceDeadline = 0;
+let vegTilesPending = 0;
+
+function noteVegTile(phase) {
+  if (phase === 'start') vegTilesPending++;
+  else vegTilesPending = Math.max(0, vegTilesPending - 1);
+  scheduleAutoTrace();
+}
+window.__vegTileActivity = noteVegTile;
+
+function markAssessmentLive() {
+  document.body.classList.add('assessment-live');
+  const header = document.querySelector('[data-card="vegEdit"]');
+  const card = header?.closest('.card');
+  if (card?.classList.contains('collapsed')) header.click();
+}
 
 function maybeAutoTraceWhenReady() {
-  if (!autoTracePending) return;
-  if (!vegLayer || !mainLotFeature || !roadsReady || !neighborsReady) return;
+  scheduleAutoTrace();
+}
 
+function scheduleAutoTrace() {
+  if (!autoTracePending) return;
   if (autoTraceTimer) clearTimeout(autoTraceTimer);
-  autoTraceTimer = setTimeout(() => {
-    if (!autoTracePending) return;
-    autoTracePending = false;
-    const traceBtn = document.getElementById('traceBtn');
-    if (traceBtn) {
-      log('🤖 Auto-running CALCULATE RISK BLOCKS after layer load.');
-      traceBtn.click();
-    }
-  }, 450);
+  autoTraceTimer = setTimeout(runAutoTraceIfReady, 800);
+}
+
+function runAutoTraceIfReady() {
+  if (!autoTracePending || !vegLayer || !mainLotFeature) return;
+  const waitingOnTiles = vegTilesPending > 0;
+  const waitingOnContext = !(roadsReady && neighborsReady) && Date.now() < autoTraceDeadline;
+  if (waitingOnTiles || waitingOnContext) {
+    autoTraceTimer = setTimeout(runAutoTraceIfReady, 400);
+    return;
+  }
+  autoTracePending = false;
+  log('Auto-running vegetation plots after the red mask is ready.');
+  document.getElementById('traceBtn')?.click();
 }
 
 // ============================================================================
@@ -1150,6 +1173,8 @@ function startAuditAt(lat, lng) {
   roadsReady = false; 
   neighborsReady = false;
   autoTracePending = true;
+  autoTraceDeadline = Date.now() + 12000;
+  markAssessmentLive();
   mainLotFeature = null;
   neighborFeatures = [];
   
@@ -2891,3 +2916,10 @@ function initGpsPaste() {
 }
 
 initGpsPaste();
+
+document.getElementById('updatePlotsBtn')?.addEventListener('click', () => {
+  document.getElementById('traceBtn')?.click();
+});
+document.getElementById('showSettingsBtn')?.addEventListener('click', () => {
+  document.body.classList.toggle('show-settings');
+});
