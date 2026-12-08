@@ -380,17 +380,9 @@ function updateVegEditButtonsUI() {
   resetBtn(eraseBtn);
   resetBtn(offBtn);
 
-  if (vegEditMode === 'paint' && paintBtn) {
-    paintBtn.style.background = 'linear-gradient(180deg, rgba(220,38,38,1) 0%, rgba(185,28,28,1) 100%)';
-    paintBtn.style.boxShadow = '0 0 0 2px rgba(239,68,68,0.35)';
-  }
-  if (vegEditMode === 'erase' && eraseBtn) {
-    eraseBtn.style.background = 'linear-gradient(180deg, rgba(37,99,235,1) 0%, rgba(29,78,216,1) 100%)';
-    eraseBtn.style.boxShadow = '0 0 0 2px rgba(96,165,250,0.35)';
-  }
-  if (vegEditMode === 'off' && offBtn) {
-    offBtn.style.boxShadow = '0 0 0 2px rgba(148,163,184,0.25)';
-  }
+  paintBtn?.classList.toggle('is-on', vegEditMode === 'paint');
+  eraseBtn?.classList.toggle('is-on', vegEditMode === 'erase');
+  offBtn?.classList.toggle('is-on', vegEditMode === 'off');
 }
 
 function lockMapForVegEdit() {
@@ -917,12 +909,15 @@ function initVegEditOverlay() {
     });
   });
 
-  document.querySelectorAll('.card').forEach((card, index) => {
-    if (index < 2) {
-      card.classList.remove('collapsed');
-      const content = card.querySelector('.card-content');
-      if (content) content.style.display = 'block';
-    }
+  document.querySelectorAll('.card').forEach((card) => {
+    const name = card.querySelector('.card-header')?.dataset.card;
+    const open = name === 'location' || name === 'spectral';
+    const content = card.querySelector('.card-content');
+    const toggle = card.querySelector('.card-toggle');
+    card.classList.toggle('collapsed', !open);
+    if (content) content.style.display = open ? 'block' : 'none';
+    if (toggle) toggle.textContent = open ? '▼' : '▶';
+    card.querySelector('.card-header')?.setAttribute('aria-expanded', open ? 'true' : 'false');
   });
 
   // Optional GPS panel (hidden by default; URL loading is primary workflow)
