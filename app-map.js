@@ -1302,8 +1302,15 @@ function attachLotHoverEvents(feature, layer, isMain=false) {
 document.querySelectorAll('.chk-box').forEach(chk => {
   chk.onchange = (e) => {
     const lid = e.target.getAttribute('data-layer');
-    if (e.target.checked) map.addLayer(groups[lid]); 
-    else map.removeLayer(groups[lid]);
+    if (groups[lid]) {
+      if (e.target.checked) map.addLayer(groups[lid]);
+      else map.removeLayer(groups[lid]);
+    }
+    const state = {};
+    document.querySelectorAll('.chk-box[data-layer]').forEach((box) => {
+      state[box.getAttribute('data-layer')] = box.checked;
+    });
+    localStorage.setItem('gis_pro_layers', JSON.stringify(state));
   };
 });
 
@@ -1313,6 +1320,7 @@ document.querySelectorAll('.chk-box').forEach(chk => {
 document.getElementById('sensSlider').oninput = (e) => {
   const val = e.target.value;
   document.getElementById('sensVal').innerText = val;
+  localStorage.setItem('gis_pro_veg_sensitivity', val);
   if (vegLayer) { 
     vegLayer.options.sensitivity = val; 
     vegLayer.redraw(); 
