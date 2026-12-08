@@ -732,6 +732,40 @@ input[type="range"]{
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
 }
 
+.site-photo-icon { background: transparent; border: 0; }
+.site-photo-pin {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: #f59e0b;
+  border: 2px solid #fff;
+  box-shadow: 0 2px 8px rgba(0,0,0,.5);
+  position: relative;
+}
+.site-photo-arrow {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 14px;
+  margin-left: -7px;
+  margin-top: -18px;
+  transform-origin: 7px 18px;
+  text-align: center;
+  color: #fde68a;
+  font-size: 13px;
+  line-height: 13px;
+  font-weight: 900;
+  text-shadow: 0 1px 2px #000;
+}
+.site-photo-pop { width: 220px; color: #0f172a; }
+.site-photo-pop img { width: 100%; max-height: 140px; object-fit: cover; border-radius: 6px; display: block; }
+.site-photo-pop .site-photo-meta { font-size: 11px; margin: 6px 0; }
+.site-photo-pop label { display: block; font-size: 11px; font-weight: 700; }
+.site-photo-pop input[type="number"],
+.site-photo-pop input[type="text"] { width: 100%; margin: 3px 0 6px; }
+.site-photo-pop .site-photo-actions { display: flex; gap: 6px; }
+.site-photo-pop button { flex: 1; font-size: 11px; }
+
 /* Plot label styling */
 .plot-label-marker {
   /* Remove default marker styling */
