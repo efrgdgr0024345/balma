@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
   <title>GIS Pro | BAL Audit v2.1 (Mobile-Friendly)</title>
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
-  <link rel="stylesheet" href="styles.css?v=30">
+  <link rel="stylesheet" href="styles.css?v=31">
 
   <script>
     (function () {
@@ -125,6 +125,35 @@
     </div>
   </div>
 
+  <div class="card collapsible collapsed">
+    <div class="card-header" data-card="vegEdit" role="button" tabindex="0" aria-expanded="false" aria-controls="card-content-vegEdit">
+      <span class="sec-ico"><svg viewBox="0 0 24 24"><path d="M4 20c4-1 6-4 7-8 1 4 3 7 7 8"/><path d="M12 12V4"/></svg></span>
+      <span class="card-title">Vegetation</span>
+      <span class="card-toggle">▶</span>
+    </div>
+    <div class="card-content" data-content="vegEdit" id="card-content-vegEdit" style="display:none">
+      <button class="gis-tool gis-tool-wide" id="updatePlotsBtn" type="button">Update vegetation plots</button>
+      <button class="gis-tool gis-tool-quiet" id="showSettingsBtn" type="button">Adjust settings</button>
+      <div class="gis-tool-grid">
+        <button class="gis-tool" id="vegPaintBtn" type="button">Add vegetation</button>
+        <button class="gis-tool" id="vegEraseBtn" type="button">Erase vegetation</button>
+        <button class="gis-tool" id="vegUndoBtn" type="button">Undo</button>
+        <button class="gis-tool" id="vegClearBtn" type="button">Clear</button>
+      </div>
+      <button class="gis-tool gis-tool-quiet" id="vegEditOffBtn" type="button">Exit edit</button>
+
+      <div class="slider-row">
+        <div class="slider-top"><label id="vegBrushSizeLabel" for="vegBrushSize">BRUSH SIZE: 14</label></div>
+        <input type="range" id="vegBrushSize" min="4" max="40" value="14">
+      </div>
+      <div class="slider-row">
+        <div class="slider-top"><label id="vegOverlayOpacityLabel" for="vegOverlayOpacity">OVERLAY OPACITY: 30%</label></div>
+        <input type="range" id="vegOverlayOpacity" min="10" max="80" value="30">
+      </div>
+      <div id="vegEditStatus" class="mini">Edit mode off.</div>
+    </div>
+  </div>
+
   <div class="card collapsible">
     <div class="card-header" data-card="spectral" role="button" tabindex="0" aria-expanded="true" aria-controls="card-content-spectral">
       <span class="sec-ico"><svg viewBox="0 0 24 24"><path d="M5 19c6-1 8-6 8-14 0 8 2 13 8 14-6 1-8 4-8 4s-2-3-8-4z"/></svg></span>
@@ -166,49 +195,10 @@
     </div>
   </div>
 
-  <!-- NEW: manual vegetation editing -->
-  <div class="card collapsible collapsed">
-    <div class="card-header" data-card="vegEdit" role="button" tabindex="0" aria-expanded="false" aria-controls="card-content-vegEdit">
-      <span class="card-number">3</span>
-      <span class="card-title">Manual Vegetation Edit</span>
-      <span class="card-toggle">▶</span>
-    </div>
-    <div class="card-content" data-content="vegEdit" id="card-content-vegEdit" style="display:none">
-      <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px">
-        <button class="btn" id="vegPaintBtn">🖍 Add Vegetation</button>
-        <button class="btn" id="vegEraseBtn">🩹 Erase Vegetation</button>
-      </div>
-
-      <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;margin-top:6px">
-        <button class="btn" id="vegEditOffBtn">✕ Exit</button>
-        <button class="btn" id="vegUndoBtn">↶ Undo</button>
-        <button class="btn" id="vegClearBtn">🗑 Clear</button>
-      </div>
-
-      <div style="margin-top:8px">
-        <label id="vegBrushSizeLabel" style="font-size:11px;color:#888">BRUSH SIZE: 14</label>
-        <input type="range" id="vegBrushSize" min="4" max="40" value="14" style="width:100%">
-      </div>
-
-      <div style="margin-top:8px">
-        <label id="vegOverlayOpacityLabel" style="font-size:11px;color:#888">OVERLAY OPACITY: 30%</label>
-        <input type="range" id="vegOverlayOpacity" min="10" max="80" value="30" style="width:100%">
-      </div>
-
-      <div id="vegEditStatus" style="font-size:11px;color:#94a3b8;margin-top:8px">
-        Edit mode off.
-      </div>
-
-      <div class="mini" style="margin-top:8px">
-        Use this only for missed vegetation or false red areas in the current view. Then click <b>CALCULATE RISK BLOCKS</b>.
-      </div>
-    </div>
-  </div>
-
   <div class="card collapsible collapsed">
     <div class="card-header" data-card="layers" role="button" tabindex="0" aria-expanded="false" aria-controls="card-content-layers">
-      <span class="card-number">4</span>
-      <span class="card-title">Map Layers</span>
+      <span class="sec-ico"><svg viewBox="0 0 24 24"><path d="M12 3l9 5-9 5-9-5z"/><path d="M3 12l9 5 9-5"/></svg></span>
+      <span class="card-title">Layers</span>
       <span class="card-toggle">▶</span>
     </div>
     <div class="card-content" data-content="layers" id="card-content-layers" style="display:none">
@@ -306,9 +296,9 @@
 <script src="https://unpkg.com/esri-leaflet@3.0.10/dist/esri-leaflet.js"></script>
 
 <!-- Load app modules in dependency order -->
-<script src="./app-core.js?v=30"></script>
-<script src="./app-map.js?v=28"></script>
-<script src="./app-api.js?v=30"></script>
+<script src="./app-core.js?v=31"></script>
+<script src="./app-map.js?v=31"></script>
+<script src="./app-api.js?v=31"></script>
 
 <script>
 (function () {
