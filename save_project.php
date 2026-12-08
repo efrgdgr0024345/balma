@@ -95,8 +95,10 @@ if ($existingProjectId) {
     $projectId = str_pad(mt_rand(10000000, 99999999), 8, '0', STR_PAD_LEFT);
     
     // Make sure it's unique
-    while (glob($projectsDir . '/' . $projectId . '_v*')) {
+    $guard = 0;
+    while ($guard < 20 && glob($projectsDir . '/' . $projectId . '_v*')) {
         $projectId = str_pad(mt_rand(10000000, 99999999), 8, '0', STR_PAD_LEFT);
+        $guard++;
     }
 }
 
