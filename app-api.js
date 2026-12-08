@@ -1810,7 +1810,7 @@ document.getElementById('traceBtn').onclick = async () => {
 
   // Keep tiny painted bridge segments for hulling when manual edits are present.
   // Final min-area filtering still runs later in vector space.
-  const exportMinAreaM2 = hasEdits ? 1 : minVegPlotAreaM2;
+  const exportMinAreaM2 = hasEdits ? 1 : Math.min(minVegPlotAreaM2, 20);
   const payload = vegLayer.exportViewportMask(map, { minAreaM2: exportMinAreaM2 });
   log(`🧮 Hull mask ${Math.round(payload.cssW)}×${Math.round(payload.cssH)} css, dpr ${Number(payload.dpr).toFixed(2)}.`);
 
