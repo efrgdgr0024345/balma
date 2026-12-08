@@ -28,7 +28,7 @@ $raw = file_get_contents('php://input');
 $data = json_decode($raw, true);
 
 if (!is_array($data)) {
-    echo json_encode(['error' => 'Invalid JSON']);
+    echo json_encode(['error' => 'Invalid JSON', 'build' => '23']);
     exit;
 }
 
