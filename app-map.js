@@ -1298,7 +1298,7 @@ document.querySelectorAll('.chk-box').forEach(chk => {
 // ============================================================================
 document.getElementById('sensSlider').oninput = (e) => {
   const val = e.target.value;
-  document.getElementById('sensVal').innerText = `VEG SENSITIVITY (GLI): ${val}`;
+  document.getElementById('sensVal').innerText = val;
   if (vegLayer) { 
     vegLayer.options.sensitivity = val; 
     vegLayer.redraw(); 
