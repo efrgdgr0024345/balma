@@ -7,8 +7,9 @@
  * ran until the process was killed. The response was then empty, which
  * the page reported as "Unexpected end of JSON input".
  *
- * This version shrinks the mask to a safe size, marks each patch once,
- * and always returns JSON.
+ * This version does not use PHP's GD library. The live server does not
+ * have imagecreatefromstring(), which returned HTTP 500. The mask PNG is
+ * decoded in plain PHP, shrunk to a safe size, and each patch is traced once.
  */
 header('Content-Type: application/json');
 @ini_set('memory_limit', '256M');
@@ -54,30 +55,142 @@ if ($bin === false) {
     exit;
 }
 
-$img = @imagecreatefromstring($bin);
-if (!$img) {
-    echo json_encode(['error' => 'Could not create image from PNG']);
+try {
+    [$img, $w, $h] = pngToRgba($bin);
+} catch (Throwable $e) {
+    echo json_encode(['error' => $e->getMessage()]);
     exit;
 }
-
-$w = imagesx($img);
-$h = imagesy($img);
 
 $maxEdge = 720;
 if ($w > $maxEdge || $h > $maxEdge) {
     $scale = $maxEdge / max($w, $h);
-    $nw = max(1, (int)round($w * $scale));
-    $nh = max(1, (int)round($h * $scale));
-    $scaled = function_exists('imagescale')
-        ? imagescale($img, $nw, $nh, IMG_NEAREST_NEIGHBOUR)
-        : null;
-    if ($scaled) {
-        imagedestroy($img);
-        $img = $scaled;
-        $dpr = $dpr * (imagesx($img) / $w);
-        $w = imagesx($img);
-        $h = imagesy($img);
+    $nwPx = max(1, (int)round($w * $scale));
+    $nhPx = max(1, (int)round($h * $scale));
+    $small = str_repeat("\0", $nwPx * $nhPx * 4);
+    for ($yy = 0; $yy < $nhPx; $yy++) {
+        $sy = min($h - 1, intdiv($yy * $h, $nhPx));
+        for ($xx = 0; $xx < $nwPx; $xx++) {
+            $sx = min($w - 1, intdiv($xx * $w, $nwPx));
+            $si = ($sy * $w + $sx) * 4;
+            $di = ($yy * $nwPx + $xx) * 4;
+            $small[$di] = $img[$si];
+            $small[$di + 1] = $img[$si + 1];
+            $small[$di + 2] = $img[$si + 2];
+            $small[$di + 3] = $img[$si + 3];
+        }
     }
+    $dpr = $dpr * ($nwPx / $w);
+    $img = $small;
+    $w = $nwPx;
+    $h = $nhPx;
+}
+
+function paeth(int $a, int $b, int $c): int {
+    $p = $a + $b - $c;
+    $pa = abs($p - $a);
+    $pb = abs($p - $b);
+    $pc = abs($p - $c);
+    if ($pa <= $pb && $pa <= $pc) return $a;
+    if ($pb <= $pc) return $b;
+    return $c;
+}
+
+function pngToRgba(string $bin): array {
+    if (substr($bin, 0, 8) !== "\x89PNG\r\n\x1a\n") {
+        throw new RuntimeException('Mask is not a PNG');
+    }
+    $pos = 8;
+    $len = strlen($bin);
+    $width = $height = $bit = $color = $interlace = null;
+    $idat = '';
+    while ($pos + 8 <= $len) {
+        $chunkLen = unpack('N', substr($bin, $pos, 4))[1];
+        $type = substr($bin, $pos + 4, 4);
+        $data = substr($bin, $pos + 8, $chunkLen);
+        $pos += 12 + $chunkLen;
+        if ($type === 'IHDR') {
+            $ih = unpack('Nwidth/Nheight/Cbit/Ccolor/Ccomp/Cfilter/Cinterlace', $data);
+            $width = $ih['width'];
+            $height = $ih['height'];
+            $bit = $ih['bit'];
+            $color = $ih['color'];
+            $interlace = $ih['interlace'];
+        } elseif ($type === 'IDAT') {
+            $idat .= $data;
+        } elseif ($type === 'IEND') {
+            break;
+        }
+    }
+    if (!$width || !$height) throw new RuntimeException('PNG header missing');
+    if ($interlace !== 0) throw new RuntimeException('Interlaced PNG is not supported');
+    if ($bit !== 8) throw new RuntimeException('Only 8-bit PNG masks are supported');
+    $channels = [0 => 1, 2 => 3, 4 => 2, 6 => 4][$color] ?? null;
+    if ($channels === null) throw new RuntimeException('PNG color type is not supported');
+
+    $raw = function_exists('zlib_decode') ? zlib_decode($idat) : false;
+    if ($raw === false) $raw = @gzuncompress($idat);
+    if ($raw === false) throw new RuntimeException('Could not inflate PNG');
+
+    $stride = $width * $channels;
+    $expected = $height * ($stride + 1);
+    if (strlen($raw) < $expected) throw new RuntimeException('PNG data is short');
+
+    $rgba = str_repeat("\0", $width * $height * 4);
+    $prev = str_repeat("\0", $stride);
+    $i = 0;
+    for ($y = 0; $y < $height; $y++) {
+        $filter = ord($raw[$i]);
+        $i++;
+        $row = '';
+        for ($x = 0; $x < $stride; $x++) {
+            $byte = ord($raw[$i + $x]);
+            $left = $x >= $channels ? ord($row[$x - $channels]) : 0;
+            $up = ord($prev[$x]);
+            $ul = $x >= $channels ? ord($prev[$x - $channels]) : 0;
+            if ($filter === 0) $val = $byte;
+            elseif ($filter === 1) $val = ($byte + $left) & 255;
+            elseif ($filter === 2) $val = ($byte + $up) & 255;
+            elseif ($filter === 3) $val = ($byte + intdiv($left + $up, 2)) & 255;
+            elseif ($filter === 4) $val = ($byte + paeth($left, $up, $ul)) & 255;
+            else throw new RuntimeException('Bad PNG filter');
+            $row .= chr($val);
+        }
+        $i += $stride;
+        $prev = $row;
+        $dst = $y * $width * 4;
+        if ($channels === 4) {
+            for ($b = 0; $b < $stride; $b++) $rgba[$dst + $b] = $row[$b];
+        } elseif ($channels === 3) {
+            for ($px = 0; $px < $width; $px++) {
+                $s = $px * 3;
+                $d = $dst + $px * 4;
+                $rgba[$d] = $row[$s];
+                $rgba[$d + 1] = $row[$s + 1];
+                $rgba[$d + 2] = $row[$s + 2];
+                $rgba[$d + 3] = "\xff";
+            }
+        } elseif ($channels === 2) {
+            for ($px = 0; $px < $width; $px++) {
+                $g = $row[$px * 2];
+                $d = $dst + $px * 4;
+                $rgba[$d] = $g;
+                $rgba[$d + 1] = $g;
+                $rgba[$d + 2] = $g;
+                $rgba[$d + 3] = $row[$px * 2 + 1];
+            }
+        } else {
+            for ($px = 0; $px < $width; $px++) {
+                $g = $row[$px];
+                $d = $dst + $px * 4;
+                $rgba[$d] = $g;
+                $rgba[$d + 1] = $g;
+                $rgba[$d + 2] = $g;
+                $rgba[$d + 3] = "\xff";
+            }
+        }
+    }
+    return [$rgba, $width, $height];
 }
 
 function merc_from_latlng(float $lat, float $lng): array {
@@ -97,11 +210,8 @@ function latlng_from_merc(float $x, float $y): array {
 
 function isVeg($img, int $x, int $y, int $w, int $h): bool {
     if ($x < 0 || $y < 0 || $x >= $w || $y >= $h) return false;
-    $rgba = imagecolorat($img, $x, $y);
-    $r = ($rgba >> 16) & 0xFF;
-    $a = ($rgba & 0x7F000000) >> 24;
-    $opacity = (int)round((127 - $a) * 255 / 127);
-    return ($opacity > 10 && $r > 200);
+    $i = ($y * $w + $x) * 4;
+    return (ord($img[$i + 3]) > 10 && ord($img[$i]) > 200);
 }
 
 function bitmapPxToLngLat(int $xBmp, int $yBmp, float $dpr, float $mx0, float $my0, float $vx_x, float $vx_y, float $vy_x, float $vy_y): array {
@@ -230,8 +340,6 @@ for ($y = 0; $y < $h; $y++) {
         ];
     }
 }
-
-imagedestroy($img);
 
 echo json_encode([
     'type' => 'FeatureCollection',
