@@ -115,6 +115,7 @@ async function autoloadAuditFromAddress(rawAddress) {
     const lngEl = document.getElementById('lng');
     if (latEl) latEl.value = best.lat.toFixed(6);
     if (lngEl) lngEl.value = best.lng.toFixed(6);
+    reflectGpsField();
     localStorage.setItem('gis_pro_lat', String(best.lat.toFixed(6)));
     localStorage.setItem('gis_pro_lng', String(best.lng.toFixed(6)));
 
@@ -1107,6 +1108,7 @@ function setPendingLocation(latlng) {
   document.getElementById('lng').value = lng;
   localStorage.setItem('gis_pro_lat', lat);
   localStorage.setItem('gis_pro_lng', lng);
+  reflectGpsField();
 
   if (pendingMarker) {
     map.removeLayer(pendingMarker);
@@ -2306,6 +2308,7 @@ async function loadProject(projectName) {
       if (document.getElementById('lng')) {
         document.getElementById('lng').value = manifest.coordinates.lng;
       }
+      reflectGpsField();
       map.setView([manifest.coordinates.lat, manifest.coordinates.lng], 17);
     }
     
@@ -2833,77 +2836,58 @@ function initGisToolbar() {
 
 initGisToolbar();
 
-function initAddressSearch() {
-  const input = document.getElementById('addressSearch');
-  const box = document.getElementById('addressSuggest');
-  if (!input || !box) return;
-  let timer = null;
-  let items = [];
-
-  const esc = (value) => String(value ?? '').replace(/[&<>"']/g, (ch) => ({
-    '&': '&', '<': '<', '>': '>', '"': '"', "'": '&#39;'
-  }[ch]));
-
-  const go = (item) => {
-    box.hidden = true;
-    input.value = item.label;
-    const latEl = document.getElementById('lat');
-    const lngEl = document.getElementById('lng');
-    if (latEl) latEl.value = item.lat.toFixed(6);
-    if (lngEl) lngEl.value = item.lng.toFixed(6);
-    setAddressUI('success', item.label, 'Western Australia');
-    startAuditAt(item.lat, item.lng);
-  };
-
-  input.addEventListener('input', () => {
-    clearTimeout(timer);
-    const q = input.value.trim();
-    if (q.length < 3) {
-      box.hidden = true;
-      items = [];
-      return;
-    }
-    timer = setTimeout(async () => {
-      try {
-        const url = `${ADDRESSLOOKUP_API}?${new URLSearchParams({
-          action: 'geocode',
-          q,
-          maxLocations: '6'
-        })}`;
-        const res = await fetch(url, { credentials: 'same-origin' });
-        const data = await res.json();
-        items = (Array.isArray(data?.candidates) ? data.candidates : []).map((c) => ({
-          label: String(c?.address || c?.attributes?.LongLabel || '').trim(),
-          lat: safeNum(c?.location?.y),
-          lng: safeNum(c?.location?.x)
-        })).filter((c) => c.label && Number.isFinite(c.lat) && Number.isFinite(c.lng));
-        box.innerHTML = items.map((item, i) => `<button type="button" data-i="${i}">${esc(item.label)}</button>`).join('');
-        box.hidden = items.length === 0;
-      } catch {
-        box.hidden = true;
-      }
-    }, 280);
-  });
-
-  input.addEventListener('keydown', (e) => {
-    if (e.key === 'Enter' && items[0]) {
-      e.preventDefault();
-      go(items[0]);
-    } else if (e.key === 'Escape') {
-      box.hidden = true;
-    }
-  });
-
-  box.addEventListener('click', (e) => {
-    const hit = e.target.closest('[data-i]');
-    if (!hit) return;
-    const item = items[Number(hit.dataset.i)];
-    if (item) go(item);
-  });
-
-  document.addEventListener('click', (e) => {
-    if (!e.target.closest('.gis-search')) box.hidden = true;
-  });
+function reflectGpsField() {
+  const el = document.getElementById('gpsPaste');
+  if (!el || document.activeElement === el) return;
+  const lat = document.getElementById('lat')?.value;
+  const lng = document.getElementById('lng')?.value;
+  if (lat && lng) el.value = `${lat}, ${lng}`;
 }
 
-initAddressSearch();
+function parseGpsPair(raw) {
+  const match = String(raw || '').trim().match(/^(-?\d+(?:\.\d+)?)\s*,\s*(-?\d+(?:\.\d+)?)$/);
+  if (!match) return null;
+  const lat = Number(match[1]);
+  const lng = Number(match[2]);
+  if (!Number.isFinite(lat) || !Number.isFinite(lng)) return null;
+  if (Math.abs(lat) > 90 || Math.abs(lng) > 180) return null;
+  return { lat, lng };
+}
+
+function initGpsPaste() {
+  const input = document.getElementById('gpsPaste');
+  const button = document.getElementById('gpsGoBtn');
+  const wrap = document.querySelector('.gis-gps');
+  if (!input) return;
+
+  const commit = (go) => {
+    const pair = parseGpsPair(input.value);
+    if (!pair) {
+      wrap?.classList.toggle('bad', input.value.trim().length > 0);
+      return false;
+    }
+    wrap?.classList.remove('bad');
+    const lat = pair.lat.toFixed(6);
+    const lng = pair.lng.toFixed(6);
+    document.getElementById('lat').value = lat;
+    document.getElementById('lng').value = lng;
+    localStorage.setItem('gis_pro_lat', lat);
+    localStorage.setItem('gis_pro_lng', lng);
+    input.value = `${lat}, ${lng}`;
+    if (go) startAuditAt(pair.lat, pair.lng);
+    return true;
+  };
+
+  input.addEventListener('input', () => commit(false));
+  input.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') {
+      e.preventDefault();
+      commit(true);
+    }
+  });
+  input.addEventListener('paste', () => setTimeout(() => commit(true), 0));
+  button?.addEventListener('click', () => commit(true));
+  reflectGpsField();
+}
+
+initGpsPaste();
