@@ -1368,6 +1368,24 @@ function collectPhotoData() {
 }
 
 // Helper: Collect vegetation data
+function simplifyFeatureGeometry(feature) {
+  if (!feature?.geometry || typeof turf === 'undefined' || typeof turf.simplify !== 'function') return feature;
+  try {
+    const simplified = turf.simplify(feature, { tolerance: 0.00002, highQuality: false });
+    return simplified?.geometry ? simplified : feature;
+  } catch {
+    return feature;
+  }
+}
+
+function simplifyVegetation(fc) {
+  const feats = (typeof explodeToFeatures === 'function') ? explodeToFeatures(fc) : (fc?.features || []);
+  return {
+    type: 'FeatureCollection',
+    features: feats.map(simplifyFeatureGeometry).filter(f => f?.geometry)
+  };
+}
+
 function collectVegetationData() {
   if (!lastVegGeo || !lastVegGeo.features || lastVegGeo.features.length === 0) {
     return { plots: [], totalPlots: 0 };
@@ -1377,7 +1395,8 @@ function collectVegetationData() {
   const photoData = collectPhotoData();
   const photosByPlot = photoData.photosByPlot || {};
   
-  const plots = lastVegGeo.features.map((feature, idx) => {
+  const plots = lastVegGeo.features.map((rawFeature, idx) => {
+    const feature = simplifyFeatureGeometry(rawFeature);
     const props = feature.properties || {};
     
     // Count coordinate points
@@ -1838,7 +1857,7 @@ document.getElementById('traceBtn').onclick = async () => {
       log(`🖍 Manual veg edits active: add=${editStats.addStrokeCount}, erase=${editStats.eraseStrokeCount} (export minArea set to 1m² for hull extraction).`);
     }
 
-    let outGeo = geo;
+    let outGeo = simplifyVegetation(geo);
     outGeo = mergeNearbyVegetation(outGeo, mergeDistM);
     outGeo = cutRoadsOutOfVegetation(outGeo);
     outGeo = cutSmallLotsOutOfVegetation(outGeo, minLotAreaM2);
@@ -2045,11 +2064,14 @@ document.getElementById('saveProjectBtn')?.addEventListener('click', async funct
 // ============================================================================
 document.getElementById('reportBtn')?.addEventListener('click', async function() {
   const btn = this;
+  if (btn.dataset.busy === '1') return;
   const originalText = btn.textContent;
   
   try {
+    btn.dataset.busy = '1';
     btn.textContent = '⏳ Generating...';
     btn.disabled = true;
+    log('📋 Saving the current map before the report...');
 
     // Always save first so report matches current map selections/photos
     const saveResult = await saveCurrentProject({ silent: true });
@@ -2093,6 +2115,7 @@ document.getElementById('reportBtn')?.addEventListener('click', async function()
       setTimeout(() => {
         btn.textContent = originalText;
         btn.disabled = false;
+        btn.dataset.busy = '0';
       }, 1500);
     } else {
       throw new Error(result.error || 'Report generation failed');
@@ -2102,6 +2125,7 @@ document.getElementById('reportBtn')?.addEventListener('click', async function()
     alert(`Failed to generate report:\n\n${err.message}`);
     btn.textContent = originalText;
     btn.disabled = false;
+    btn.dataset.busy = '0';
   }
 });
 
