@@ -112,6 +112,7 @@ window.addEventListener('DOMContentLoaded', () => {
   const savedLng = localStorage.getItem('gis_pro_lng');
   if (savedLat) document.getElementById('lat').value = savedLat;
   if (savedLng) document.getElementById('lng').value = savedLng;
+  if (typeof reflectGpsField === 'function') reflectGpsField();
 
   const savedMinLot = localStorage.getItem('gis_pro_min_lot_area_m2');
   if (savedMinLot) document.getElementById('minLotArea').value = savedMinLot;
