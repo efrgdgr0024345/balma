@@ -3,17 +3,15 @@
  * BALMA site loader.
  *
  * 1. Upload this file into the same folder as index.html.
- * 2. In the hosting file manager, create an empty file named loader.enable
- *    next to this one (the name must be exact, not loader.enable.txt).
- * 3. Open loader.php in a browser, set a PIN, make a backup, then update.
- * 4. Delete loader.php and loader.enable from the server when you are finished.
+ * 2. Open it in a browser. Set a PIN. It downloads the project from GitHub.
+ * 3. Open it again later. It checks GitHub and updates in one click.
  *
  * The PIN and backup zip are stored outside the website folder when the
  * host allows it. Saved projects are not replaced by the GitHub update.
  */
 declare(strict_types=1);
 
-const LOADER_VERSION = '1';
+const LOADER_VERSION = '2';
 const LOADER_REPO = 'efrgdgr0024345/balma';
 const LOADER_BRANCH = 'main';
 const LOADER_MAX_FILE = 30000000;
@@ -393,6 +391,76 @@ function loader_github_commit(): array
     ];
 }
 
+function loader_github_tree(): array
+{
+    $tmp = fopen('php://temp', 'w+b');
+    try {
+        $res = loader_curl(
+            'https://api.github.com/repos/' . LOADER_REPO . '/git/trees/' . LOADER_BRANCH . '?recursive=1',
+            $tmp,
+            ['Accept: application/vnd.github+json']
+        );
+        rewind($tmp);
+        $raw = stream_get_contents($tmp);
+    } finally {
+        fclose($tmp);
+    }
+    if ($res['code'] !== 200) {
+        throw new RuntimeException('GitHub file list returned HTTP ' . $res['code'] . '.');
+    }
+    $json = json_decode($raw, true);
+    if (!is_array($json) || !isset($json['tree']) || !is_array($json['tree'])) {
+        throw new RuntimeException('GitHub did not return a file list.');
+    }
+    if (!empty($json['truncated'])) {
+        throw new RuntimeException('The GitHub file list was too large to compare.');
+    }
+    return $json['tree'];
+}
+
+function loader_git_blob_sha(string $content): string
+{
+    return sha1('blob ' . strlen($content) . "\0" . $content);
+}
+
+function loader_needed(): array
+{
+    $commit = loader_github_commit();
+    $needed = [];
+    $same = 0;
+    $root = realpath(__DIR__);
+    foreach (loader_github_tree() as $item) {
+        if (($item['type'] ?? '') !== 'blob') {
+            continue;
+        }
+        $rel = (string) ($item['path'] ?? '');
+        if ($rel === '' || !loader_safe_name($rel) || loader_protected($rel) || loader_junk($rel)) {
+            continue;
+        }
+        $full = __DIR__ . '/' . $rel;
+        if (!is_file($full) || is_link($full)) {
+            $needed[] = $rel;
+            continue;
+        }
+        $real = realpath($full);
+        if ($root === false || $real === false || !loader_inside($root, $real)) {
+            $needed[] = $rel;
+            continue;
+        }
+        $raw = file_get_contents($real);
+        if ($raw === false) {
+            $needed[] = $rel;
+            continue;
+        }
+        if (!hash_equals((string) ($item['sha'] ?? ''), loader_git_blob_sha($raw))) {
+            $needed[] = $rel;
+        } else {
+            $same++;
+        }
+    }
+    return ['needed' => $needed, 'same' => $same, 'commit' => $commit];
+}
+
 function loader_download_zip(): string
 {
     $base = loader_backup_dir();
@@ -655,9 +723,6 @@ function loader_handle_post(?array $pin): void
             if ($pin !== null) {
                 loader_fail('A PIN is already set.');
             }
-            if (!is_file(__DIR__ . '/loader.enable')) {
-                loader_fail('Create the loader.enable file first.');
-            }
             $a = trim((string) ($_POST['pin'] ?? ''));
             $b = trim((string) ($_POST['pin2'] ?? ''));
             if (!preg_match('/^\d{6,12}$/', $a)) {
@@ -676,7 +741,14 @@ function loader_handle_post(?array $pin): void
             session_regenerate_id(true);
             $_SESSION['auth'] = true;
             $_SESSION['csrf'] = bin2hex(random_bytes(16));
-            loader_ok('PIN saved. Make a backup before you update.');
+            set_time_limit(300);
+            $backupMsg = loader_backup(true);
+            $result = loader_sync(true, false, false);
+            loader_redirect([
+                'kind' => 'ok',
+                'title' => 'Loaded from GitHub. ' . $backupMsg . ' ' . $result['title'],
+                'lines' => $result['lines'],
+            ]);
         }
         if ($action === 'login') {
             if ($pin === null) {
@@ -722,15 +794,12 @@ function loader_handle_post(?array $pin): void
             loader_ok('Backup deleted.');
         }
         if ($action === 'update') {
-            $mode = (string) ($_POST['mode'] ?? 'preview');
-            $apply = $mode === 'apply';
-            if ($apply && empty($_POST['confirm'])) {
-                loader_fail('Tick the confirmation box before updating.');
-            }
-            $result = loader_sync($apply, !empty($_POST['include_junk']), !empty($_POST['delete_extra']));
+            set_time_limit(300);
+            $backupMsg = loader_backup(true);
+            $result = loader_sync(true, false, false);
             loader_redirect([
                 'kind' => 'ok',
-                'title' => $result['title'],
+                'title' => $backupMsg . ' ' . $result['title'],
                 'lines' => $result['lines'],
             ]);
         }
@@ -798,23 +867,15 @@ function loader_render(?array $pin): void
 {
     $csrf = loader_h($_SESSION['csrf'] ?? '');
     $flash = loader_flash_html();
-    if ($pin === null && !is_file(__DIR__ . '/loader.enable')) {
-        loader_page('Site loader', $flash . '<div class="card"><p>This page is not active yet.</p><ol>'
-            . '<li>In your hosting file manager, in this same folder, create an empty file named <b>loader.enable</b>.</li>'
-            . '<li>Refresh this page and choose a PIN.</li>'
-            . '<li>Make a backup zip, then update the site from GitHub.</li>'
-            . '</ol><p class="muted">The file name must be exactly loader.enable. Delete loader.php when you are finished. Anyone who opens this page before you set a PIN cannot set one unless that file exists.</p></div>');
-        return;
-    }
     if ($pin === null) {
         $body = $flash . '<div class="card"><h2>Set a PIN</h2>'
-            . '<p class="muted">Use 6 to 12 digits. You will need it every time you open this page. After this, loader.enable is removed.</p>'
+            . '<p class="muted">Choose a PIN. This page will then download the project from GitHub.</p>'
             . '<form method="post">' . loader_field($csrf)
             . '<input type="hidden" name="action" value="setpin">'
             . '<label class="stack">PIN</label><input type="password" name="pin" inputmode="numeric" autocomplete="new-password" required>'
             . '<label class="stack">PIN again</label><input type="password" name="pin2" inputmode="numeric" autocomplete="new-password" required>'
-            . '<div class="row"><button type="submit">Save PIN</button></div></form></div>';
-        loader_page('Set a PIN', $body);
+            . '<div class="row"><button type="submit">Save PIN and load</button></div></form></div>';
+        loader_page('Site loader', $body);
         return;
     }
     if (!loader_authed()) {
@@ -829,63 +890,46 @@ function loader_render(?array $pin): void
         return;
     }
 
-    $commit = '';
+    $statusHtml = '';
+    $updateHtml = '';
     try {
-        if (empty($_SESSION['gh']) || (int) ($_SESSION['gh']['at'] ?? 0) < time() - 60) {
-            $c = loader_github_commit();
-            $c['at'] = time();
-            $_SESSION['gh'] = $c;
+        $status = loader_needed();
+        $c = $status['commit'];
+        $head = 'GitHub <b>' . loader_h(LOADER_BRANCH) . '</b> is <b>' . loader_h($c['sha']) . '</b>'
+            . ($c['message'] !== '' ? ' — ' . loader_h($c['message']) : '');
+        if (!$status['needed']) {
+            $statusHtml = '<p class="ok">Up to date. ' . (int) $status['same'] . ' files match.</p><p>' . $head . '</p>';
+        } else {
+            $statusHtml = '<p>' . count($status['needed']) . ' files are behind GitHub.</p><p>' . $head . '</p><ul>';
+            $shown = 0;
+            foreach ($status['needed'] as $rel) {
+                if ($shown >= 40) {
+                    break;
+                }
+                $statusHtml .= '<li>' . loader_h($rel) . '</li>';
+                $shown++;
+            }
+            $left = count($status['needed']) - $shown;
+            if ($left > 0) {
+                $statusHtml .= '<li>… and ' . $left . ' more</li>';
+            }
+            $statusHtml .= '</ul>';
+            $updateHtml = '<form method="post">' . loader_field($csrf)
+                . '<input type="hidden" name="action" value="update">'
+                . '<div class="row"><button type="submit">Update</button></div></form>';
         }
-        $c = $_SESSION['gh'];
-        $commit = '<p>GitHub <b>' . loader_h(LOADER_BRANCH) . '</b> is <b>' . loader_h($c['sha']) . '</b>'
-            . ($c['message'] !== '' ? ' — ' . loader_h($c['message']) : '') . '</p>';
     } catch (Throwable $e) {
-        $commit = '<p class="bad">' . loader_h($e->getMessage()) . '</p>';
-    }
-
-    $pinWhere = loader_pin_outside() ? 'PIN file is outside the website folder.' : 'PIN file is inside the site folder as loader_pin.php (this host blocked a folder outside the site).';
-    $backupWhere = loader_inside(realpath(__DIR__) ?: __DIR__, realpath(loader_backup_dir()) ?: loader_backup_dir())
-        ? 'Backups are inside the site, in a folder named backups.'
-        : 'Backups are outside the website folder.';
-
-    $rows = '';
-    foreach (loader_list_backups() as $row) {
-        $rows .= '<div class="row"><a href="loader.php?download=' . rawurlencode($row['name']) . '">' . loader_h($row['name']) . '</a>'
-            . '<span class="muted">' . loader_h(loader_bytes($row['size'])) . '</span>'
-            . '<form method="post" style="margin:0">' . loader_field($csrf)
-            . '<input type="hidden" name="action" value="delete_backup">'
-            . '<input type="hidden" name="name" value="' . loader_h($row['name']) . '">'
-            . '<button class="danger" type="submit">Delete</button></form></div>';
-    }
-    if ($rows === '') {
-        $rows = '<p class="muted">No backups yet.</p>';
+        $statusHtml = '<p class="bad">' . loader_h($e->getMessage()) . '</p>';
+        $updateHtml = '<form method="post">' . loader_field($csrf)
+            . '<input type="hidden" name="action" value="update">'
+            . '<div class="row"><button type="submit">Update</button></div></form>';
     }
 
     $body = $flash
-        . '<div class="card"><h2>Status</h2>' . $commit
-        . '<p class="muted">' . loader_h($pinWhere) . ' ' . loader_h($backupWhere) . '</p>'
-        . '<p class="muted">Zip support: ' . (class_exists('ZipArchive') ? 'yes' : 'no')
-        . ' · cURL: ' . (function_exists('curl_init') ? 'yes' : 'no') . '</p>'
+        . '<div class="card"><h2>GitHub</h2>' . $statusHtml . $updateHtml
+        . '<p class="muted">A backup zip is made automatically before files are replaced. Saved projects are kept.</p>'
         . '<form method="post">' . loader_field($csrf) . '<input type="hidden" name="action" value="logout">'
-        . '<button class="secondary" type="submit">Sign out</button></form></div>'
-        . '<div class="card"><h2>1. Back up this project</h2>'
-        . '<p class="muted">Makes a zip of the current site. The backups folder and photo cache are left out. Do this before an update.</p>'
-        . '<form method="post">' . loader_field($csrf) . '<input type="hidden" name="action" value="backup">'
-        . '<label><input type="checkbox" name="include_projects" value="1" checked> Include saved projects</label>'
-        . '<div class="row"><button type="submit">Make backup zip</button></div></form>'
-        . $rows . '</div>'
-        . '<div class="card"><h2>2. Update from GitHub</h2>'
-        . '<p class="muted">Replaces site files with <b>' . loader_h(LOADER_REPO) . '</b> on branch ' . loader_h(LOADER_BRANCH)
-        . '. Saved projects, backups, the PIN, and the photo cache are not touched. Log files and *.backup copies on GitHub are skipped unless you tick the box.</p>'
-        . '<p class="bad">The GitHub project still contains a Google key inside photoapi.php. Updating will copy that file back onto the server. Rotate the key and remove it from GitHub when you can.</p>'
-        . '<form method="post">' . loader_field($csrf) . '<input type="hidden" name="action" value="update">'
-        . '<label><input type="checkbox" name="include_junk" value="1"> Also copy error logs and *.backup files from GitHub</label><br>'
-        . '<label><input type="checkbox" name="delete_extra" value="1"> Remove server files that are not on GitHub</label><br>'
-        . '<label><input type="checkbox" name="confirm" value="1"> I have a backup and want GitHub to replace the site files</label>'
-        . '<div class="row"><button class="secondary" name="mode" value="preview" type="submit">Preview</button>'
-        . '<button name="mode" value="apply" type="submit" onclick="return confirm(\'Replace site files with the GitHub version?\');">Update site</button></div>'
-        . '</form></div>'
-        . '<p class="muted">When you are finished, delete loader.php from the server. If you leave it on GitHub, a later update will put it back.</p>';
+        . '<button class="secondary" type="submit">Sign out</button></form></div>';
     loader_page('Site loader', $body);
 }
 
