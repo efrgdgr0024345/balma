@@ -62,7 +62,7 @@ try {
     exit;
 }
 
-$maxEdge = 720;
+$maxEdge = 1000;
 if ($w > $maxEdge || $h > $maxEdge) {
     $scale = $maxEdge / max($w, $h);
     $nwPx = max(1, (int)round($w * $scale));
@@ -231,6 +231,7 @@ function traceBoundary($img, int $startX, int $startY, int $w, int $h): array {
     $prevY = $startY;
     $dirs = [[-1, -1], [0, -1], [1, -1], [1, 0], [1, 1], [0, 1], [-1, 1], [-1, 0]];
     $limit = 25000;
+    $closed = false;
 
     do {
         $boundary[] = ['x' => $currX, 'y' => $currY];
@@ -256,9 +257,42 @@ function traceBoundary($img, int $startX, int $startY, int $w, int $h): array {
             }
         }
         $limit--;
-    } while (($currX !== $startX || $currY !== $startY) && $foundNext && $limit > 0);
+        if ($foundNext && $currX === $startX && $currY === $startY) {
+            $closed = true;
+            break;
+        }
+    } while ($foundNext && $limit > 0);
 
-    return $boundary;
+    return [$boundary, $closed];
+}
+
+function convexHull(array $pts): array {
+    $uniq = [];
+    foreach ($pts as $p) $uniq[$p['x'] . ',' . $p['y']] = $p;
+    $pts = array_values($uniq);
+    usort($pts, function ($a, $b) {
+        if ($a['x'] === $b['x']) return $a['y'] <=> $b['y'];
+        return $a['x'] <=> $b['x'];
+    });
+    $n = count($pts);
+    if ($n < 3) return $pts;
+    $cross = function ($o, $a, $b) {
+        return ($a['x'] - $o['x']) * ($b['y'] - $o['y']) - ($a['y'] - $o['y']) * ($b['x'] - $o['x']);
+    };
+    $lower = [];
+    foreach ($pts as $p) {
+        while (count($lower) >= 2 && $cross($lower[count($lower) - 2], $lower[count($lower) - 1], $p) <= 0) array_pop($lower);
+        $lower[] = $p;
+    }
+    $upper = [];
+    for ($i = $n - 1; $i >= 0; $i--) {
+        $p = $pts[$i];
+        while (count($upper) >= 2 && $cross($upper[count($upper) - 2], $upper[count($upper) - 1], $p) <= 0) array_pop($upper);
+        $upper[] = $p;
+    }
+    array_pop($lower);
+    array_pop($upper);
+    return array_merge($lower, $upper);
 }
 
 $nw = $corners['nw'];
@@ -309,6 +343,19 @@ for ($y = 0; $y < $h; $y++) {
         }
 
         $boundary = traceBoundary($img, $x, $y, $w, $h);
+        $closed = false;
+        if (is_array($boundary) && array_key_exists(1, $boundary) && is_bool($boundary[1])) {
+            $closed = $boundary[1];
+            $boundary = $boundary[0];
+        }
+        if (!$closed) {
+            $samples = [];
+            $step = max(1, intdiv(count($qx), 400));
+            for ($pi = 0; $pi < count($qx); $pi += $step) {
+                $samples[] = ['x' => $qx[$pi], 'y' => $qy[$pi]];
+            }
+            $boundary = convexHull($samples);
+        }
         if (count($boundary) <= 8) continue;
 
         $coords = [];
