@@ -2467,7 +2467,7 @@ async function loadProject(projectName) {
           document.getElementById('sensSlider').value = sensValue;
         }
         if (document.getElementById('sensVal')) {
-          document.getElementById('sensVal').textContent = `VEG SENSITIVITY (GLI): ${sensValue}`;
+          document.getElementById('sensVal').textContent = sensValue;
         }
         if (document.getElementById('photoMaxDistM')) {
           document.getElementById('photoMaxDistM').value = manifest.settings.photoMaxDistM || 200;
@@ -2756,3 +2756,38 @@ function initSitePhotos() {
 }
 
 initSitePhotos();
+
+function openAuditCard(name) {
+  const sidebar = document.getElementById('sidebar');
+  const toggle = document.getElementById('sidebarToggle');
+  if (sidebar && window.innerWidth <= 768 && !sidebar.classList.contains('open')) toggle?.click();
+  const header = document.querySelector(`[data-card="${name}"]`);
+  const card = header?.closest('.card');
+  if (card?.classList.contains('collapsed')) header.click();
+  setTimeout(() => card?.scrollIntoView({ behavior: 'smooth', block: 'nearest' }), 280);
+}
+
+function initGisToolbar() {
+  const bar = document.getElementById('gisToolbar');
+  if (!bar) return;
+  bar.addEventListener('click', (e) => {
+    const btn = e.target.closest('[data-tool]');
+    if (!btn) return;
+    const tool = btn.dataset.tool;
+    const press = (id) => document.getElementById(id)?.click();
+    if (tool === 'audit') press('analyzeBtn');
+    else if (tool === 'save') press('saveProjectBtn');
+    else if (tool === 'load') press('loadProjectBtn');
+    else if (tool === 'export') press('reportBtn');
+    else if (tool === 'calc') press('traceBtn');
+    else if (tool === 'photo') openSitePhotoPanel();
+    else if (tool === 'zoom-in' && typeof map !== 'undefined') map.zoomIn();
+    else if (tool === 'zoom-out' && typeof map !== 'undefined') map.zoomOut();
+    else if (tool === 'layers') openAuditCard('layers');
+    else if (tool === 'paint') { openAuditCard('vegEdit'); press('vegPaintBtn'); }
+    else if (tool === 'erase') { openAuditCard('vegEdit'); press('vegEraseBtn'); }
+    else if (tool === 'help') location.href = 'help.html';
+  });
+}
+
+initGisToolbar();
