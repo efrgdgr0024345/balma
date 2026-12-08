@@ -187,7 +187,7 @@ L.VegetationMask = L.TileLayer.extend({
     // covers the same map view because dpr shrinks with the bitmap.
     let out = canvas;
     let outDpr = dpr;
-    const maxEdge = 720;
+    const maxEdge = 1000;
     if (canvas.width > maxEdge || canvas.height > maxEdge) {
       const scale = maxEdge / Math.max(canvas.width, canvas.height);
       const sw = Math.max(1, Math.round(canvas.width * scale));
@@ -1066,7 +1066,14 @@ function mergeNearbyVegetation(fc, mergeMeters = 1.5) {
   try { shrunken = turf.buffer(merged, -mergeMeters, { units: 'meters' }); }
   catch { shrunken = merged; }
 
-  const outFeats = explodeToFeatures(shrunken);
+  // The shrink used to pull the outline inside the red and delete thin canopy.
+  // Union the original patches back so every traced red area stays inside a plot.
+  let combined = (shrunken && shrunken.geometry) ? shrunken : null;
+  for (const f of feats) {
+    try { combined = combined ? turf.union(combined, f) : f; } catch {}
+  }
+
+  const outFeats = explodeToFeatures(combined || turf.featureCollection(feats));
   log(`🧩 Merge nearby: ${feats.length} → ${outFeats.length} (dist ${mergeMeters} m).`);
   return turf.featureCollection(outFeats);
 }
