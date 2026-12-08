@@ -2511,3 +2511,235 @@ async function loadProject(projectName) {
     alert(`Failed to load project: ${err.message}`);
   }
 }
+
+// ============================================================================
+// YOUR PHOTOS (separate from Street View)
+// ============================================================================
+const sitePhotoMarkers = new Map();
+let sitePhotoTimer = null;
+let sitePhotoToken = 0;
+let sitePhotoWarned = false;
+
+function sitePhotoEsc(value) {
+  return String(value ?? '').replace(/[&<>"']/g, ch => ({
+    '&': '&', '<': '<', '>': '>', '"': '"', "'": '&#39;'
+  }[ch]));
+}
+
+function sitePhotoIcon(heading) {
+  const known = Number.isFinite(Number(heading));
+  const deg = known ? Math.round(((Number(heading) % 360) + 360) % 360) : 0;
+  const arrow = known ? `<span class="site-photo-arrow" style="transform:rotate(${deg}deg)">▲</span>` : '';
+  return L.divIcon({
+    className: 'site-photo-icon',
+    html: `<div class="site-photo-pin">${arrow}</div>`,
+    iconSize: [22, 22],
+    iconAnchor: [11, 11]
+  });
+}
+
+function sitePhotoPopup(photo) {
+  const heading = Number.isFinite(Number(photo.heading)) ? String(Math.round(Number(photo.heading))) : '';
+  const where = photo.gpsFromExif ? 'GPS from the photo' : 'Placed on the map';
+  const face = photo.headingFromExif ? 'Direction from the photo' : 'Direction can be typed below';
+  return `<div class="site-photo-pop">
+    <img src="${sitePhotoEsc(photo.url)}" alt="Site photo">
+    <div class="site-photo-meta">${sitePhotoEsc(where)}. ${sitePhotoEsc(face)}.<br>${Number(photo.lat).toFixed(5)}, ${Number(photo.lng).toFixed(5)}</div>
+    <label>Direction (0–359, 0 is north)
+      <input type="number" min="0" max="359" step="1" data-site-heading value="${sitePhotoEsc(heading)}">
+    </label>
+    <label>Note
+      <input type="text" maxlength="240" data-site-note value="${sitePhotoEsc(photo.note || '')}">
+    </label>
+    <div class="site-photo-actions">
+      <button type="button" data-site-save>Save</button>
+      <button type="button" data-site-delete>Delete</button>
+    </div>
+    <div class="site-photo-meta">Drag the gold pin to move it. This is not a Street View photo.</div>
+  </div>`;
+}
+
+async function sitePhotoSend(body) {
+  const res = await fetch('site_photos.php', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(body)
+  });
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok || !data.ok) throw new Error(data.error || `HTTP ${res.status}`);
+  return data;
+}
+
+function bindSitePhotoMarker(marker, photo) {
+  marker._sitePhoto = photo;
+  marker.on('dragstart', () => { marker._siteDragging = true; });
+  marker.on('dragend', async () => {
+    const ll = marker.getLatLng();
+    const current = marker._sitePhoto;
+    try {
+      const data = await sitePhotoSend({
+        action: 'update',
+        id: current.id,
+        lat: ll.lat,
+        lng: ll.lng,
+        heading: current.heading,
+        note: current.note || ''
+      });
+      marker._sitePhoto = data.photo;
+      log(`📷 Moved your photo ${current.id.slice(0, 6)} to ${ll.lat.toFixed(5)}, ${ll.lng.toFixed(5)}.`);
+    } catch (err) {
+      marker.setLatLng([current.lat, current.lng]);
+      log(`❌ Could not move photo: ${err.message}`);
+    } finally {
+      marker._siteDragging = false;
+    }
+  });
+  marker.on('popupopen', () => {
+    const root = marker.getPopup()?.getElement();
+    if (!root) return;
+    const saveBtn = root.querySelector('[data-site-save]');
+    const deleteBtn = root.querySelector('[data-site-delete]');
+    if (saveBtn) saveBtn.onclick = async () => {
+      const current = marker._sitePhoto;
+      const headingRaw = root.querySelector('[data-site-heading]')?.value ?? '';
+      const note = root.querySelector('[data-site-note]')?.value ?? '';
+      const heading = headingRaw === '' ? null : Number(headingRaw);
+      if (heading !== null && !Number.isFinite(heading)) return;
+      const ll = marker.getLatLng();
+      try {
+        const data = await sitePhotoSend({
+          action: 'update',
+          id: current.id,
+          lat: ll.lat,
+          lng: ll.lng,
+          heading,
+          note
+        });
+        marker._sitePhoto = data.photo;
+        marker.setIcon(sitePhotoIcon(data.photo.heading));
+        log(`📷 Updated your photo ${current.id.slice(0, 6)}.`);
+      } catch (err) {
+        log(`❌ Could not update photo: ${err.message}`);
+      }
+    };
+    if (deleteBtn) deleteBtn.onclick = async () => {
+      const current = marker._sitePhoto;
+      if (!confirm('Delete this photo from the library?')) return;
+      try {
+        await sitePhotoSend({ action: 'delete', id: current.id });
+        groups.sitePhotos.removeLayer(marker);
+        sitePhotoMarkers.delete(current.id);
+        log(`📷 Deleted your photo ${current.id.slice(0, 6)}.`);
+      } catch (err) {
+        log(`❌ Could not delete photo: ${err.message}`);
+      }
+    };
+  });
+}
+
+function makeSitePhotoMarker(photo) {
+  const marker = L.marker([photo.lat, photo.lng], {
+    icon: sitePhotoIcon(photo.heading),
+    draggable: true,
+    zIndexOffset: 800
+  });
+  marker.bindPopup(sitePhotoPopup(photo), { maxWidth: 240 });
+  bindSitePhotoMarker(marker, photo);
+  return marker;
+}
+
+async function refreshSitePhotos() {
+  if (typeof map === 'undefined' || !groups.sitePhotos || !map.hasLayer(groups.sitePhotos)) return;
+  const bounds = map.getBounds();
+  const token = ++sitePhotoToken;
+  const url = 'site_photos.php?' + new URLSearchParams({
+    south: bounds.getSouth(),
+    west: bounds.getWest(),
+    north: bounds.getNorth(),
+    east: bounds.getEast()
+  });
+  try {
+    const res = await fetch(url);
+    const data = await res.json();
+    if (token !== sitePhotoToken || !data.ok) return;
+    const seen = new Set();
+    for (const photo of data.photos || []) {
+      seen.add(photo.id);
+      const existing = sitePhotoMarkers.get(photo.id);
+      if (!existing) {
+        const marker = makeSitePhotoMarker(photo);
+        marker.addTo(groups.sitePhotos);
+        sitePhotoMarkers.set(photo.id, marker);
+      } else if (!existing._siteDragging) {
+        existing._sitePhoto = photo;
+        existing.setLatLng([photo.lat, photo.lng]);
+        existing.setIcon(sitePhotoIcon(photo.heading));
+        if (!existing.isPopupOpen()) existing.setPopupContent(sitePhotoPopup(photo));
+      }
+    }
+    for (const [id, marker] of sitePhotoMarkers) {
+      if (seen.has(id) || marker._siteDragging) continue;
+      groups.sitePhotos.removeLayer(marker);
+      sitePhotoMarkers.delete(id);
+    }
+  } catch (err) {
+    if (!sitePhotoWarned) {
+      sitePhotoWarned = true;
+      log(`❌ Your photos could not be loaded: ${err.message}`);
+    }
+  }
+}
+
+async function uploadSitePhoto(file, note) {
+  const center = map.getCenter();
+  const body = new FormData();
+  body.append('photo', file);
+  body.append('lat', String(center.lat));
+  body.append('lng', String(center.lng));
+  body.append('note', note);
+  const res = await fetch('site_photos.php', { method: 'POST', body });
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok || !data.ok) throw new Error(data.error || `HTTP ${res.status}`);
+  return data.photo;
+}
+
+function initSitePhotos() {
+  if (typeof map === 'undefined' || !groups.sitePhotos) return;
+  map.on('moveend', () => {
+    clearTimeout(sitePhotoTimer);
+    sitePhotoTimer = setTimeout(refreshSitePhotos, 350);
+  });
+  refreshSitePhotos();
+
+  const input = document.getElementById('sitePhotoInput');
+  const status = document.getElementById('sitePhotoStatus');
+  document.getElementById('sitePhotoUploadBtn')?.addEventListener('click', () => input?.click());
+  document.querySelector('.chk-box[data-layer="sitePhotos"]')?.addEventListener('change', (e) => {
+    if (e.target.checked) refreshSitePhotos();
+  });
+  input?.addEventListener('change', async () => {
+    const files = Array.from(input.files || []);
+    input.value = '';
+    if (!files.length) return;
+    const note = document.getElementById('sitePhotoNote')?.value || '';
+    let placed = 0;
+    for (let i = 0; i < files.length; i++) {
+      if (status) status.textContent = `Saving photo ${i + 1} of ${files.length}...`;
+      try {
+        const photo = await uploadSitePhoto(files[i], note);
+        placed++;
+        const how = photo.gpsFromExif ? 'GPS from the photo' : 'map centre, because the photo had no GPS';
+        const face = Number.isFinite(Number(photo.heading)) ? `, direction ${Math.round(photo.heading)}°` : ', no direction stored';
+        log(`📷 Saved your photo at ${how}${face}.`);
+        if (photo.gpsFromExif) map.panTo([photo.lat, photo.lng]);
+      } catch (err) {
+        log(`❌ ${files[i].name}: ${err.message}`);
+        if (status) status.textContent = err.message;
+      }
+    }
+    if (status && placed) status.textContent = `Saved ${placed} photo${placed === 1 ? '' : 's'}. Gold pins are yours. Blue pins are still Street View.`;
+    refreshSitePhotos();
+  });
+}
+
+initSitePhotos();
