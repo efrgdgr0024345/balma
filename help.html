@@ -1,0 +1,279 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>How to use BAL Audit</title>
+  <link rel="stylesheet" href="styles.css?v=2.2">
+  <style>
+    body.help-page{
+      display:block;
+      height:auto;
+      min-height:100vh;
+      overflow:auto;
+    }
+    .help-wrap{
+      max-width:860px;
+      margin:0 auto;
+      padding:28px 18px 72px;
+    }
+    .help-top{
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+      gap:12px;
+      margin-bottom:16px;
+    }
+    a.back{
+      width:auto;
+      margin-top:0;
+      padding:10px 14px;
+      text-decoration:none;
+      display:inline-block;
+    }
+    .step{
+      margin:0 0 18px;
+    }
+    .step h2{
+      margin:0 0 8px;
+      font-size:16px;
+      letter-spacing:.02em;
+    }
+    .step p, .step li{
+      color:rgba(238,243,255,.86);
+      font-size:14px;
+      line-height:1.45;
+    }
+    .step ol, .step ul{ margin:8px 0 0; padding-left:18px; }
+    .demo{
+      margin-top:12px;
+      pointer-events:none;
+    }
+    .demo .btn{ margin-top:8px; }
+    .row2{
+      display:grid;
+      grid-template-columns:1fr 1fr;
+      gap:8px;
+    }
+    .mini{
+      margin-top:8px;
+      color:var(--muted);
+      font-size:12px;
+      line-height:1.4;
+    }
+    .fieldLabel{
+      font-size:10px;
+      letter-spacing:.04em;
+      color:#888;
+      font-weight:800;
+    }
+    .swatch{
+      display:flex;
+      gap:8px;
+      flex-wrap:wrap;
+      margin-top:10px;
+    }
+    .swatch span{
+      border-radius:999px;
+      padding:4px 10px;
+      font-size:11px;
+      font-weight:800;
+      border:1px solid rgba(255,255,255,.14);
+    }
+    .lot{ color:#67e8f9; border-color:rgba(103,232,249,.45); }
+    .buf{ color:#f87171; border-color:rgba(248,113,113,.45); }
+    .veg{ color:#ef4444; border-color:rgba(239,68,68,.45); }
+    .risk{ color:#4ade80; border-color:rgba(74,222,128,.45); }
+    kbd{
+      font-family:inherit;
+      font-weight:800;
+      color:#fff;
+    }
+  </style>
+</head>
+<body class="help-page">
+  <div class="help-wrap">
+    <div class="help-top">
+      <div class="side-head" style="margin:0;flex:1">
+        <div class="side-head-title">How to use BAL Audit</div>
+        <div class="side-head-sub">Same controls as the map. The samples below do not run an audit.</div>
+      </div>
+      <a class="btn back" href="index.html">Back to map</a>
+    </div>
+
+    <section class="card step">
+      <div class="card-header" style="cursor:default">
+        <span class="card-number">1</span>
+        <span class="card-title">Open the map</span>
+      </div>
+      <div class="card-content" style="padding:14px 18px 18px">
+        <p>The page opens on satellite imagery with the WA cadastre drawn on top. The address bar says <b>Address: (waiting for lot…)</b>.</p>
+        <p>On a phone, tap <b>☰</b> at the top left to open this panel. On a desktop the panel is already on the left.</p>
+        <p class="mini">The bottom-left tip says: right-click the map, then press INITIALIZE AUDIT.</p>
+      </div>
+    </section>
+
+    <section class="card step">
+      <div class="card-header" style="cursor:default">
+        <span class="card-number">2</span>
+        <span class="card-title">Choose the lot</span>
+      </div>
+      <div class="card-content" style="padding:14px 18px 18px">
+        <p>Use one of these. Then the audit starts at that point.</p>
+        <ol>
+          <li><b>Right-click</b> the map. That sets the target. Press <b>INITIALIZE AUDIT</b>.</li>
+          <li>Open <b>GPS / Manual Target</b>, type latitude and longitude, then press <b>INITIALIZE AUDIT</b>. The boxes start at -31.90135, 116.04742.</li>
+          <li>Open a link with the address already in it, for example <kbd>?address=18+Arundle+Av+Greenmount</kbd>. The page starts the audit itself.</li>
+          <li><b>Left-click a lot once</b> to mark it “no red”. <b>Click that same lot again</b> to run the audit on it.</li>
+        </ol>
+        <div class="demo card" style="margin-bottom:0">
+          <div class="card-header" style="cursor:default">
+            <span class="card-number">1</span>
+            <span class="card-title">Location & Audit Start</span>
+            <span class="card-toggle">▼</span>
+          </div>
+          <div style="padding:12px 16px 16px">
+            <div class="mini">Primary workflow: load by URL address/lot input.</div>
+            <button class="btn" type="button">INITIALIZE AUDIT</button>
+            <button class="btn btn-ghost" type="button">GPS / Manual Target ▼</button>
+            <div class="gps-panel">
+              <div class="row2">
+                <input type="text" value="-31.90135" aria-label="Latitude" readonly>
+                <input type="text" value="116.04742" aria-label="Longitude" readonly>
+              </div>
+              <div class="mini">Right-click sets GPS target. Left-click lot once to clear red, click same lot again to load audit.</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="card step">
+      <div class="card-header" style="cursor:default">
+        <span class="card-number">3</span>
+        <span class="card-title">Wait for the lot to load</span>
+      </div>
+      <div class="card-content" style="padding:14px 18px 18px">
+        <p>The address bar fills in. On a test at the default coordinates it became <b>18 ARUNDLE AV, GREENMOUNT</b>.</p>
+        <p>You should then see:</p>
+        <div class="swatch">
+          <span class="lot">Cyan lot outline</span>
+          <span class="buf">Red dashed 150 m buffer</span>
+          <span class="veg">Red vegetation glow</span>
+        </div>
+        <ul>
+          <li>Neighbour lots and grey road parcels.</li>
+          <li>Blue street-photo dots, if any exist near the lot. This test found none.</li>
+          <li>Contour lines, once the map has zoomed to the lot. They start off. Turn them on under <b>Map Layers</b>.</li>
+        </ul>
+        <p class="mini">Open card <b>5 Debug Console</b> if the address stays on “fetching”. A finished run ends with “Stream complete.”</p>
+      </div>
+    </section>
+
+    <section class="card step">
+      <div class="card-header" style="cursor:default">
+        <span class="card-number">4</span>
+        <span class="card-title">Adjust the red vegetation</span>
+      </div>
+      <div class="card-content" style="padding:14px 18px 18px">
+        <p>These sliders are live. You do not press a button for the first three.</p>
+        <ul>
+          <li><b>VEG SENSITIVITY (GLI)</b> — starts at 18. Higher paints more red. Lower paints less.</li>
+          <li><b>MIN LOT AREA</b> — starts at 1,200 m². Smaller lots are left out of the red mask.</li>
+          <li><b>MIN VEG PLOT</b> — starts at 300 m². Smaller red patches are dropped.</li>
+          <li><b>MERGE DIST</b> — starts at 15 m. This one waits until you press <b>CALCULATE RISK BLOCKS</b>.</li>
+          <li><b>PHOTO EDGE MAX</b> — starts at 200 m. Photos farther than this from vegetation are hidden.</li>
+          <li><b>PHOTO SEARCH R</b> — starts at 300 m. Used when the audit starts, not when you move the slider later.</li>
+          <li><b>AUTO POPUPS</b> — 0 off, 1 on.</li>
+        </ul>
+        <div class="demo" style="padding:4px 2px 0">
+          <label style="font-size:11px;color:#888">VEG SENSITIVITY (GLI): 18</label>
+          <input type="range" min="5" max="50" value="18" disabled>
+        </div>
+      </div>
+    </section>
+
+    <section class="card step">
+      <div class="card-header" style="cursor:default">
+        <span class="card-number">5</span>
+        <span class="card-title">Calculate the risk blocks</span>
+      </div>
+      <div class="card-content" style="padding:14px 18px 18px">
+        <p>Press this after the lot has loaded. If you press it first, the debug console says <b>Initialize Audit first.</b></p>
+        <p>When the lot, roads, and neighbours have all loaded, the page presses this for you.</p>
+        <p>Success draws <b>green polygons</b> and numbered plot labels around the 150 m line. Double-click a label to change class, slope, and distance. Drag a label to move it.</p>
+        <p class="mini">Labels start as Class A Forest inside 100 m of the lot centre, and Exclusion 2.2.3.2 A past 100 m. North of the centre is marked Upslope/0°. South is marked Downslope/5°. Change those in the label editor before you trust the BAL.</p>
+        <div class="demo">
+          <button class="btn btn-green" type="button">CALCULATE RISK BLOCKS</button>
+        </div>
+        <div class="swatch">
+          <span class="risk">Green risk polygon</span>
+        </div>
+      </div>
+    </section>
+
+    <section class="card step">
+      <div class="card-header" style="cursor:default">
+        <span class="card-number">6</span>
+        <span class="card-title">Paint or erase vegetation</span>
+      </div>
+      <div class="card-content" style="padding:14px 18px 18px">
+        <p>Open <b>Manual Vegetation Edit</b> only for red that the satellite missed, or red that should not be there. Paint on the current view, then press <b>CALCULATE RISK BLOCKS</b> again.</p>
+        <div class="demo">
+          <div class="row2">
+            <button class="btn" type="button">🖍 Add Vegetation</button>
+            <button class="btn" type="button">🩹 Erase Vegetation</button>
+          </div>
+          <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px">
+            <button class="btn" type="button">✕ Exit</button>
+            <button class="btn" type="button">↶ Undo</button>
+            <button class="btn" type="button">🗑 Clear</button>
+          </div>
+          <div class="mini">Brush size starts at 14. Overlay opacity starts at 30%.</div>
+        </div>
+      </div>
+    </section>
+
+    <section class="card step">
+      <div class="card-header" style="cursor:default">
+        <span class="card-number">7</span>
+        <span class="card-title">Save, load, or make the report</span>
+      </div>
+      <div class="card-content" style="padding:14px 18px 18px">
+        <div class="demo">
+          <div class="row2">
+            <button class="btn" type="button">💾 SAVE</button>
+            <button class="btn" type="button">📂 LOAD</button>
+          </div>
+          <button class="btn btn-danger" type="button">📋 GENERATE REPORT</button>
+        </div>
+        <ul>
+          <li><b>SAVE</b> stores the lot, vegetation, photos, and settings. It needs a finished audit. The first save on this server currently lists no projects.</li>
+          <li><b>LOAD</b> opens the saved-project list. Click a project to put it back on the map. A link <kbd>?name=project-folder</kbd> loads that project directly.</li>
+          <li><b>GENERATE REPORT</b> saves first, then opens the report in a new tab. Allow pop-ups for this site.</li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="card step">
+      <div class="card-header" style="cursor:default">
+        <span class="card-number">8</span>
+        <span class="card-title">Turn layers on and off</span>
+      </div>
+      <div class="card-content" style="padding:14px 18px 18px">
+        <p>Card <b>4 Map Layers</b>. Contours start unticked. Everything else starts ticked.</p>
+        <div class="demo status-board">
+          <div class="layer-heading"><span>WA Cadastre Overlay</span><div class="layer-ctrl"><input type="checkbox" class="chk-box" checked disabled></div></div>
+          <div class="layer-heading"><span>Contour Lines (2m WA)</span><div class="layer-ctrl"><input type="checkbox" class="chk-box" disabled></div></div>
+          <div class="layer-heading"><span>Lot & Buffers</span><div class="layer-ctrl"><input type="checkbox" class="chk-box" checked disabled></div></div>
+          <div class="layer-heading"><span>Spectral Red Glow</span><div class="layer-ctrl"><input type="checkbox" class="chk-box" checked disabled></div></div>
+          <div class="layer-heading"><span>Risk Polygons (Green)</span><div class="layer-ctrl"><input type="checkbox" class="chk-box" checked disabled></div></div>
+          <div class="layer-heading"><span>Street Photos (Blue)</span><div class="layer-ctrl"><input type="checkbox" class="chk-box" checked disabled></div></div>
+        </div>
+      </div>
+    </section>
+
+    <p class="mini">The <b>?</b> on the map opens this page. Report-only map links hide it.</p>
+  </div>
+</body>
+</html>
