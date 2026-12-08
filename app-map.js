@@ -17,6 +17,7 @@ L.VegetationMask = L.TileLayer.extend({
   },
   
   createTile: function (coords, done) {
+    if (typeof window.__vegTileActivity === 'function') window.__vegTileActivity('start');
     const tile = document.createElement('canvas'); 
     tile.width = tile.height = 256;
     const ctx = tile.getContext('2d', { willReadFrequently: true });
@@ -107,9 +108,13 @@ L.VegetationMask = L.TileLayer.extend({
 
       ctx.putImageData(imageData, 0, 0);
       done(null, tile);
+      if (typeof window.__vegTileActivity === 'function') window.__vegTileActivity('done');
     };
 
-    img.onerror = (e) => done(e, tile);
+    img.onerror = (e) => {
+      done(e, tile);
+      if (typeof window.__vegTileActivity === 'function') window.__vegTileActivity('done');
+    };
     return tile;
   },
 
@@ -1203,6 +1208,7 @@ function updateSpectralExclusionsAndRedraw() {
   }
   
   vegLayer.redraw();
+  if (typeof scheduleAutoTrace === 'function') scheduleAutoTrace();
 
   if (exList.length) {
     const roadCount = collectRoadParcelFeatures().length;
