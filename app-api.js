@@ -2703,6 +2703,18 @@ async function uploadSitePhoto(file, note) {
   return data.photo;
 }
 
+function openSitePhotoPanel() {
+  const sidebar = document.getElementById('sidebar');
+  const toggle = document.getElementById('sidebarToggle');
+  if (sidebar && window.innerWidth <= 768 && !sidebar.classList.contains('open')) {
+    toggle?.click();
+  }
+  const header = document.querySelector('[data-card="sitePhotos"]');
+  const card = header?.closest('.card');
+  if (card?.classList.contains('collapsed')) header.click();
+  setTimeout(() => card?.scrollIntoView({ behavior: 'smooth', block: 'nearest' }), 280);
+}
+
 function initSitePhotos() {
   if (typeof map === 'undefined' || !groups.sitePhotos) return;
   map.on('moveend', () => {
@@ -2710,6 +2722,7 @@ function initSitePhotos() {
     sitePhotoTimer = setTimeout(refreshSitePhotos, 350);
   });
   refreshSitePhotos();
+  document.getElementById('photoLink')?.addEventListener('click', openSitePhotoPanel);
 
   const input = document.getElementById('sitePhotoInput');
   const status = document.getElementById('sitePhotoStatus');
