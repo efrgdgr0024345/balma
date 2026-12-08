@@ -1015,6 +1015,7 @@ body.assessment-live .card:has([data-card="vegEdit"]){ order:-1; }
 .plot-label-box {
   cursor: grab;
 }
+.plot-label-box:active { cursor: grabbing; }
 
 .plot-label-bal {
   margin-top: calc(2px * var(--plot-label-scale));
