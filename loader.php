@@ -220,6 +220,7 @@ function loader_protected(string $rel): bool
         'projects',
         'backups',
         'photoapi_cache',
+        'data',
         'loader_pin.php',
         'loader.enable',
         '.loader_pin.json',
