@@ -724,6 +724,50 @@ function buildLotBoundaryLines(lotFeature) {
   return turf.featureCollection(lines);
 }
 
+function addAssessmentRingLabel(bufferFeature, text) {
+  try {
+    const line = turf.polygonToLine(bufferFeature);
+    const flat = [];
+    turf.flattenEach(line, (f) => { if (f?.geometry) flat.push(f); });
+    if (!flat.length) return;
+    flat.sort((a, b) => turf.length(b, { units: 'meters' }) - turf.length(a, { units: 'meters' }));
+    const len = turf.length(flat[0], { units: 'meters' });
+    const pt = turf.along(flat[0], Math.max(8, len * 0.08), { units: 'meters' });
+    const coords = pt?.geometry?.coordinates;
+    if (!coords) return;
+    L.marker([coords[1], coords[0]], {
+      interactive: false,
+      icon: L.divIcon({
+        className: 'bal-ring-label',
+        html: `<span>${text}</span>`,
+        iconSize: [52, 18],
+        iconAnchor: [26, 9]
+      })
+    }).addTo(groups.lot);
+  } catch (e) {
+    log(`⚠️ Could not label ${text}: ${e?.message || e}`);
+  }
+}
+
+function drawBalRadiusRings(lotFeature) {
+  const ring100 = turf.buffer(lotFeature, 100, { units: 'meters' });
+  const ring150 = turf.buffer(lotFeature, 150, { units: 'meters' });
+  global150m = ring150;
+  if (ring100) {
+    L.geoJSON(ring100, {
+      style: { color: '#f59e0b', weight: 2, dashArray: '2, 6', fillOpacity: 0, interactive: false }
+    }).addTo(groups.lot);
+    addAssessmentRingLabel(ring100, '100 m');
+  }
+  if (ring150) {
+    L.geoJSON(ring150, {
+      style: { color: '#ee5253', weight: 2, dashArray: '6, 5', fillOpacity: 0, interactive: false }
+    }).addTo(groups.lot);
+    addAssessmentRingLabel(ring150, '150 m');
+  }
+  return ring150;
+}
+
 function drawDistanceMeasurements(vegGeo, lotFeature) {
   groups.measurements.clearLayers();
   
@@ -790,40 +834,45 @@ function drawDistanceMeasurements(vegGeo, lotFeature) {
         if (Number.isFinite(shortestDist) && bestFromPoint && bestToPoint) {
           const fromLL = L.latLng(bestFromPoint[1], bestFromPoint[0]);
           const toLL = L.latLng(bestToPoint[1], bestToPoint[0]);
+          const dx = (toLL.lng - fromLL.lng) * Math.cos(fromLL.lat * Math.PI / 180);
+          const dy = toLL.lat - fromLL.lat;
+          const deg = Math.atan2(dx, dy) * 180 / Math.PI;
           
           L.polyline([fromLL, toLL], {
             color: '#f59e0b',
             weight: 2,
-            opacity: 0.8,
-            dashArray: '4,4'
+            opacity: 0.95
           }).addTo(groups.measurements);
           
           L.circleMarker(fromLL, {
             radius: 3,
             weight: 1,
             color: '#ffffff',
-            fillColor: '#f59e0b',
+            fillColor: '#111827',
             fillOpacity: 1
           }).addTo(groups.measurements);
           
-          L.circleMarker(toLL, {
-            radius: 3,
-            weight: 1,
-            color: '#ffffff',
-            fillColor: '#f59e0b',
-            fillOpacity: 1
+          L.marker(toLL, {
+            interactive: false,
+            icon: L.divIcon({
+              className: 'bal-arrow',
+              html: `<span style="transform:rotate(${deg.toFixed(1)}deg)">▲</span>`,
+              iconSize: [16, 16],
+              iconAnchor: [8, 8]
+            })
           }).addTo(groups.measurements);
           
           const midLat = (fromLL.lat + toLL.lat) / 2;
           const midLng = (fromLL.lng + toLL.lng) / 2;
-          const distLabel = `${Math.round(shortestDist)}m`;
+          const distLabel = `${Math.round(shortestDist)} m`;
           
           L.marker([midLat, midLng], {
+            interactive: false,
             icon: L.divIcon({
               className: '',
               html: `<div class="distance-label">${distLabel}</div>`,
-              iconSize: [40, 20],
-              iconAnchor: [20, 10]
+              iconSize: [46, 18],
+              iconAnchor: [23, 9]
             })
           }).addTo(groups.measurements);
           
@@ -843,6 +892,7 @@ function drawDistanceMeasurements(vegGeo, lotFeature) {
 
 function filterPhotosToVegetation(vegGeo) {
   lastVegGeo = vegGeo;
+  if (mainLotFeature) drawDistanceMeasurements(vegGeo, mainLotFeature);
 
   if (!photoMarkers.length) {
     log('ℹ️ Photos: none plotted yet to filter.');
@@ -1030,10 +1080,6 @@ function filterPhotosToVegetation(vegGeo) {
   
   console.log('═══════════════════════════════════════');
   console.log('');
-  
-  if (mainLotFeature) {
-    drawDistanceMeasurements(vegGeo, mainLotFeature);
-  }
 }
 
 document.getElementById('photoMaxDistM').addEventListener('input', () => {
@@ -1160,14 +1206,10 @@ function startAuditAt(lat, lng) {
           onEachFeature: (f, layer) => attachLotHoverEvents(f, layer, true)
         }).addTo(groups.lot);
 
-        global150m = turf.buffer(data, 150, { units: 'meters' });
+        const ring150 = drawBalRadiusRings(data);
         L.geoJSON(turf.mask(global150m), { 
           style:{ fillColor:'#000', fillOpacity:0.35, weight:0, interactive:false } 
         }).addTo(groups.mask);
-
-        const r150 = L.geoJSON(global150m, { 
-          style:{ color:'#ee5253', weight:2, dashArray:'5, 8', fillOpacity:0 } 
-        }).addTo(groups.lot);
 
         vegLayer = new L.VegetationMask(imageryUrl, {
           clipPolygon: global150m,
@@ -1179,7 +1221,7 @@ function startAuditAt(lat, lng) {
         // Initial spectral update (might not have roads yet)
         scheduleSpectralUpdate();
 
-        map.fitBounds(r150.getBounds(), { padding: [50, 50] });
+        map.fitBounds(L.geoJSON(ring150).getBounds(), { padding: [50, 50] });
 
         // Load contours AFTER zoom - this ensures they load for the visible area
         setTimeout(() => {
@@ -2293,18 +2335,11 @@ async function loadProject(projectName) {
       }
       log(`✅ Lot restored: ${restoredCoordinates} coordinate points (${manifest.lot.area?.toFixed(1) || '?'} m²)`);
       
-      // Create 150m buffer FROM LOT EDGE (not center!) - CRITICAL FIX
-      global150m = turf.buffer(mainLotFeature, 150, { units: 'meters' });
-      
-      // Dark mask OUTSIDE 150m (using turf.mask - same as original)
+      // 100 m and 150 m offsets from the lot edge, as used for the BAL assessment.
+      drawBalRadiusRings(mainLotFeature);
       L.geoJSON(turf.mask(global150m), { 
         style: { fillColor: '#000', fillOpacity: 0.35, weight: 0, interactive: false } 
       }).addTo(groups.mask);
-      
-      // 150m circle (RED DASHED - same as original)
-      const r150 = L.geoJSON(global150m, { 
-        style: { color: '#ee5253', weight: 2, dashArray: '5, 8', fillOpacity: 0 } 
-      }).addTo(groups.lot);
       
       setStatus('lot', 'success');
     }
@@ -2437,6 +2472,7 @@ async function loadProject(projectName) {
       }
       
       lastVegGeo = vegGeo;
+      if (mainLotFeature) drawDistanceMeasurements(vegGeo, mainLotFeature);
       setStatus('vblocks', 'success');
       setStatus('plotLabels', 'success');
       
@@ -2773,6 +2809,11 @@ function initGisToolbar() {
   bar.addEventListener('click', (e) => {
     const btn = e.target.closest('[data-tool]');
     if (!btn) return;
+    const menu = btn.dataset.menu;
+    if (menu) {
+      openAuditCard(menu);
+      return;
+    }
     const tool = btn.dataset.tool;
     const press = (id) => document.getElementById(id)?.click();
     if (tool === 'audit') press('analyzeBtn');
@@ -2791,3 +2832,78 @@ function initGisToolbar() {
 }
 
 initGisToolbar();
+
+function initAddressSearch() {
+  const input = document.getElementById('addressSearch');
+  const box = document.getElementById('addressSuggest');
+  if (!input || !box) return;
+  let timer = null;
+  let items = [];
+
+  const esc = (value) => String(value ?? '').replace(/[&<>"']/g, (ch) => ({
+    '&': '&', '<': '<', '>': '>', '"': '"', "'": '&#39;'
+  }[ch]));
+
+  const go = (item) => {
+    box.hidden = true;
+    input.value = item.label;
+    const latEl = document.getElementById('lat');
+    const lngEl = document.getElementById('lng');
+    if (latEl) latEl.value = item.lat.toFixed(6);
+    if (lngEl) lngEl.value = item.lng.toFixed(6);
+    setAddressUI('success', item.label, 'Western Australia');
+    startAuditAt(item.lat, item.lng);
+  };
+
+  input.addEventListener('input', () => {
+    clearTimeout(timer);
+    const q = input.value.trim();
+    if (q.length < 3) {
+      box.hidden = true;
+      items = [];
+      return;
+    }
+    timer = setTimeout(async () => {
+      try {
+        const url = `${ADDRESSLOOKUP_API}?${new URLSearchParams({
+          action: 'geocode',
+          q,
+          maxLocations: '6'
+        })}`;
+        const res = await fetch(url, { credentials: 'same-origin' });
+        const data = await res.json();
+        items = (Array.isArray(data?.candidates) ? data.candidates : []).map((c) => ({
+          label: String(c?.address || c?.attributes?.LongLabel || '').trim(),
+          lat: safeNum(c?.location?.y),
+          lng: safeNum(c?.location?.x)
+        })).filter((c) => c.label && Number.isFinite(c.lat) && Number.isFinite(c.lng));
+        box.innerHTML = items.map((item, i) => `<button type="button" data-i="${i}">${esc(item.label)}</button>`).join('');
+        box.hidden = items.length === 0;
+      } catch {
+        box.hidden = true;
+      }
+    }, 280);
+  });
+
+  input.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter' && items[0]) {
+      e.preventDefault();
+      go(items[0]);
+    } else if (e.key === 'Escape') {
+      box.hidden = true;
+    }
+  });
+
+  box.addEventListener('click', (e) => {
+    const hit = e.target.closest('[data-i]');
+    if (!hit) return;
+    const item = items[Number(hit.dataset.i)];
+    if (item) go(item);
+  });
+
+  document.addEventListener('click', (e) => {
+    if (!e.target.closest('.gis-search')) box.hidden = true;
+  });
+}
+
+initAddressSearch();
