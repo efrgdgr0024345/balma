@@ -132,8 +132,51 @@ window.addEventListener('DOMContentLoaded', () => {
   const savedPhotoAuto = localStorage.getItem('gis_pro_photo_auto_pop');
   if (savedPhotoAuto) document.getElementById('photoAutoPop').value = savedPhotoAuto;
 
-  const brushLabel = document.getElementById('vegBrushSizeLabel');
-  if (brushLabel) brushLabel.textContent = `BRUSH SIZE: ${getVegBrushSize()}`;
+  const savedSens = localStorage.getItem('gis_pro_veg_sensitivity');
+  if (savedSens) {
+    const sens = document.getElementById('sensSlider');
+    const sensVal = document.getElementById('sensVal');
+    if (sens) sens.value = savedSens;
+    if (sensVal) sensVal.textContent = savedSens;
+  }
+
+  const savedBrush = localStorage.getItem('gis_pro_veg_brush');
+  if (savedBrush && document.getElementById('vegBrushSize')) {
+    document.getElementById('vegBrushSize').value = savedBrush;
+  }
+  const savedOpacity = localStorage.getItem('gis_pro_veg_opacity');
+  if (savedOpacity && document.getElementById('vegOverlayOpacity')) {
+    document.getElementById('vegOverlayOpacity').value = savedOpacity;
+  }
+
+  [
+    ['minLotArea', 'minLotAreaSlider'],
+    ['minVegPlotArea', 'minVegPlotAreaSlider'],
+    ['mergeDistM', 'mergeDistMSlider'],
+    ['photoMaxDistM', 'photoMaxDistMSlider'],
+    ['photoSearchRM', 'photoSearchRMSlider'],
+    ['photoAutoPop', 'photoAutoPopSlider'],
+  ].forEach(([inputId, sliderId]) => {
+    const input = document.getElementById(inputId);
+    const slider = document.getElementById(sliderId);
+    if (input && slider && input.value !== '') slider.value = String(input.value);
+  });
+
+  const savedLayers = localStorage.getItem('gis_pro_layers');
+  if (savedLayers) {
+    try {
+      const state = JSON.parse(savedLayers);
+      document.querySelectorAll('.chk-box[data-layer]').forEach((chk) => {
+        const id = chk.getAttribute('data-layer');
+        if (!state || !Object.prototype.hasOwnProperty.call(state, id)) return;
+        chk.checked = !!state[id];
+        chk.dispatchEvent(new Event('change'));
+      });
+    } catch {}
+  }
+
+  if (typeof updateVegBrushLabel === 'function') updateVegBrushLabel();
+  if (typeof updateVegOverlayOpacityLabel === 'function') updateVegOverlayOpacityLabel();
 
   log("Loaded previous coordinates + settings from storage.");
 });
@@ -781,6 +824,7 @@ function initVegEditOverlay() {
 
   if (brushSlider) {
     brushSlider.addEventListener('input', () => {
+      localStorage.setItem('gis_pro_veg_brush', brushSlider.value);
       updateVegBrushLabel();
       if (vegEditMode !== 'off') redrawVegEditCanvas();
     });
@@ -788,6 +832,7 @@ function initVegEditOverlay() {
 
   if (overlayOpacitySlider) {
     overlayOpacitySlider.addEventListener('input', () => {
+      localStorage.setItem('gis_pro_veg_opacity', overlayOpacitySlider.value);
       updateVegOverlayOpacityLabel();
       redrawVegEditCanvas();
     });
