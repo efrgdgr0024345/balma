@@ -182,7 +182,27 @@ L.VegetationMask = L.TileLayer.extend({
     const minPixels = (opts.minAreaM2 || this.options.minAreaM2) / ((metersPerPx * metersPerPx) / (dpr * dpr));
     this._filterSmallBlobs(canvas, minPixels);
     const nw = map.containerPointToLatLng([0, 0]), ne = map.containerPointToLatLng([cssW, 0]), sw = map.containerPointToLatLng([0, cssH]);
-    return { maskDataUrl: canvas.toDataURL('image/png'), cssW, cssH, dpr, corners: { nw, ne, sw } };
+
+    // Keep the PNG small enough for hull_worker.php. The corner math still
+    // covers the same map view because dpr shrinks with the bitmap.
+    let out = canvas;
+    let outDpr = dpr;
+    const maxEdge = 720;
+    if (canvas.width > maxEdge || canvas.height > maxEdge) {
+      const scale = maxEdge / Math.max(canvas.width, canvas.height);
+      const sw = Math.max(1, Math.round(canvas.width * scale));
+      const sh = Math.max(1, Math.round(canvas.height * scale));
+      const small = document.createElement('canvas');
+      small.width = sw;
+      small.height = sh;
+      const sctx = small.getContext('2d');
+      sctx.imageSmoothingEnabled = false;
+      sctx.drawImage(canvas, 0, 0, sw, sh);
+      out = small;
+      outDpr = dpr * (sw / canvas.width);
+    }
+
+    return { maskDataUrl: out.toDataURL('image/png'), cssW, cssH, dpr: outDpr, corners: { nw, ne, sw } };
   }
 });
 
