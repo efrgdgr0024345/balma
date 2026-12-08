@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
   <title>GIS Pro | BAL Audit v2.1 (Mobile-Friendly)</title>
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
-  <link rel="stylesheet" href="styles.css?v=2.1">
+  <link rel="stylesheet" href="styles.css?v=2.2">
 
   <script>
     (function () {
@@ -28,6 +28,7 @@
     .report-map-mode #addrBar,
     .report-map-mode #hoverBox,
     .report-map-mode #rcHint,
+    .report-map-mode #helpLink,
     .report-map-mode #crosshairLayer,
     .report-map-mode #loadProjectModal,
     .report-map-mode #vegEditCanvas,
@@ -245,6 +246,7 @@
   <div id="rcHint">
     <b>Tip:</b> Right-click anywhere on the map to set a new GPS target, then press <b>INITIALIZE AUDIT</b>.
   </div>
+  <a class="help-link" id="helpLink" href="help.html" title="How to use this site" aria-label="How to use this site">?</a>
 
   <!-- NEW: manual vegetation edit overlay -->
   <canvas id="vegEditCanvas"></canvas>
