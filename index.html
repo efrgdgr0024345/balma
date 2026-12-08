@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
   <title>GIS Pro | BAL Audit v2.1 (Mobile-Friendly)</title>
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
-  <link rel="stylesheet" href="styles.css?v=29">
+  <link rel="stylesheet" href="styles.css?v=30">
 
   <script>
     (function () {
@@ -86,9 +86,11 @@
       <div id="addrText">Address: (waiting for lot…)</div>
       <div id="addrSub"></div>
     </div>
-    <div class="gis-search">
-      <input id="addressSearch" type="text" placeholder="Find a WA address" autocomplete="off" aria-label="Find a Western Australian address" aria-autocomplete="list" aria-controls="addressSuggest">
-      <div id="addressSuggest" class="address-suggest" hidden></div>
+    <div class="gis-gps" title="Paste latitude, longitude and press Enter">
+      <button type="button" id="gpsGoBtn" title="Go to these coordinates" aria-label="Go to these coordinates">
+        <svg viewBox="0 0 24 24"><path d="M12 21s7-6.2 7-11a7 7 0 1 0-14 0c0 4.8 7 11 7 11z"/><circle cx="12" cy="10" r="2.2"/></svg>
+      </button>
+      <input id="gpsPaste" type="text" inputmode="decimal" spellcheck="false" autocomplete="off" placeholder="-31.90135, 116.04742" aria-label="Latitude, longitude">
     </div>
   </div>
 </div>
@@ -97,6 +99,8 @@
   <button id="saveProjectBtn" type="button">Save</button>
   <button id="loadProjectBtn" type="button">Load</button>
   <button id="reportBtn" type="button">Report</button>
+  <input type="text" id="lat" value="-31.90135" aria-hidden="true" tabindex="-1">
+  <input type="text" id="lng" value="116.04742" aria-hidden="true" tabindex="-1">
 </div>
 
 <!-- Mobile sidebar overlay -->
@@ -113,21 +117,11 @@
       <span class="card-toggle">▼</span>
     </div>
     <div class="card-content" data-content="location" id="card-content-location">
-      <div class="mini compact-note">Primary workflow: load by URL address/lot input.</div>
+      <div class="mini compact-note">Paste a point in the top bar as latitude, longitude. Then initialize the audit.</div>
       <button class="btn audit-go" id="analyzeBtn" type="button">
         <svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="14" rx="1.5"/><path d="M8 20h8M12 8v6M9 11l3 3 3-3"/></svg>
         Initialize Audit
       </button>
-      <button class="btn btn-ghost gps-select" id="gpsToggleBtn" type="button">GPS / Manual Target <span>▼</span></button>
-      <div class="gps-panel" id="gpsPanel" style="display:none">
-        <div class="row2">
-          <input type="text" id="lat" value="-31.90135" placeholder="Latitude" aria-label="Latitude">
-          <input type="text" id="lng" value="116.04742" placeholder="Longitude" aria-label="Longitude">
-        </div>
-        <div class="mini" style="margin-top:8px">
-          Right-click sets GPS target. Left-click lot once to clear red, click same lot again to load audit.
-        </div>
-      </div>
     </div>
   </div>
 
@@ -312,9 +306,9 @@
 <script src="https://unpkg.com/esri-leaflet@3.0.10/dist/esri-leaflet.js"></script>
 
 <!-- Load app modules in dependency order -->
-<script src="./app-core.js?v=27"></script>
+<script src="./app-core.js?v=30"></script>
 <script src="./app-map.js?v=28"></script>
-<script src="./app-api.js?v=29"></script>
+<script src="./app-api.js?v=30"></script>
 
 <script>
 (function () {
