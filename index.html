@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
   <title>GIS Pro | BAL Audit v2.1 (Mobile-Friendly)</title>
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
-  <link rel="stylesheet" href="styles.css?v=24">
+  <link rel="stylesheet" href="styles.css?v=26">
 
   <script>
     (function () {
@@ -203,9 +203,27 @@
         <div id="h-roads" class="layer-heading"><span>Road Parcels (grey) + Lines</span><div class="layer-ctrl"><input type="checkbox" class="chk-box" data-layer="roads" checked></div></div>
         <div id="h-neighbors" class="layer-heading"><span>Neighbors / Contours</span><div class="layer-ctrl"><input type="checkbox" class="chk-box" data-layer="neighbors" checked></div></div>
         <div id="h-photos" class="layer-heading"><span>Street Photos (Blue)</span><div class="layer-ctrl"><input type="checkbox" class="chk-box" data-layer="photos" checked></div></div>
+        <div id="h-sitePhotos" class="layer-heading"><span>Your Photos (Gold)</span><div class="layer-ctrl"><input type="checkbox" class="chk-box" data-layer="sitePhotos" checked></div></div>
         <div id="h-parrows" class="layer-heading"><span>Photo Arrows</span><div class="layer-ctrl"><input type="checkbox" class="chk-box" data-layer="parrows" checked></div></div>
         <div id="h-measurements" class="layer-heading"><span>Distance Measurements</span><div class="layer-ctrl"><input type="checkbox" class="chk-box" data-layer="measurements" checked></div></div>
       </div>
+    </div>
+  </div>
+
+  <div class="card collapsible collapsed">
+    <div class="card-header" data-card="sitePhotos" role="button" tabindex="0" aria-expanded="false" aria-controls="card-content-sitePhotos">
+      <span class="card-number">6</span>
+      <span class="card-title">Your Photos</span>
+      <span class="card-toggle">▶</span>
+    </div>
+    <div class="card-content" data-content="sitePhotos" id="card-content-sitePhotos" style="display:none">
+      <div class="mini">
+        These are your own pictures, saved separately from Street View. If the photo has GPS and a compass direction, those are stored. If it does not, the pin is placed at the map centre. Drag a gold pin to correct it.
+      </div>
+      <input id="sitePhotoNote" type="text" placeholder="Note (optional)" aria-label="Photo note" style="margin-top:8px">
+      <input id="sitePhotoInput" type="file" accept="image/jpeg,image/png,image/webp" multiple hidden>
+      <button class="btn" id="sitePhotoUploadBtn" type="button" style="margin-top:6px">📷 Add photos</button>
+      <div id="sitePhotoStatus" class="mini" style="margin-top:8px">No photo added this session.</div>
     </div>
   </div>
 
@@ -275,8 +293,8 @@
 
 <!-- Load app modules in dependency order -->
 <script src="./app-core.js?v=24"></script>
-<script src="./app-map.js?v=24"></script>
-<script src="./app-api.js?v=25"></script>
+<script src="./app-map.js?v=26"></script>
+<script src="./app-api.js?v=26"></script>
 
 <script>
 (function () {
