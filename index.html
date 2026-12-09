@@ -133,6 +133,10 @@
     </div>
     <div class="card-content" data-content="vegEdit" id="card-content-vegEdit" style="display:none">
       <button class="gis-tool gis-tool-wide" id="updatePlotsBtn" type="button">Update vegetation plots</button>
+      <div class="slider-row">
+        <div class="slider-top"><label for="vegGroupMinSlider">SMALLEST GROUP (m²)</label><input type="text" id="vegGroupMin" value="200" readonly></div>
+        <input type="range" id="vegGroupMinSlider" min="80" max="4000" step="20" value="200">
+      </div>
       <button class="gis-tool gis-tool-quiet" id="showSettingsBtn" type="button">Adjust settings</button>
       <div class="gis-tool-grid">
         <button class="gis-tool" id="vegPaintBtn" type="button">Add vegetation</button>
@@ -208,6 +212,7 @@
         <div id="h-lot" class="layer-heading"><span>Lot & Buffers</span><div class="layer-ctrl"><input type="checkbox" class="chk-box" data-layer="lot" checked></div></div>
         <div id="h-mask" class="layer-heading"><span>Focus Mask</span><div class="layer-ctrl"><input type="checkbox" class="chk-box" data-layer="mask" checked></div></div>
         <div id="h-veg" class="layer-heading"><span>Spectral Red Glow</span><div class="layer-ctrl"><input type="checkbox" class="chk-box" data-layer="veg" checked></div></div>
+        <div id="h-vegGroups" class="layer-heading"><span>Vegetation groups</span><div class="layer-ctrl"><input type="checkbox" class="chk-box" data-layer="vegGroups" checked></div></div>
         <div id="h-vblocks" class="layer-heading"><span>Risk Polygons (Green)</span><div class="layer-ctrl"><input type="checkbox" class="chk-box" data-layer="vblocks" checked></div></div>
         <div id="h-plotLabels" class="layer-heading"><span>Plot Labels (Auto)</span><div class="layer-ctrl"><input type="checkbox" class="chk-box" data-layer="plotLabels" checked></div></div>
         <div id="h-roads" class="layer-heading"><span>Road Parcels (grey) + Lines</span><div class="layer-ctrl"><input type="checkbox" class="chk-box" data-layer="roads" checked></div></div>
@@ -296,9 +301,9 @@
 <script src="https://unpkg.com/esri-leaflet@3.0.10/dist/esri-leaflet.js"></script>
 
 <!-- Load app modules in dependency order -->
-<script src="./app-core.js?v=33"></script>
-<script src="./app-map.js?v=33"></script>
-<script src="./app-api.js?v=31"></script>
+<script src="./app-core.js?v=34"></script>
+<script src="./app-map.js?v=34"></script>
+<script src="./app-api.js?v=34"></script>
 
 <script>
 (function () {
