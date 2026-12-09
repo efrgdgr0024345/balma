@@ -262,6 +262,7 @@ const groups = {
   cadastre: L.featureGroup().addTo(map),
   contours: L.layerGroup(),  // Don't add to map initially - loads on audit
   veg: L.layerGroup().addTo(map),
+  vegGroups: L.layerGroup().addTo(map),
   mask: L.featureGroup().addTo(map),
   lot: L.featureGroup().addTo(map),
   roads: L.featureGroup().addTo(map),
@@ -1203,6 +1204,7 @@ function updateSpectralExclusionsAndRedraw() {
 
   const exList = computeExcludePolygonList();
   vegLayer.options.excludePolygons = exList.length ? exList : null;
+  if (vegGroupLayer) vegGroupLayer.options.excludePolygons = vegLayer.options.excludePolygons;
   
   // Force a complete redraw by removing all tiles first
   if (vegLayer._tiles) {
@@ -1363,4 +1365,344 @@ document.getElementById('mergeDistM').addEventListener('input', () => {
       setTimeout(() => h.classList.remove('loading'), 1000);
     }
   }, 220);
+});
+
+// ============================================================================
+// VEGETATION GROUPS
+// Outlines connected areas that look the same. This does not use the red mask.
+// 1 pale grass, 2 even green paddock, 3 textured shrub, 4 dark canopy.
+// ============================================================================
+const VEG_LOOK_STYLE = {
+  1: { color: '#8a9a32', fillColor: '#d6e26a', name: 'Open grass' },
+  2: { color: '#1e8f4a', fillColor: '#3dce7a', name: 'Even green' },
+  3: { color: '#8a6420', fillColor: '#e0b84a', name: 'Mixed shrub' },
+  4: { color: '#c0392b', fillColor: '#1d6b3c', name: 'Canopy' }
+};
+
+function getSmallestGroupM2() {
+  const n = Number(document.getElementById('vegGroupMin')?.value);
+  return Number.isFinite(n) && n >= 40 ? n : 200;
+}
+
+function pixelLook(r, g, b) {
+  const max = Math.max(r, g, b);
+  const min = Math.min(r, g, b);
+  const delta = max - min;
+  const sat = max === 0 ? 0 : delta / max;
+  const value = max / 255;
+  let hue = 0;
+  if (delta > 0) {
+    if (max === g) hue = ((b - r) / delta + 2) * 60;
+    else if (max === r) hue = (((g - b) / delta) % 6) * 60;
+    else hue = ((r - g) / delta + 4) * 60;
+  }
+  if (hue < 0) hue += 360;
+  return { hue, sat, value, max };
+}
+
+function classifyVegetationLook(r, g, b, stddev) {
+  const { hue, sat, value } = pixelLook(r, g, b);
+  if (sat < 0.09 && value > 0.32) return 0;
+  if (value > 0.84 && sat < 0.2) return 0;
+  if ((hue < 26 || hue > 345) && r > g + 10) return 0;
+  if (hue >= 190 && hue <= 255 && b > g + 6) return 0;
+  if (r > g + 20 && r >= b && hue < 48) return 0;
+
+  const greenish = hue >= 28 && hue <= 175 && g + 8 >= r && g + 14 >= b && sat >= 0.06 && g >= 22;
+  const darkCanopy = value < 0.48 && hue >= 35 && hue <= 165 && g + 2 >= r && g + 16 >= b && g >= 16 && sat >= 0.04;
+  if (!greenish && !darkCanopy) return 0;
+
+  const rough = stddev >= 14;
+  if (value < 0.38 || (rough && value < 0.46)) return 4;
+  if (rough) return 3;
+  if (hue < 92 && value > 0.48) return 1;
+  return 2;
+}
+
+function smoothLookGrid(grid, cols, rows) {
+  const out = new Uint8Array(grid);
+  for (let y = 0; y < rows; y++) {
+    for (let x = 0; x < cols; x++) {
+      const tally = [0, 0, 0, 0, 0];
+      let seen = 0;
+      for (let dy = -1; dy <= 1; dy++) {
+        const yy = y + dy;
+        if (yy < 0 || yy >= rows) continue;
+        for (let dx = -1; dx <= 1; dx++) {
+          const xx = x + dx;
+          if (xx < 0 || xx >= cols) continue;
+          tally[grid[yy * cols + xx]]++;
+          seen++;
+        }
+      }
+      let best = grid[y * cols + x];
+      let bestN = 0;
+      for (let c = 0; c < tally.length; c++) {
+        if (tally[c] > bestN) {
+          bestN = tally[c];
+          best = c;
+        }
+      }
+      if (bestN >= 6 && best !== grid[y * cols + x]) out[y * cols + x] = best;
+    }
+  }
+  return out;
+}
+
+function componentMask(grid, cols, rows, label) {
+  const n = cols * rows;
+  const mask = new Uint8Array(n);
+  const seen = new Uint8Array(n);
+  const masks = [];
+  const dirs = [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [1, -1], [-1, 1], [-1, -1]];
+  for (let i = 0; i < n; i++) {
+    if (grid[i] !== label || seen[i]) continue;
+    const cells = [];
+    const queue = [i];
+    seen[i] = 1;
+    for (let head = 0; head < queue.length; head++) {
+      const cur = queue[head];
+      cells.push(cur);
+      const x = cur % cols;
+      const y = (cur / cols) | 0;
+      for (const [dx, dy] of dirs) {
+        const nx = x + dx;
+        const ny = y + dy;
+        if (nx < 0 || ny < 0 || nx >= cols || ny >= rows) continue;
+        const ni = ny * cols + nx;
+        if (seen[ni] || grid[ni] !== label) continue;
+        seen[ni] = 1;
+        queue.push(ni);
+      }
+    }
+    mask.fill(0);
+    for (const p of cells) mask[p] = 1;
+    masks.push({ count: cells.length, mask: new Uint8Array(mask) });
+  }
+  return masks;
+}
+
+function ringsFromMask(mask, cols, rows) {
+  const on = (x, y) => x >= 0 && y >= 0 && x < cols && y < rows && mask[y * cols + x] === 1;
+  const outgoing = new Map();
+  const addEdge = (x1, y1, x2, y2) => {
+    const key = x1 + ',' + y1;
+    if (!outgoing.has(key)) outgoing.set(key, []);
+    outgoing.get(key).push([x2, y2]);
+  };
+  for (let y = 0; y < rows; y++) {
+    for (let x = 0; x < cols; x++) {
+      if (!on(x, y)) continue;
+      if (!on(x, y - 1)) addEdge(x, y, x + 1, y);
+      if (!on(x + 1, y)) addEdge(x + 1, y, x + 1, y + 1);
+      if (!on(x, y + 1)) addEdge(x + 1, y + 1, x, y + 1);
+      if (!on(x - 1, y)) addEdge(x, y + 1, x, y);
+    }
+  }
+  const used = new Set();
+  const rings = [];
+  for (const [key, nexts] of outgoing) {
+    for (const next of nexts) {
+      const [sx, sy] = key.split(',').map(Number);
+      const startEdge = key + '>' + next[0] + ',' + next[1];
+      if (used.has(startEdge)) continue;
+      const ring = [[sx, sy]];
+      let x = sx;
+      let y = sy;
+      let nx = next[0];
+      let ny = next[1];
+      let guard = 0;
+      let closed = false;
+      while (guard++ < cols * rows * 8) {
+        const edgeKey = x + ',' + y + '>' + nx + ',' + ny;
+        if (used.has(edgeKey)) break;
+        used.add(edgeKey);
+        ring.push([nx, ny]);
+        if (nx === sx && ny === sy) {
+          closed = true;
+          break;
+        }
+        const options = outgoing.get(nx + ',' + ny) || [];
+        const step = options.find((p) => !used.has(nx + ',' + ny + '>' + p[0] + ',' + p[1]));
+        if (!step) break;
+        x = nx;
+        y = ny;
+        nx = step[0];
+        ny = step[1];
+      }
+      if (closed && ring.length >= 4) rings.push(ring);
+    }
+  }
+  rings.sort((a, b) => b.length - a.length);
+  return rings;
+}
+
+function loadMapTile(z, x, y) {
+  const url = L.Util.template(imageryUrl, { z, x, y });
+  return new Promise((resolve, reject) => {
+    const img = new Image();
+    img.crossOrigin = 'anonymous';
+    img.onload = () => resolve(img);
+    img.onerror = () => reject(new Error('tile ' + z + '/' + y + '/' + x));
+    img.src = url;
+  });
+}
+
+let vegGroupRun = 0;
+
+function scheduleVegetationGroups() {
+  if (window.__vegGroupTimer) clearTimeout(window.__vegGroupTimer);
+  window.__vegGroupTimer = setTimeout(() => {
+    rebuildVegetationGroups();
+  }, 400);
+}
+
+async function rebuildVegetationGroups() {
+  if (!groups?.vegGroups || !global150m?.geometry || typeof map === 'undefined') return;
+  const run = ++vegGroupRun;
+  const bounds = L.geoJSON(global150m).getBounds().pad(0.02);
+  let zoom = 17;
+  for (let z = 18; z >= 16; z--) {
+    const a = map.project(bounds.getNorthWest(), z);
+    const b = map.project(bounds.getSouthEast(), z);
+    if (Math.abs(b.x - a.x) < 980 && Math.abs(b.y - a.y) < 980) {
+      zoom = z;
+      break;
+    }
+  }
+
+  const nw = map.project(bounds.getNorthWest(), zoom);
+  const se = map.project(bounds.getSouthEast(), zoom);
+  const x0 = Math.floor(nw.x / 256);
+  const y0 = Math.floor(nw.y / 256);
+  const x1 = Math.floor(se.x / 256);
+  const y1 = Math.floor(se.y / 256);
+  const originX = x0 * 256;
+  const originY = y0 * 256;
+  const canvas = document.createElement('canvas');
+  canvas.width = (x1 - x0 + 1) * 256;
+  canvas.height = (y1 - y0 + 1) * 256;
+  const ctx = canvas.getContext('2d', { willReadFrequently: true });
+  const jobs = [];
+  for (let x = x0; x <= x1; x++) {
+    for (let y = y0; y <= y1; y++) {
+      jobs.push(loadMapTile(zoom, x, y).then((img) => {
+        ctx.drawImage(img, (x - x0) * 256, (y - y0) * 256);
+      }).catch(() => {}));
+    }
+  }
+  await Promise.all(jobs);
+  if (run !== vegGroupRun) return;
+
+  const image = ctx.getImageData(0, 0, canvas.width, canvas.height).data;
+  const lat = bounds.getCenter().lat;
+  const metresPerPx = (Math.cos(lat * Math.PI / 180) * 2 * Math.PI * 6378137) / (256 * Math.pow(2, zoom));
+  const cellPx = Math.max(6, Math.round(8 / metresPerPx));
+  const left = Math.max(0, Math.floor(nw.x - originX));
+  const top = Math.max(0, Math.floor(nw.y - originY));
+  const right = Math.min(canvas.width, Math.ceil(se.x - originX));
+  const bottom = Math.min(canvas.height, Math.ceil(se.y - originY));
+  const cols = Math.max(1, Math.floor((right - left) / cellPx));
+  const rows = Math.max(1, Math.floor((bottom - top) / cellPx));
+  const grid = new Uint8Array(cols * rows);
+  const cellArea = (cellPx * metresPerPx) * (cellPx * metresPerPx);
+
+  const cellCenterInside = (cx, cy) => {
+    const px = originX + left + (cx + 0.5) * cellPx;
+    const py = originY + top + (cy + 0.5) * cellPx;
+    const ll = map.unproject(L.point(px, py), zoom);
+    try {
+      return turf.booleanPointInPolygon(turf.point([ll.lng, ll.lat]), global150m);
+    } catch {
+      return false;
+    }
+  };
+
+  for (let cy = 0; cy < rows; cy++) {
+    for (let cx = 0; cx < cols; cx++) {
+      if (!cellCenterInside(cx, cy)) continue;
+      const xStart = left + cx * cellPx;
+      const yStart = top + cy * cellPx;
+      let sr = 0;
+      let sg = 0;
+      let sb = 0;
+      let sg2 = 0;
+      let count = 0;
+      const step = Math.max(1, Math.floor(cellPx / 4));
+      for (let py = yStart; py < yStart + cellPx; py += step) {
+        for (let px = xStart; px < xStart + cellPx; px += step) {
+          const i = (py * canvas.width + px) * 4;
+          const g = image[i + 1];
+          sr += image[i];
+          sg += g;
+          sb += image[i + 2];
+          sg2 += g * g;
+          count++;
+        }
+      }
+      if (!count) continue;
+      const meanR = sr / count;
+      const meanG = sg / count;
+      const meanB = sb / count;
+      const variance = Math.max(0, sg2 / count - meanG * meanG);
+      grid[cy * cols + cx] = classifyVegetationLook(meanR, meanG, meanB, Math.sqrt(variance));
+    }
+  }
+
+  const smoothed = smoothLookGrid(grid, cols, rows);
+  const minArea = getSmallestGroupM2();
+  const features = [];
+  const cornerLatLng = (cx, cy) => {
+    const px = originX + left + cx * cellPx;
+    const py = originY + top + cy * cellPx;
+    const ll = map.unproject(L.point(px, py), zoom);
+    return [ll.lng, ll.lat];
+  };
+
+  for (const look of [1, 2, 3, 4]) {
+    for (const part of componentMask(smoothed, cols, rows, look)) {
+      const area = part.count * cellArea;
+      if (area < minArea) continue;
+      const rings = ringsFromMask(part.mask, cols, rows);
+      if (!rings.length) continue;
+      const outer = rings[0].map(([cx, cy]) => cornerLatLng(cx, cy));
+      if (outer.length < 4) continue;
+      let feature = turf.polygon([outer]);
+      try {
+        const simple = turf.simplify(feature, { tolerance: 0.00004, highQuality: true });
+        if (simple?.geometry?.coordinates?.[0]?.length >= 4) feature = simple;
+      } catch {}
+      feature.properties = { look, name: VEG_LOOK_STYLE[look].name, area_m2: Math.round(area) };
+      features.push(feature);
+    }
+  }
+
+  if (run !== vegGroupRun) return;
+  groups.vegGroups.clearLayers();
+  features.sort((a, b) => a.properties.look - b.properties.look);
+  for (const feature of features) {
+    const style = VEG_LOOK_STYLE[feature.properties.look];
+    L.geoJSON(feature, {
+      style: {
+        color: style.color,
+        weight: feature.properties.look === 4 ? 3 : 2,
+        fillColor: style.fillColor,
+        fillOpacity: feature.properties.look === 1 ? 0.16 : 0.3,
+        interactive: true
+      },
+      onEachFeature: (f, layer) => {
+        layer.bindTooltip(`${f.properties.name} · ${Number(f.properties.area_m2).toLocaleString()} m²`, {
+          sticky: true,
+          className: 'contour-tooltip'
+        });
+      }
+    }).addTo(groups.vegGroups);
+  }
+  log(`🌿 Vegetation groups: ${features.length} inside 150 m (smallest kept ${Math.round(minArea)} m²).`);
+  const status = document.getElementById('h-vegGroups');
+  if (status) status.classList.toggle('ok', features.length > 0);
+}
+
+document.getElementById('vegGroupMin')?.addEventListener('input', () => {
+  scheduleVegetationGroups();
 });
