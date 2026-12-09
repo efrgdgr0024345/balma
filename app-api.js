@@ -1255,15 +1255,6 @@ function startAuditAt(lat, lng) {
           initContourLayer();
         }, 500); // Small delay to ensure map has finished zooming
 
-        // Pattern groups are a separate pipeline. A failure here must not stop the red mask.
-        setTimeout(() => {
-          try {
-            if (typeof scheduleVegetationGroups === 'function') scheduleVegetationGroups();
-          } catch (err) {
-            console.error(err);
-          }
-        }, 700);
-
         // Force another spectral update after roads should be loaded
         setTimeout(() => {
           log('🔄 Updating spectral exclusions (roads should be loaded now)...');
