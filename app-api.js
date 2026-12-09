@@ -1255,8 +1255,13 @@ function startAuditAt(lat, lng) {
           initContourLayer();
         }, 500); // Small delay to ensure map has finished zooming
 
+        // Pattern groups are a separate pipeline. A failure here must not stop the red mask.
         setTimeout(() => {
-          if (typeof scheduleVegetationGroups === 'function') scheduleVegetationGroups();
+          try {
+            if (typeof scheduleVegetationGroups === 'function') scheduleVegetationGroups();
+          } catch (err) {
+            console.error(err);
+          }
         }, 700);
 
         // Force another spectral update after roads should be loaded
@@ -1886,7 +1891,6 @@ function clipVegetationTo150mBoundary(geoFC) {
 // ============================================================================
 document.getElementById('traceBtn').onclick = async () => {
   if (!vegLayer) return log('⚠️ Initialize Audit first.');
-  if (typeof scheduleVegetationGroups === 'function') scheduleVegetationGroups();
   setStatus('vblocks', 'loading');
 
   if (!roadsReady) log('⚠️ Roads not confirmed loaded yet — road cutting may be incomplete.');
