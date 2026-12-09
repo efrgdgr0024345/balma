@@ -148,10 +148,6 @@ window.addEventListener('DOMContentLoaded', () => {
   if (savedOpacity && document.getElementById('vegOverlayOpacity')) {
     document.getElementById('vegOverlayOpacity').value = savedOpacity;
   }
-  const savedGroupMin = localStorage.getItem('gis_pro_veg_group_min');
-  if (savedGroupMin && document.getElementById('vegGroupMin')) {
-    document.getElementById('vegGroupMin').value = savedGroupMin;
-  }
 
   [
     ['minLotArea', 'minLotAreaSlider'],
@@ -160,7 +156,6 @@ window.addEventListener('DOMContentLoaded', () => {
     ['photoMaxDistM', 'photoMaxDistMSlider'],
     ['photoSearchRM', 'photoSearchRMSlider'],
     ['photoAutoPop', 'photoAutoPopSlider'],
-    ['vegGroupMin', 'vegGroupMinSlider'],
   ].forEach(([inputId, sliderId]) => {
     const input = document.getElementById(inputId);
     const slider = document.getElementById(sliderId);
@@ -192,7 +187,6 @@ persistBox('mergeDistM', 'gis_pro_merge_dist_m', getMergeDistM);
 persistBox('photoMaxDistM', 'gis_pro_photo_max_dist_m', getPhotoMaxDistM);
 persistBox('photoSearchRM', 'gis_pro_photo_search_r_m', getPhotoSearchRM);
 persistBox('photoAutoPop', 'gis_pro_photo_auto_pop', () => (document.getElementById('photoAutoPop')?.value || '0').trim());
-persistBox('vegGroupMin', 'gis_pro_veg_group_min', () => document.getElementById('vegGroupMin')?.value || '200');
 
 // ============================================================================
 // HOVER BOX HELPERS
@@ -990,7 +984,6 @@ function initVegEditOverlay() {
     ['photoMaxDistMSlider', 'photoMaxDistM'],
     ['photoSearchRMSlider', 'photoSearchRM'],
     ['photoAutoPopSlider', 'photoAutoPop'],
-    ['vegGroupMinSlider', 'vegGroupMin'],
   ];
 
   sliderBindings.forEach(([sliderId, inputId]) => {
