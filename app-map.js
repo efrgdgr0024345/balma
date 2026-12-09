@@ -1369,96 +1369,191 @@ document.getElementById('mergeDistM').addEventListener('input', () => {
 
 // ============================================================================
 // VEGETATION GROUPS
-// Outlines connected areas that look the same. This does not use the red mask.
-// 1 pale grass, 2 even green paddock, 3 textured shrub, 4 dark canopy.
+// Coarse blocks are kept where the pattern matches itself. Mixed blocks are
+// split. A frozen pattern then grows outward until the ground no longer
+// matches. Brightness is not used. Small leftovers (a tree, a bush) are dropped.
 // ============================================================================
-const VEG_LOOK_STYLE = {
-  1: { color: '#8a9a32', fillColor: '#d6e26a', name: 'Open grass' },
-  2: { color: '#1e8f4a', fillColor: '#3dce7a', name: 'Even green' },
-  3: { color: '#8a6420', fillColor: '#e0b84a', name: 'Mixed shrub' },
-  4: { color: '#c0392b', fillColor: '#1d6b3c', name: 'Canopy' }
-};
-
 function getSmallestGroupM2() {
   const n = Number(document.getElementById('vegGroupMin')?.value);
   return Number.isFinite(n) && n >= 40 ? n : 200;
 }
 
-function pixelLook(r, g, b) {
-  const max = Math.max(r, g, b);
-  const min = Math.min(r, g, b);
-  const delta = max - min;
-  const sat = max === 0 ? 0 : delta / max;
-  const value = max / 255;
-  let hue = 0;
-  if (delta > 0) {
-    if (max === g) hue = ((b - r) / delta + 2) * 60;
-    else if (max === r) hue = (((g - b) / delta) % 6) * 60;
-    else hue = ((r - g) / delta + 4) * 60;
-  }
-  if (hue < 0) hue += 360;
-  return { hue, sat, value, max };
+function median(values) {
+  if (!values.length) return 0;
+  const sorted = values.slice().sort((a, b) => a - b);
+  const mid = sorted.length >> 1;
+  return sorted.length % 2 ? sorted[mid] : (sorted[mid - 1] + sorted[mid]) / 2;
 }
 
-function classifyVegetationLook(r, g, b, stddev) {
-  const { hue, sat, value } = pixelLook(r, g, b);
-  if (sat < 0.09 && value > 0.32) return 0;
-  if (value > 0.84 && sat < 0.2) return 0;
-  if ((hue < 26 || hue > 345) && r > g + 10) return 0;
-  if (hue >= 190 && hue <= 255 && b > g + 6) return 0;
-  if (r > g + 20 && r >= b && hue < 48) return 0;
-
-  const greenish = hue >= 28 && hue <= 175 && g + 8 >= r && g + 14 >= b && sat >= 0.06 && g >= 22;
-  const darkCanopy = value < 0.48 && hue >= 35 && hue <= 165 && g + 2 >= r && g + 16 >= b && g >= 16 && sat >= 0.04;
-  if (!greenish && !darkCanopy) return 0;
-
-  const rough = stddev >= 14;
-  if (value < 0.38 || (rough && value < 0.46)) return 4;
-  if (rough) return 3;
-  if (hue < 92 && value > 0.48) return 1;
-  return 2;
+function patternDist(a, b) {
+  return Math.hypot((a.fine - b.fine) * 3.2, (a.coarse - b.coarse) * 3.2);
 }
 
-function smoothLookGrid(grid, cols, rows) {
-  const out = new Uint8Array(grid);
-  for (let y = 0; y < rows; y++) {
-    for (let x = 0; x < cols; x++) {
-      const tally = [0, 0, 0, 0, 0];
-      let seen = 0;
-      for (let dy = -1; dy <= 1; dy++) {
-        const yy = y + dy;
-        if (yy < 0 || yy >= rows) continue;
-        for (let dx = -1; dx <= 1; dx++) {
-          const xx = x + dx;
-          if (xx < 0 || xx >= cols) continue;
-          tally[grid[yy * cols + xx]]++;
-          seen++;
-        }
-      }
-      let best = grid[y * cols + x];
-      let bestN = 0;
-      for (let c = 0; c < tally.length; c++) {
-        if (tally[c] > bestN) {
-          bestN = tally[c];
-          best = c;
-        }
-      }
-      if (bestN >= 6 && best !== grid[y * cols + x]) out[y * cols + x] = best;
+function blockPattern(cells, x, y, size, cols, rows) {
+  const fines = [];
+  const coarses = [];
+  let vegCount = 0;
+  let seen = 0;
+  const x1 = Math.min(cols, x + size);
+  const y1 = Math.min(rows, y + size);
+  for (let cy = Math.max(0, y); cy < y1; cy++) {
+    for (let cx = Math.max(0, x); cx < x1; cx++) {
+      const cell = cells[cy * cols + cx];
+      if (!cell || !cell.inside) continue;
+      seen++;
+      if (!cell.veg) continue;
+      vegCount++;
+      fines.push(cell.fine);
+      coarses.push(cell.coarse);
     }
   }
-  return out;
+  if (!vegCount) return { seen, vegCount, disagreement: 1, center: null };
+  const center = { fine: median(fines), coarse: median(coarses) };
+  const distances = [];
+  for (let i = 0; i < fines.length; i++) {
+    distances.push(patternDist(center, { fine: fines[i], coarse: coarses[i] }));
+  }
+  distances.sort((a, b) => a - b);
+  const kept = distances.slice(0, Math.max(1, Math.ceil(distances.length * 0.85)));
+  let bad = 0;
+  for (const d of kept) if (d > 0.2) bad++;
+  return { seen, vegCount, disagreement: bad / kept.length, center };
 }
 
-function componentMask(grid, cols, rows, label) {
-  const n = cols * rows;
-  const mask = new Uint8Array(n);
-  const seen = new Uint8Array(n);
-  const masks = [];
-  const dirs = [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [1, -1], [-1, 1], [-1, -1]];
-  for (let i = 0; i < n; i++) {
-    if (grid[i] !== label || seen[i]) continue;
-    const cells = [];
+function collectPatterns(cells, cols, rows) {
+  let size = 1;
+  while (size < Math.max(cols, rows)) size *= 2;
+  const seeds = [];
+
+  function visit(x, y, side) {
+    if (x >= cols || y >= rows) return;
+    const stats = blockPattern(cells, x, y, side, cols, rows);
+    if (!stats.vegCount) return;
+    const uniform = stats.disagreement < 0.34;
+    const mostlyVegetation = stats.vegCount >= stats.seen * 0.45;
+    if (uniform && mostlyVegetation && side >= 2) {
+      seeds.push({ x, y, side, center: stats.center, vegCount: stats.vegCount });
+      return;
+    }
+    if (side <= 2) return;
+    const half = side >> 1;
+    visit(x, y, half);
+    visit(x + half, y, half);
+    visit(x, y + half, half);
+    visit(x + half, y + half, half);
+  }
+
+  visit(0, 0, size);
+  return seeds;
+}
+
+function mergeSeeds(seeds) {
+  const parent = seeds.map((_, index) => index);
+  const find = (id) => {
+    while (parent[id] !== id) {
+      parent[id] = parent[parent[id]];
+      id = parent[id];
+    }
+    return id;
+  };
+  for (let a = 0; a < seeds.length; a++) {
+    for (let b = a + 1; b < seeds.length; b++) {
+      if (patternDist(seeds[a].center, seeds[b].center) <= 0.24) parent[find(b)] = find(a);
+    }
+  }
+  return { parent, find };
+}
+
+function growPatterns(cells, cols, rows, seeds, find) {
+  const labels = new Int32Array(cols * rows);
+  const closeness = new Float32Array(cols * rows);
+  closeness.fill(1e9);
+  const queues = new Map();
+
+  const push = (index, label, dist) => {
+    if (!cells[index].veg || !cells[index].inside) return;
+    if (dist >= closeness[index]) return;
+    closeness[index] = dist;
+    labels[index] = label;
+    if (!queues.has(label)) queues.set(label, []);
+    queues.get(label).push(index);
+  };
+
+  seeds.forEach((seed, index) => {
+    const label = find(index) + 1;
+    const x1 = Math.min(cols, seed.x + seed.side);
+    const y1 = Math.min(rows, seed.y + seed.side);
+    for (let cy = Math.max(0, seed.y); cy < y1; cy++) {
+      for (let cx = Math.max(0, seed.x); cx < x1; cx++) {
+        const id = cy * cols + cx;
+        const cell = cells[id];
+        if (!cell?.veg) continue;
+        push(id, label, patternDist(cell, seed.center));
+      }
+    }
+  });
+
+  const dirs = [[1, 0], [-1, 0], [0, 1], [0, -1]];
+  for (const [label, queue] of queues) {
+    const center = seeds[label - 1].center;
+    for (let head = 0; head < queue.length; head++) {
+      const cur = queue[head];
+      if (labels[cur] !== label) continue;
+      const x = cur % cols;
+      const y = (cur / cols) | 0;
+      for (const [dx, dy] of dirs) {
+        const nx = x + dx;
+        const ny = y + dy;
+        if (nx < 0 || ny < 0 || nx >= cols || ny >= rows) continue;
+        const ni = ny * cols + nx;
+        const cell = cells[ni];
+        if (!cell?.veg || !cell.inside) continue;
+        const dist = patternDist(cell, center);
+        if (dist > 0.22) continue;
+        if (dist + 0.02 < closeness[ni]) {
+          closeness[ni] = dist;
+          labels[ni] = label;
+          queue.push(ni);
+        }
+      }
+    }
+  }
+
+  for (let pass = 0; pass < 3; pass++) {
+    for (let y = 0; y < rows; y++) {
+      for (let x = 0; x < cols; x++) {
+        const id = y * cols + x;
+        const cell = cells[id];
+        if (!cell?.veg || !cell.inside || labels[id]) continue;
+        let best = 0;
+        let bestDist = 0.34;
+        for (const [dx, dy] of dirs) {
+          const nx = x + dx;
+          const ny = y + dy;
+          if (nx < 0 || ny < 0 || nx >= cols || ny >= rows) continue;
+          const other = labels[ny * cols + nx];
+          if (!other) continue;
+          const dist = patternDist(cell, seeds[other - 1].center);
+          if (dist < bestDist) {
+            bestDist = dist;
+            best = other;
+          }
+        }
+        if (best) labels[id] = best;
+      }
+    }
+  }
+
+  return labels;
+}
+
+function dropSmallGroups(labels, cols, rows, minCells) {
+  const seen = new Uint8Array(labels.length);
+  const dirs = [[1, 0], [-1, 0], [0, 1], [0, -1]];
+  for (let i = 0; i < labels.length; i++) {
+    if (!labels[i] || seen[i]) continue;
     const queue = [i];
+    const cells = [];
     seen[i] = 1;
     for (let head = 0; head < queue.length; head++) {
       const cur = queue[head];
@@ -1470,16 +1565,14 @@ function componentMask(grid, cols, rows, label) {
         const ny = y + dy;
         if (nx < 0 || ny < 0 || nx >= cols || ny >= rows) continue;
         const ni = ny * cols + nx;
-        if (seen[ni] || grid[ni] !== label) continue;
+        if (seen[ni] || labels[ni] !== labels[cur]) continue;
         seen[ni] = 1;
         queue.push(ni);
       }
     }
-    mask.fill(0);
-    for (const p of cells) mask[p] = 1;
-    masks.push({ count: cells.length, mask: new Uint8Array(mask) });
+    if (cells.length >= minCells) continue;
+    for (const id of cells) labels[id] = 0;
   }
-  return masks;
 }
 
 function ringsFromMask(mask, cols, rows) {
@@ -1523,7 +1616,7 @@ function ringsFromMask(mask, cols, rows) {
           break;
         }
         const options = outgoing.get(nx + ',' + ny) || [];
-        const step = options.find((p) => !used.has(nx + ',' + ny + '>' + p[0] + ',' + p[1]));
+        const step = options.find((point) => !used.has(nx + ',' + ny + '>' + point[0] + ',' + point[1]));
         if (!step) break;
         x = nx;
         y = ny;
@@ -1535,6 +1628,27 @@ function ringsFromMask(mask, cols, rows) {
   }
   rings.sort((a, b) => b.length - a.length);
   return rings;
+}
+
+function smoothClosedRing(ring) {
+  const count = ring.length - 1;
+  if (count < 8) return ring;
+  let current = ring.slice(0, count);
+  for (let pass = 0; pass < 2; pass++) {
+    const next = [];
+    for (let i = 0; i < current.length; i++) {
+      const prev = current[(i - 1 + current.length) % current.length];
+      const point = current[i];
+      const after = current[(i + 1) % current.length];
+      next.push([
+        (prev[0] + point[0] * 2 + after[0]) / 4,
+        (prev[1] + point[1] * 2 + after[1]) / 4
+      ]);
+    }
+    current = next;
+  }
+  current.push(current[0]);
+  return current;
 }
 
 function loadMapTile(z, x, y) {
@@ -1557,6 +1671,8 @@ function scheduleVegetationGroups() {
   }, 400);
 }
 
+const VEG_GROUP_FILLS = ['#d6e26a', '#1d6b3c', '#3dce7a', '#e0b84a', '#7d8f3a', '#2f6f8f', '#c47b3a', '#6aa84f'];
+
 async function rebuildVegetationGroups() {
   if (!groups?.vegGroups || !global150m?.geometry || typeof map === 'undefined') return;
   const run = ++vegGroupRun;
@@ -1565,7 +1681,7 @@ async function rebuildVegetationGroups() {
   for (let z = 18; z >= 16; z--) {
     const a = map.project(bounds.getNorthWest(), z);
     const b = map.project(bounds.getSouthEast(), z);
-    if (Math.abs(b.x - a.x) < 980 && Math.abs(b.y - a.y) < 980) {
+    if (Math.abs(b.x - a.x) < 1100 && Math.abs(b.y - a.y) < 1100) {
       zoom = z;
       break;
     }
@@ -1597,97 +1713,177 @@ async function rebuildVegetationGroups() {
   const image = ctx.getImageData(0, 0, canvas.width, canvas.height).data;
   const lat = bounds.getCenter().lat;
   const metresPerPx = (Math.cos(lat * Math.PI / 180) * 2 * Math.PI * 6378137) / (256 * Math.pow(2, zoom));
-  const cellPx = Math.max(6, Math.round(8 / metresPerPx));
+  const cellPx = Math.max(4, Math.round(4 / metresPerPx));
   const left = Math.max(0, Math.floor(nw.x - originX));
   const top = Math.max(0, Math.floor(nw.y - originY));
   const right = Math.min(canvas.width, Math.ceil(se.x - originX));
   const bottom = Math.min(canvas.height, Math.ceil(se.y - originY));
   const cols = Math.max(1, Math.floor((right - left) / cellPx));
   const rows = Math.max(1, Math.floor((bottom - top) / cellPx));
-  const grid = new Uint8Array(cols * rows);
   const cellArea = (cellPx * metresPerPx) * (cellPx * metresPerPx);
+  const cells = new Array(cols * rows);
 
-  const cellCenterInside = (cx, cy) => {
+  const sampleCell = (cx, cy) => {
+    const xStart = left + cx * cellPx;
+    const yStart = top + cy * cellPx;
+    const n = 4;
+    const lum = new Array(n * n);
+    let greenSum = 0;
+    let rgbSum = 0;
+    let count = 0;
+    for (let iy = 0; iy < n; iy++) {
+      for (let ix = 0; ix < n; ix++) {
+        const px = Math.min(canvas.width - 1, xStart + Math.floor((ix + 0.5) * cellPx / n));
+        const py = Math.min(canvas.height - 1, yStart + Math.floor((iy + 0.5) * cellPx / n));
+        const i = (py * canvas.width + px) * 4;
+        const r = image[i];
+        const g = image[i + 1];
+        const b = image[i + 2];
+        lum[iy * n + ix] = 0.25 * r + 0.5 * g + 0.25 * b;
+        greenSum += g;
+        rgbSum += r + g + b;
+        count++;
+      }
+    }
+    let mean = 0;
+    for (const value of lum) mean += value;
+    mean /= lum.length;
+    let variance = 0;
+    for (const value of lum) variance += (value - mean) * (value - mean);
+    const fine = Math.sqrt(variance / lum.length) / (mean + 12);
+    const bins = [0, 0, 0, 0];
+    let magnitude = 0;
+    for (let iy = 0; iy < n - 1; iy++) {
+      for (let ix = 0; ix < n - 1; ix++) {
+        const gx = lum[iy * n + ix + 1] - lum[iy * n + ix];
+        const gy = lum[(iy + 1) * n + ix] - lum[iy * n + ix];
+        const mag = Math.abs(gx) + Math.abs(gy);
+        if (mag < 6) continue;
+        magnitude += mag;
+        if (Math.abs(gx) > Math.abs(gy) * 1.6) bins[0] += mag;
+        else if (Math.abs(gy) > Math.abs(gx) * 1.6) bins[1] += mag;
+        else if (gx * gy > 0) bins[2] += mag;
+        else bins[3] += mag;
+      }
+    }
+    const straight = magnitude > 0 ? Math.max(...bins) / magnitude : 0;
     const px = originX + left + (cx + 0.5) * cellPx;
     const py = originY + top + (cy + 0.5) * cellPx;
     const ll = map.unproject(L.point(px, py), zoom);
+    let inside = false;
     try {
-      return turf.booleanPointInPolygon(turf.point([ll.lng, ll.lat]), global150m);
-    } catch {
-      return false;
-    }
+      inside = turf.booleanPointInPolygon(turf.point([ll.lng, ll.lat]), global150m);
+    } catch {}
+    return {
+      fine,
+      straight,
+      green: greenSum / (rgbSum + 1),
+      lum: mean,
+      coarse: 0,
+      veg: false,
+      inside
+    };
   };
 
   for (let cy = 0; cy < rows; cy++) {
+    for (let cx = 0; cx < cols; cx++) cells[cy * cols + cx] = sampleCell(cx, cy);
+  }
+
+  for (let cy = 0; cy < rows; cy++) {
     for (let cx = 0; cx < cols; cx++) {
-      if (!cellCenterInside(cx, cy)) continue;
-      const xStart = left + cx * cellPx;
-      const yStart = top + cy * cellPx;
-      let sr = 0;
-      let sg = 0;
-      let sb = 0;
-      let sg2 = 0;
-      let count = 0;
-      const step = Math.max(1, Math.floor(cellPx / 4));
-      for (let py = yStart; py < yStart + cellPx; py += step) {
-        for (let px = xStart; px < xStart + cellPx; px += step) {
-          const i = (py * canvas.width + px) * 4;
-          const g = image[i + 1];
-          sr += image[i];
-          sg += g;
-          sb += image[i + 2];
-          sg2 += g * g;
-          count++;
+      const cell = cells[cy * cols + cx];
+      const samples = [];
+      for (let dy = -1; dy <= 1; dy++) {
+        for (let dx = -1; dx <= 1; dx++) {
+          const nx = cx + dx;
+          const ny = cy + dy;
+          if (nx < 0 || ny < 0 || nx >= cols || ny >= rows) continue;
+          const other = cells[ny * cols + nx];
+          if (other.inside) samples.push(other.lum);
         }
       }
-      if (!count) continue;
-      const meanR = sr / count;
-      const meanG = sg / count;
-      const meanB = sb / count;
-      const variance = Math.max(0, sg2 / count - meanG * meanG);
-      grid[cy * cols + cx] = classifyVegetationLook(meanR, meanG, meanB, Math.sqrt(variance));
+      const mid = median(samples);
+      let variance = 0;
+      for (const value of samples) {
+        const ratio = value / (mid + 1);
+        variance += (ratio - 1) * (ratio - 1);
+      }
+      cell.coarse = samples.length ? Math.sqrt(variance / samples.length) : 0;
+      const built = (cell.straight > 0.72 && cell.fine < 0.09) || (cell.green < 0.31 && cell.fine < 0.07 && cell.straight > 0.45);
+      const alive = cell.green >= 0.345 || cell.fine > 0.05 || cell.coarse > 0.06;
+      cell.veg = cell.inside && !built && alive;
     }
   }
 
-  const smoothed = smoothLookGrid(grid, cols, rows);
-  const minArea = getSmallestGroupM2();
+  const seeds = collectPatterns(cells, cols, rows);
+  const { find } = mergeSeeds(seeds);
+  const labels = seeds.length ? growPatterns(cells, cols, rows, seeds, find) : new Int32Array(cols * rows);
+  dropSmallGroups(labels, cols, rows, Math.max(4, Math.round(getSmallestGroupM2() / cellArea)));
+
   const features = [];
+  const seen = new Uint8Array(labels.length);
+  const dirs = [[1, 0], [-1, 0], [0, 1], [0, -1]];
   const cornerLatLng = (cx, cy) => {
-    const px = originX + left + cx * cellPx;
-    const py = originY + top + cy * cellPx;
-    const ll = map.unproject(L.point(px, py), zoom);
+    const ll = map.unproject(L.point(originX + left + cx * cellPx, originY + top + cy * cellPx), zoom);
     return [ll.lng, ll.lat];
   };
 
-  for (const look of [1, 2, 3, 4]) {
-    for (const part of componentMask(smoothed, cols, rows, look)) {
-      const area = part.count * cellArea;
-      if (area < minArea) continue;
-      const rings = ringsFromMask(part.mask, cols, rows);
-      if (!rings.length) continue;
-      const outer = rings[0].map(([cx, cy]) => cornerLatLng(cx, cy));
-      if (outer.length < 4) continue;
-      let feature = turf.polygon([outer]);
-      try {
-        const simple = turf.simplify(feature, { tolerance: 0.00004, highQuality: true });
-        if (simple?.geometry?.coordinates?.[0]?.length >= 4) feature = simple;
-      } catch {}
-      feature.properties = { look, name: VEG_LOOK_STYLE[look].name, area_m2: Math.round(area) };
-      features.push(feature);
+  for (let i = 0; i < labels.length; i++) {
+    if (!labels[i] || seen[i]) continue;
+    const queue = [i];
+    const member = [];
+    seen[i] = 1;
+    for (let head = 0; head < queue.length; head++) {
+      const cur = queue[head];
+      member.push(cur);
+      const x = cur % cols;
+      const y = (cur / cols) | 0;
+      for (const [dx, dy] of dirs) {
+        const nx = x + dx;
+        const ny = y + dy;
+        if (nx < 0 || ny < 0 || nx >= cols || ny >= rows) continue;
+        const ni = ny * cols + nx;
+        if (seen[ni] || labels[ni] !== labels[cur]) continue;
+        seen[ni] = 1;
+        queue.push(ni);
+      }
     }
+    const mask = new Uint8Array(labels.length);
+    for (const id of member) mask[id] = 1;
+    const rings = ringsFromMask(mask, cols, rows);
+    if (!rings.length) continue;
+    const toRing = (ring) => {
+      const geographic = smoothClosedRing(ring.map(([cx, cy]) => cornerLatLng(cx, cy)));
+      return geographic;
+    };
+    const outer = toRing(rings[0]);
+    if (outer.length < 4) continue;
+    const holes = rings.slice(1).filter((ring) => ring.length >= 12).map(toRing);
+    let feature;
+    try {
+      feature = turf.polygon([outer, ...holes]);
+      const simple = turf.simplify(feature, { tolerance: 0.000035, highQuality: true });
+      if (simple?.geometry?.coordinates?.[0]?.length >= 4) feature = simple;
+    } catch {
+      continue;
+    }
+    feature.properties = {
+      area_m2: Math.round(member.length * cellArea),
+      name: 'Vegetation group'
+    };
+    features.push(feature);
   }
 
   if (run !== vegGroupRun) return;
   groups.vegGroups.clearLayers();
-  features.sort((a, b) => a.properties.look - b.properties.look);
-  for (const feature of features) {
-    const style = VEG_LOOK_STYLE[feature.properties.look];
+  features.sort((a, b) => b.properties.area_m2 - a.properties.area_m2);
+  features.forEach((feature, index) => {
     L.geoJSON(feature, {
       style: {
-        color: style.color,
-        weight: feature.properties.look === 4 ? 3 : 2,
-        fillColor: style.fillColor,
-        fillOpacity: feature.properties.look === 1 ? 0.16 : 0.3,
+        color: '#b42318',
+        weight: 2.5,
+        fillColor: VEG_GROUP_FILLS[index % VEG_GROUP_FILLS.length],
+        fillOpacity: 0.22,
         interactive: true
       },
       onEachFeature: (f, layer) => {
@@ -1697,8 +1893,8 @@ async function rebuildVegetationGroups() {
         });
       }
     }).addTo(groups.vegGroups);
-  }
-  log(`🌿 Vegetation groups: ${features.length} inside 150 m (smallest kept ${Math.round(minArea)} m²).`);
+  });
+  log(`🌿 Vegetation groups: ${features.length} pattern patches inside 150 m (smallest kept ${Math.round(getSmallestGroupM2())} m²).`);
   const status = document.getElementById('h-vegGroups');
   if (status) status.classList.toggle('ok', features.length > 0);
 }
