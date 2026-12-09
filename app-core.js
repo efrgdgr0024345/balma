@@ -393,11 +393,11 @@ function updateVegEditStatus() {
   const eraseCount = vegEraseStrokes.length;
 
   if (vegEditMode === 'paint') {
-    el.innerHTML = `Mode: <b style="color:#ef4444">ADD VEGETATION</b> • Add strokes: ${addCount} • Erase strokes: ${eraseCount}`;
+    el.innerHTML = `Mode: <b style="color:#4ade80">ADD TO GREEN PLOTS</b>`;
   } else if (vegEditMode === 'erase') {
-    el.innerHTML = `Mode: <b style="color:#60a5fa">ERASE VEGETATION</b> • Add strokes: ${addCount} • Erase strokes: ${eraseCount}`;
+    el.innerHTML = `Mode: <b style="color:#60a5fa">ERASE GREEN PLOTS</b>`;
   } else {
-    el.innerHTML = `Edit mode off. • Add strokes: ${addCount} • Erase strokes: ${eraseCount}`;
+    el.innerHTML = `Edit mode off. Add and erase change the green plots, not the red mask.`;
   }
 }
 
@@ -480,6 +480,7 @@ function clearVegEdits(options = {}) {
   vegCurrentStroke = null;
   vegEditIsDrawing = false;
   redrawVegEditCanvas();
+  if (typeof resetGreenPlotEdits === 'function') resetGreenPlotEdits();
   updateVegEditStatus();
   if (!options.silent) log('🧽 Cleared manual vegetation edits.');
 }
@@ -488,41 +489,10 @@ function undoVegEdit() {
   if (vegCurrentStroke) {
     vegCurrentStroke = null;
     vegEditIsDrawing = false;
+    redrawVegEditCanvas();
   }
-
-  if (vegEditMode === 'erase') {
-    if (vegEraseStrokes.length) {
-      vegEraseStrokes.pop();
-      redrawVegEditCanvas();
-      updateVegEditStatus();
-      log('↶ Undid last erase stroke.');
-      return;
-    }
-    if (vegAddStrokes.length) {
-      vegAddStrokes.pop();
-      redrawVegEditCanvas();
-      updateVegEditStatus();
-      log('↶ Undid last add stroke.');
-      return;
-    }
-  } else {
-    if (vegAddStrokes.length) {
-      vegAddStrokes.pop();
-      redrawVegEditCanvas();
-      updateVegEditStatus();
-      log('↶ Undid last add stroke.');
-      return;
-    }
-    if (vegEraseStrokes.length) {
-      vegEraseStrokes.pop();
-      redrawVegEditCanvas();
-      updateVegEditStatus();
-      log('↶ Undid last erase stroke.');
-      return;
-    }
-  }
-
-  log('ℹ️ No vegetation edit strokes to undo.');
+  if (typeof undoGreenPlotEdit === 'function' && undoGreenPlotEdit()) return;
+  log('ℹ️ No vegetation plot edit to undo.');
 }
 
 function syncVegEditCanvasSize() {
@@ -580,8 +550,8 @@ function redrawVegEditCanvas() {
 
   for (const stroke of vegAddStrokes) {
     drawStrokeToContext(vegEditCtx, stroke, {
-      strokeStyle: 'rgba(239, 68, 68, 1)',
-      fillStyle: 'rgba(239, 68, 68, 1)',
+      strokeStyle: 'rgba(74, 222, 128, 1)',
+      fillStyle: 'rgba(74, 222, 128, 1)',
       alpha: overlayAlpha
     });
   }
@@ -598,7 +568,7 @@ function redrawVegEditCanvas() {
     const previewAlpha = Math.min(1, overlayAlpha * VEG_EDIT_PREVIEW_ALPHA_BOOST);
     const previewStyle = vegCurrentStroke.mode === 'erase'
       ? { strokeStyle: 'rgba(125, 211, 252, 1)', fillStyle: 'rgba(125, 211, 252, 1)', alpha: previewAlpha }
-      : { strokeStyle: 'rgba(248, 113, 113, 1)', fillStyle: 'rgba(248, 113, 113, 1)', alpha: previewAlpha };
+      : { strokeStyle: 'rgba(74, 222, 128, 1)', fillStyle: 'rgba(74, 222, 128, 1)', alpha: previewAlpha };
     drawStrokeToContext(vegEditCtx, vegCurrentStroke, previewStyle);
   }
 }
@@ -639,11 +609,11 @@ function showVegEditCursor(clientX, clientY) {
   vegEditCursor.style.top = `${y}px`;
   vegEditCursor.style.border = vegEditMode === 'erase'
     ? '2px solid rgba(96,165,250,0.95)'
-    : '2px solid rgba(239,68,68,0.95)';
+    : '2px solid rgba(74,222,128,0.95)';
   const cursorBgAlpha = Math.max(0.04, Math.min(0.25, getVegOverlayOpacity() * 0.35));
   vegEditCursor.style.background = vegEditMode === 'erase'
     ? `rgba(96,165,250,${cursorBgAlpha})`
-    : `rgba(239,68,68,${cursorBgAlpha})`;
+    : `rgba(74,222,128,${cursorBgAlpha})`;
 }
 
 function hideVegEditCursor() {
@@ -674,17 +644,12 @@ function extendVegStroke(point) {
 
 function endVegStroke() {
   if (!vegEditIsDrawing || !vegCurrentStroke) return;
-
-  if (vegCurrentStroke.mode === 'erase') vegEraseStrokes.push(vegCurrentStroke);
-  else vegAddStrokes.push(vegCurrentStroke);
-
-  const modeText = vegCurrentStroke.mode === 'erase' ? 'erase' : 'add';
-  log(`🖌️ Saved ${modeText} vegetation stroke (${vegCurrentStroke.points.length} points, brush ${vegCurrentStroke.size}px).`);
-
+  const stroke = vegCurrentStroke;
   vegCurrentStroke = null;
   vegEditIsDrawing = false;
   redrawVegEditCanvas();
   updateVegEditStatus();
+  if (typeof applyBrushToGreenPlots === 'function') applyBrushToGreenPlots(stroke);
 }
 
 function renderVegEditLayerToCanvas(layerType, cssW, cssH, dpr = 1) {
@@ -801,12 +766,12 @@ function initVegEditOverlay() {
 
   if (paintBtn) paintBtn.addEventListener('click', () => {
     setVegEditMode('paint');
-    log('🖍 Manual vegetation edit mode: ADD VEGETATION.');
+    log('🖍 Add vegetation: draws on the green plots.');
   });
 
   if (eraseBtn) eraseBtn.addEventListener('click', () => {
     setVegEditMode('erase');
-    log('🩹 Manual vegetation edit mode: ERASE VEGETATION.');
+    log('🩹 Erase vegetation: cuts the green plots.');
   });
 
   if (offBtn) offBtn.addEventListener('click', () => {
