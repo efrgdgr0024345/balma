@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Local Pattern Scanner — Vegetation Texture Test</title>
+<style>
+  body {
+    font-family: system-ui, sans-serif;
+    margin: 0;
+    padding: 16px;
+    background: #1a1a1a;
+    color: #eee;
+  }
+  h1 { font-size: 1.3rem; margin: 0 0 12px; }
+  .container { display: flex; gap: 20px; flex-wrap: wrap; }
+  .viewer { position: relative; }
+  canvas { border: 1px solid #444; cursor: crosshair; max-width: 100%; }
+  .controls {
+    background: #252525;
+    padding: 16px;
+    border-radius: 8px;
+    min-width: 280px;
+  }
+  label { display: block; margin: 10px 0 4px; font-size: 0.9rem; }
+  input[type=range] { width: 100%; }
+  button {
+    background: #0a7; color: white; border: none; padding: 10px 16px;
+    border-radius: 6px; cursor: pointer; font-size: 1rem; margin-top: 12px; width: 100%;
+  }
+  button:hover { background: #0c9; }
+  button:disabled { background: #555; cursor: not-allowed; }
+  .preview {
+    width: 120px; height: 120px; border: 1px solid #555; image-rendering: pixelated;
+    background: #000; margin: 8px 0;
+  }
+  .stats { font-family: monospace; font-size: 0.85rem; background: #111; padding: 8px; border-radius: 4px; }
+  .legend { margin-top: 12px; font-size: 0.85rem; }
+  .swatch { display: inline-block; width: 14px; height: 14px; margin-right: 4px; vertical-align: middle; }
+</style>
+</head>
+<body>
+<h1>Local Pattern Scanner</h1>
+<p>Hover over the image to sample a local pattern. Adjust size, then click <strong>Scan Whole Image</strong> to highlight similar regions.</p>
+
+<div class="container">
+  <div class="viewer">
+    <canvas id="mainCanvas"></canvas>
+  </div>
+  <div class="controls">
+    <label>Load image</label>
+    <input type="file" id="fileInput" accept="image/*" style="margin-bottom:12px; width:100%;">
+    <label>Window size: <span id="sizeVal">32</span> px</label>
+    <input type="range" id="winSize" min="8" max="64" value="32" step="2">
+
+    <label>Match threshold: <span id="threshVal">0.65</span></label>
+    <input type="range" id="threshold" min="0.3" max="0.95" value="0.65" step="0.01">
+
+    <label>Overlay opacity: <span id="opacVal">0.55</span></label>
+    <input type="range" id="opacity" min="0.1" max="0.9" value="0.55" step="0.05">
+
+    <div>
+      <strong>Sampled window</strong>
+      <canvas id="preview" class="preview" width="120" height="120"></canvas>
+    </div>
+    <div class="stats" id="stats">Hover over image to sample</div>
+
+    <button id="scanBtn">Scan Whole Image</button>
+    <button id="clearBtn" style="background:#555; margin-top:6px;">Clear Overlay</button>
+
+    <div class="legend">
+      <div><span class="swatch" style="background:#0f0;"></span> Strong match</div>
+      <div><span class="swatch" style="background:#ff0;"></span> Moderate</div>
+      <div><span class="swatch" style="background:#f00;"></span> Weak / different</div>
+    </div>
+  </div>
+</div>
+
+<script>
+const mainCanvas = document.getElementById('mainCanvas');
+const ctx = mainCanvas.getContext('2d');
+const preview = document.getElementById('preview');
+const pctx = preview.getContext('2d');
+const scanBtn = document.getElementById('scanBtn');
+const clearBtn = document.getElementById('clearBtn');
+
+let img = new Image();
+let sampleFeatures = null;
+let sampleWindow = null;
+let overlayData = null;
+
+img.onload = () => {
+  const maxW = 900;
+  let w = img.width, h = img.height;
+  if (w > maxW) {
+    h = Math.round(h * maxW / w);
+    w = maxW;
+  }
+  mainCanvas.width = w;
+  mainCanvas.height = h;
+  ctx.drawImage(img, 0, 0, w, h);
+  overlayData = null;
+};
+
+function loadImageFile(file) {
+  const reader = new FileReader();
+  reader.onload = e => { img.src = e.target.result; };
+  reader.readAsDataURL(file);
+}
+
+function getWindowSize() { return parseInt(document.getElementById('winSize').value); }
+
+function extractFeatures(imageData, w, h) {
+  const data = imageData.data;
+  const gray = new Float32Array(w * h);
+  for (let i = 0; i < data.length; i += 4) {
+    gray[i/4] = 0.299*data[i] + 0.587*data[i+1] + 0.114*data[i+2];
+  }
+
+  let sum = 0, sum2 = 0;
+  for (let v of gray) { sum += v; sum2 += v*v; }
+  const mean = sum / gray.length;
+  const std = Math.sqrt(sum2 / gray.length - mean*mean) || 1;
+
+  let edgeSum = 0, edgeCount = 0;
+  for (let y = 1; y < h-1; y++) {
+    for (let x = 1; x < w-1; x++) {
+      const idx = y*w + x;
+      const gx = gray[idx+1] - gray[idx-1];
+      const gy = gray[idx+w] - gray[idx-w];
+      edgeSum += Math.sqrt(gx*gx + gy*gy);
+      edgeCount++;
+    }
+  }
+  const edgeDensity = edgeCount ? edgeSum / edgeCount : 0;
+
+  const rowMeans = [];
+  for (let y = 0; y < h; y++) {
+    let s = 0;
+    for (let x = 0; x < w; x++) s += gray[y*w + x];
+    rowMeans.push(s / w);
+  }
+  const colMeans = [];
+  for (let x = 0; x < w; x++) {
+    let s = 0;
+    for (let y = 0; y < h; y++) s += gray[y*w + x];
+    colMeans.push(s / h);
+  }
+  const rowVar = variance(rowMeans);
+  const colVar = variance(colMeans);
+
+  let above = 0;
+  for (let v of gray) if (v > mean) above++;
+  const binaryFrac = above / gray.length;
+
+  return {
+    mean: mean / 255,
+    std: std / 128,
+    edge: Math.min(edgeDensity / 40, 1),
+    rowVar: Math.min(rowVar / 500, 1),
+    colVar: Math.min(colVar / 500, 1),
+    binaryFrac
+  };
+}
+
+function variance(arr) {
+  const m = arr.reduce((a,b)=>a+b,0) / arr.length;
+  return arr.reduce((a,b)=>a+(b-m)*(b-m),0) / arr.length;
+}
+
+function featureDistance(a, b) {
+  if (!a || !b) return 1;
+  const keys = ['mean','std','edge','rowVar','colVar','binaryFrac'];
+  let d = 0;
+  for (let k of keys) d += (a[k] - b[k]) ** 2;
+  return Math.sqrt(d / keys.length);
+}
+
+function sampleAt(mx, my) {
+  const size = getWindowSize();
+  const half = size / 2;
+  let x = Math.round(mx - half);
+  let y = Math.round(my - half);
+  x = Math.max(0, Math.min(mainCanvas.width - size, x));
+  y = Math.max(0, Math.min(mainCanvas.height - size, y));
+
+  const imageData = ctx.getImageData(x, y, size, size);
+  sampleFeatures = extractFeatures(imageData, size, size);
+  sampleWindow = {x, y, size, imageData};
+
+  pctx.imageSmoothingEnabled = false;
+  pctx.clearRect(0,0,120,120);
+  pctx.drawImage(mainCanvas, x, y, size, size, 0, 0, 120, 120);
+
+  redrawBase();
+  ctx.strokeStyle = '#0ff';
+  ctx.lineWidth = 2;
+  ctx.strokeRect(x, y, size, size);
+
+  document.getElementById('stats').innerHTML =
+    `mean: ${sampleFeatures.mean.toFixed(2)}<br>` +
+    `std: ${sampleFeatures.std.toFixed(2)}<br>` +
+    `edge: ${sampleFeatures.edge.toFixed(2)}<br>` +
+    `rowVar: ${sampleFeatures.rowVar.toFixed(2)}<br>` +
+    `colVar: ${sampleFeatures.colVar.toFixed(2)}<br>` +
+    `binFrac: ${sampleFeatures.binaryFrac.toFixed(2)}`;
+}
+
+function redrawBase() {
+  ctx.drawImage(img, 0, 0, mainCanvas.width, mainCanvas.height);
+  if (overlayData) drawOverlay();
+}
+
+mainCanvas.addEventListener('mousemove', (e) => {
+  const rect = mainCanvas.getBoundingClientRect();
+  const scaleX = mainCanvas.width / rect.width;
+  const scaleY = mainCanvas.height / rect.height;
+  const mx = (e.clientX - rect.left) * scaleX;
+  const my = (e.clientY - rect.top) * scaleY;
+  sampleAt(mx, my);
+});
+
+function drawOverlay() {
+  if (!overlayData) return;
+  const opac = parseFloat(document.getElementById('opacity').value);
+  const temp = document.createElement('canvas');
+  temp.width = mainCanvas.width;
+  temp.height = mainCanvas.height;
+  const tctx = temp.getContext('2d');
+  const imgData = tctx.createImageData(temp.width, temp.height);
+  for (let i = 0; i < overlayData.length; i++) {
+    const v = overlayData[i];
+    const idx = i * 4;
+    imgData.data[idx]   = Math.round(255 * (1 - v));
+    imgData.data[idx+1] = Math.round(255 * v);
+    imgData.data[idx+2] = 0;
+    imgData.data[idx+3] = Math.round(255 * opac * (0.3 + 0.7 * v));
+  }
+  tctx.putImageData(imgData, 0, 0);
+  ctx.drawImage(temp, 0, 0);
+}
+
+scanBtn.addEventListener('click', () => {
+  if (!sampleFeatures) {
+    alert('Hover over the image first to sample a pattern.');
+    return;
+  }
+  scanBtn.disabled = true;
+  scanBtn.textContent = 'Scanning...';
+
+  setTimeout(() => {
+    const size = getWindowSize();
+    const step = Math.max(4, Math.floor(size / 4));
+    const w = mainCanvas.width, h = mainCanvas.height;
+    overlayData = new Float32Array(w * h);
+    overlayData.fill(0);
+
+    for (let y = 0; y <= h - size; y += step) {
+      for (let x = 0; x <= w - size; x += step) {
+        const idata = ctx.getImageData(x, y, size, size);
+        const feats = extractFeatures(idata, size, size);
+        const dist = featureDistance(sampleFeatures, feats);
+        const match = Math.max(0, 1 - dist * 1.8);
+        for (let dy = 0; dy < step && y+dy < h; dy++) {
+          for (let dx = 0; dx < step && x+dx < w; dx++) {
+            const idx = (y+dy)*w + (x+dx);
+            if (match > overlayData[idx]) overlayData[idx] = match;
+          }
+        }
+      }
+    }
+
+    redrawBase();
+    scanBtn.disabled = false;
+    scanBtn.textContent = 'Scan Whole Image';
+  }, 30);
+});
+
+clearBtn.addEventListener('click', () => {
+  overlayData = null;
+  redrawBase();
+  if (sampleWindow) {
+    ctx.strokeStyle = '#0ff';
+    ctx.lineWidth = 2;
+    ctx.strokeRect(sampleWindow.x, sampleWindow.y, sampleWindow.size, sampleWindow.size);
+  }
+});
+
+document.getElementById('fileInput').addEventListener('change', e => {
+  if (e.target.files && e.target.files[0]) loadImageFile(e.target.files[0]);
+});
+
+['winSize','threshold','opacity'].forEach(id => {
+  document.getElementById(id).addEventListener('input', (e) => {
+    if (id === 'winSize') document.getElementById('sizeVal').textContent = e.target.value;
+    if (id === 'threshold') document.getElementById('threshVal').textContent = e.target.value;
+    if (id === 'opacity') document.getElementById('opacVal').textContent = e.target.value;
+    if (id === 'opacity' && overlayData) redrawBase();
+  });
+});
+</script>
+</body>
+</html>
