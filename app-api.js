@@ -916,6 +916,7 @@ function drawDistanceMeasurements(vegGeo, lotFeature) {
 
 function filterPhotosToVegetation(vegGeo) {
   lastVegGeo = vegGeo;
+  captureGreenPlotBaseline();
   if (mainLotFeature) drawDistanceMeasurements(vegGeo, mainLotFeature);
 
   if (!photoMarkers.length) {
@@ -1800,6 +1801,128 @@ function strokeToBufferedPolygonFeature(stroke) {
   }
 }
 
+const GREEN_PLOT_STYLE = { color: '#4ade80', weight: 2, fillColor: '#1b4332', fillOpacity: 0.45 };
+let greenPlotUndo = [];
+let greenPlotBaseline = null;
+
+function cloneVegCollection(fc) {
+  const features = explodeToFeatures(fc || { type: 'FeatureCollection', features: [] });
+  return { type: 'FeatureCollection', features };
+}
+
+function captureGreenPlotBaseline() {
+  greenPlotBaseline = JSON.stringify(cloneVegCollection(lastVegGeo));
+  greenPlotUndo = [];
+}
+
+function publishGreenPlots(fc) {
+  const features = explodeToFeatures(fc).filter((f) => {
+    const t = f?.geometry?.type;
+    return t === 'Polygon' || t === 'MultiPolygon';
+  });
+  lastVegGeo = { type: 'FeatureCollection', features };
+  groups.vblocks.clearLayers();
+  if (features.length) {
+    L.geoJSON(lastVegGeo, { style: GREEN_PLOT_STYLE }).addTo(groups.vblocks);
+  }
+  try {
+    const lotCenter = mainLotFeature ? turf.centroid(mainLotFeature) : null;
+    const lotCenterLatLng = lotCenter
+      ? L.latLng(lotCenter.geometry.coordinates[1], lotCenter.geometry.coordinates[0])
+      : null;
+    if (lotCenterLatLng && global150m && features.length) createPlotLabels(lastVegGeo, lotCenterLatLng, global150m);
+    else groups.plotLabels.clearLayers();
+  } catch (e) {
+    log(`⚠️ Plot labels were not updated: ${e?.message || e}`);
+  }
+  if (mainLotFeature) drawDistanceMeasurements(lastVegGeo, mainLotFeature);
+  else groups.measurements.clearLayers();
+}
+
+function undoGreenPlotEdit() {
+  const prev = greenPlotUndo.pop();
+  if (!prev) return false;
+  publishGreenPlots(JSON.parse(prev));
+  log('↶ Undid the last green plot edit.');
+  return true;
+}
+
+function resetGreenPlotEdits() {
+  if (!greenPlotBaseline) return;
+  greenPlotUndo = [];
+  publishGreenPlots(JSON.parse(greenPlotBaseline));
+}
+
+function plotsTouch(a, b) {
+  try {
+    return turf.booleanIntersects(a, b);
+  } catch {
+    return false;
+  }
+}
+
+function applyBrushToGreenPlots(stroke) {
+  const brush = strokeToBufferedPolygonFeature(stroke);
+  if (!brush?.geometry) {
+    log('⚠️ That stroke could not be turned into a plot.');
+    return;
+  }
+  const before = explodeToFeatures(lastVegGeo);
+  greenPlotUndo.push(JSON.stringify(cloneVegCollection(lastVegGeo)));
+  if (greenPlotUndo.length > 30) greenPlotUndo.shift();
+  if (!greenPlotBaseline) greenPlotBaseline = greenPlotUndo[0];
+
+  let next = [];
+  if (stroke.mode === 'erase') {
+    for (const feature of before) {
+      try {
+        const diff = turf.difference(feature, brush);
+        if (!diff?.geometry) continue;
+        for (const part of explodeToFeatures(diff)) {
+          try {
+            if (turf.area(part) >= 12) next.push(part);
+          } catch {
+            next.push(part);
+          }
+        }
+      } catch {
+        next.push(feature);
+      }
+    }
+  } else {
+    const hit = [];
+    const rest = [];
+    for (const feature of before) {
+      if (plotsTouch(feature, brush)) hit.push(feature);
+      else rest.push(feature);
+    }
+    let merged = brush;
+    for (const feature of hit) {
+      try {
+        const united = turf.union(merged, feature);
+        if (united?.geometry) merged = united;
+      } catch {}
+    }
+    next = rest.concat(explodeToFeatures(merged));
+  }
+
+  publishGreenPlots({ type: 'FeatureCollection', features: next });
+  const afterCount = next.length;
+  if (stroke.mode !== 'erase' && afterCount === before.length + 1) {
+    log('🌿 New green plot added, with its distance arrow.');
+  } else if (stroke.mode !== 'erase' && afterCount < before.length) {
+    const removed = before.length - afterCount;
+    log(`🌿 Joined ${removed + 1} plots into one and removed ${removed} distance arrow${removed === 1 ? '' : 's'}.`);
+  } else if (stroke.mode === 'erase' && afterCount < before.length) {
+    const removed = before.length - afterCount;
+    log(`🌿 Removed ${removed} green plot${removed === 1 ? '' : 's'} and ${removed === 1 ? 'its distance arrow' : 'their distance arrows'}.`);
+  } else if (stroke.mode === 'erase' && afterCount > before.length) {
+    log('🌿 A plot was split, so each piece has its own distance arrow.');
+  } else {
+    log(stroke.mode === 'erase' ? '🌿 Green plot updated.' : '🌿 Added that area to the green plot and updated its distance arrow.');
+  }
+}
+
 function applyManualVegEditsToGeo(geoFC) {
   if (!geoFC?.features) return geoFC;
 
@@ -2500,6 +2623,7 @@ async function loadProject(projectName) {
       }
       
       lastVegGeo = vegGeo;
+      captureGreenPlotBaseline();
       if (mainLotFeature) drawDistanceMeasurements(vegGeo, mainLotFeature);
       setStatus('vblocks', 'success');
       setStatus('plotLabels', 'success');
