@@ -56,7 +56,9 @@
     <input type="password" id="apiKey" placeholder="sk-...">
 
     <button id="runExp">Run Experiment</button>
+    <button id="saveProj">Save Project</button>
     <button id="download" class="secondary">Download Catalogue</button>
+    <div id="saveResult" style="font-size:0.8rem;margin-top:6px;word-break:break-all;"></div>
     <button id="clearSamples" class="danger">Clear Samples</button>
     <button id="clearAll" class="secondary">Clear Experiments</button>
     <div class="status" id="status"></div>
@@ -331,6 +333,33 @@ document.getElementById('runExp').onclick = async () => {
     statusEl.textContent=`Done: ${entry.name} separation ${sep}`;
   }catch(err){
     statusEl.textContent='Error: '+err.message;
+  }
+};
+
+
+document.getElementById('saveProj').onclick = async () => {
+  const payload = {
+    samples: samples.map(s => ({ type:s.type, x:s.x, y:s.y, size:s.size })),
+    catalogue: catalogue,
+    notes: 'Saved from vegclass'
+  };
+  statusEl.textContent = 'Saving...';
+  try {
+    const res = await fetch('save.php', {
+      method: 'POST',
+      headers: {'Content-Type':'application/json'},
+      body: JSON.stringify(payload)
+    });
+    const data = await res.json();
+    if (data.url) {
+      const full = location.origin + location.pathname.replace(/index\.html$/, '') + data.url;
+      document.getElementById('saveResult').innerHTML = 'Saved: <a href="' + data.url + '" target="_blank" style="color:#0cf">' + full + '</a>';
+      statusEl.textContent = 'Project saved';
+    } else {
+      statusEl.textContent = 'Save failed';
+    }
+  } catch (e) {
+    statusEl.textContent = 'Save error: ' + e.message;
   }
 };
 
