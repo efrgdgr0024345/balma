@@ -370,6 +370,66 @@ document.getElementById('download').onclick=()=>{
   a.download='vegclass-catalogue-'+Date.now()+'.json';
   a.click();
 };
+
+// Restore project if ?project=ID is present
+(async function restoreProject() {
+  const params = new URLSearchParams(location.search);
+  const pid = params.get('project');
+  if (!pid) return;
+  statusEl.textContent = 'Loading project ' + pid + '...';
+  try {
+    const res = await fetch('load.php?id=' + encodeURIComponent(pid));
+    if (!res.ok) throw new Error('load failed');
+    const proj = await res.json();
+    // Restore samples (positions only; features will be re-extracted from current image)
+    samples = [];
+    sampleId = 0;
+    (proj.samples || []).forEach(s => {
+      samples.push({
+        id: ++sampleId,
+        type: s.type,
+        x: s.x,
+        y: s.y,
+        size: s.size,
+        feat: null // will fill after image ready
+      });
+    });
+    // Restore catalogue / experiments
+    catalogue = proj.catalogue || [];
+    expEl.innerHTML = '';
+    ledgerEl.innerHTML = '';
+    catalogue.forEach(entry => {
+      const card = document.createElement('div');
+      card.className = 'card';
+      card.innerHTML = `<strong>${entry.name||''}</strong> <span style="color:${(entry.separation||0)>0?'#0f0':'#f66'}">${entry.separation||''}</span><br>
+        <div class="meta">${entry.approach||''}</div>
+        ${entry.resultImage ? `<img class="result-img" src="${entry.resultImage}">` : ''}
+        <div class="meta">${entry.notes||''}</div>`;
+      expEl.appendChild(card);
+      const d = document.createElement('div');
+      d.className = 'entry ' + ((entry.separation||0)>0?'good':'bad');
+      d.textContent = entry.name + ' (' + (entry.separation||'') + ') — ' + (entry.approach||'');
+      ledgerEl.appendChild(d);
+    });
+    // Once image is ready, re-extract features for samples so scanning still works
+    function fillFeatures() {
+      if (!img.complete || !img.naturalWidth) return;
+      samples.forEach(s => {
+        if (s.x + s.size <= mainCanvas.width && s.y + s.size <= mainCanvas.height) {
+          const idata = ctx.getImageData(s.x, s.y, s.size, s.size);
+          s.feat = extractFull(idata, s.size, s.size);
+        }
+      });
+      renderSamples();
+      statusEl.textContent = 'Project ' + pid + ' restored (' + samples.length + ' samples, ' + catalogue.length + ' experiments)';
+    }
+    if (img.complete && img.naturalWidth) fillFeatures();
+    else img.addEventListener('load', fillFeatures);
+  } catch (e) {
+    statusEl.textContent = 'Could not load project: ' + e.message;
+  }
+})();
+
 </script>
 </body>
 </html>
