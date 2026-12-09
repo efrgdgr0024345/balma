@@ -2,79 +2,72 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<title>Local Pattern Scanner — Vegetation Experiments</title>
+<title>Vegetation Pattern Experiments</title>
 <style>
   body { font-family: system-ui, sans-serif; margin: 0; padding: 16px; background: #1a1a1a; color: #eee; }
-  h1 { font-size: 1.3rem; margin: 0 0 8px; }
-  .container { display: flex; gap: 20px; flex-wrap: wrap; align-items: flex-start; }
-  .viewer { position: relative; }
+  h1 { font-size: 1.25rem; margin: 0 0 8px; }
+  .container { display: flex; gap: 16px; flex-wrap: wrap; align-items: flex-start; }
   canvas { border: 1px solid #444; cursor: crosshair; max-width: 100%; }
-  .controls { background: #252525; padding: 16px; border-radius: 8px; min-width: 280px; }
-  label { display: block; margin: 10px 0 4px; font-size: 0.9rem; }
-  input[type=range], input[type=password], input[type=text] { width: 100%; box-sizing: border-box; }
-  button { background: #0a7; color: white; border: none; padding: 10px 16px; border-radius: 6px; cursor: pointer; font-size: 0.95rem; margin-top: 8px; width: 100%; }
-  button:hover { background: #0c9; }
-  button:disabled { background: #555; cursor: not-allowed; }
+  .controls { background: #252525; padding: 14px; border-radius: 8px; min-width: 270px; }
+  label { display: block; margin: 8px 0 3px; font-size: 0.85rem; }
+  input, select { width: 100%; box-sizing: border-box; }
+  button { background: #0a7; color: #fff; border: none; padding: 8px 12px; border-radius: 6px; cursor: pointer; margin-top: 6px; width: 100%; font-size: 0.9rem; }
   button.secondary { background: #555; }
   button.danger { background: #833; }
-  .mode-row { display: flex; gap: 8px; margin: 8px 0; }
+  .mode-row { display: flex; gap: 6px; }
   .mode-row button { flex: 1; margin: 0; }
   .mode-row button.active { background: #0a7; }
-  .gallery, .experiments { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 16px; }
-  .sample-card, .exp-card { background: #222; border: 1px solid #444; border-radius: 8px; padding: 10px; position: relative; }
-  .sample-card.positive { border-color: #0a7; }
-  .sample-card.negative { border-color: #c55; }
-  .sample-card canvas, .exp-card canvas { image-rendering: pixelated; display: block; }
-  .sample-meta, .exp-meta { font-size: 0.75rem; color: #aaa; margin-top: 6px; }
-  .remove-btn { position: absolute; top: 4px; right: 4px; background: #c33; color: white; border: none; border-radius: 4px; width: 20px; height: 20px; cursor: pointer; font-size: 12px; }
-  .hint { font-size: 0.8rem; color: #aaa; margin-top: 4px; }
-  .ledger { margin-top: 20px; background: #111; padding: 12px; border-radius: 8px; font-family: monospace; font-size: 0.8rem; max-height: 300px; overflow-y: auto; }
-  .ledger-entry { margin: 6px 0; padding: 4px 0; border-bottom: 1px solid #333; }
-  .ledger-entry.good { color: #0f0; }
-  .ledger-entry.bad { color: #f66; }
-  .status { font-size: 0.85rem; color: #0cf; margin: 8px 0; }
+  .gallery, .experiments { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 12px; }
+  .card { background: #222; border: 1px solid #444; border-radius: 8px; padding: 8px; position: relative; max-width: 280px; }
+  .card.positive { border-color: #0a7; }
+  .card.negative { border-color: #c55; }
+  .card canvas { image-rendering: pixelated; }
+  .meta { font-size: 0.72rem; color: #aaa; margin-top: 4px; }
+  .remove { position: absolute; top: 2px; right: 2px; background: #c33; color: #fff; border: none; width: 18px; height: 18px; border-radius: 3px; cursor: pointer; }
+  .ledger { margin-top: 16px; background: #111; padding: 10px; border-radius: 8px; font-family: monospace; font-size: 0.75rem; max-height: 280px; overflow-y: auto; }
+  .entry { margin: 4px 0; padding-bottom: 4px; border-bottom: 1px solid #333; }
+  .entry.good { color: #6f6; }
+  .entry.bad { color: #f88; }
+  .status { color: #0cf; font-size: 0.85rem; min-height: 1.2em; }
+  .result-img { max-width: 260px; border: 1px solid #555; margin-top: 4px; }
 </style>
 </head>
 <body>
-<h1>Vegetation Pattern Experiments</h1>
-<p>Click to add samples. Mark 3 as the target vegetation (positive) and 3 as clearly different (negative). Then run experiments.</p>
+<h1>Vegetation Experiments</h1>
+<p>Add positive and negative samples. Run rounds — each idea is applied to the image, scored, noted, and saved for review.</p>
 
 <div class="container">
-  <div class="viewer">
-    <canvas id="mainCanvas"></canvas>
-  </div>
+  <canvas id="mainCanvas"></canvas>
   <div class="controls">
-    <label>Load image</label>
+    <label>Image</label>
     <input type="file" id="fileInput" accept="image/*">
-    <div class="hint">ground.png loads automatically if present.</div>
+    <div class="hint" style="font-size:0.75rem;color:#aaa">ground.png auto-loads if present</div>
 
-    <label>Window size: <span id="sizeVal">16</span></label>
+    <label>Window: <span id="sizeVal">16</span>px</label>
     <input type="range" id="winSize" min="8" max="24" value="16" step="2">
 
     <div class="mode-row">
       <button id="modePos" class="active">+ Positive</button>
       <button id="modeNeg" class="secondary">− Negative</button>
     </div>
-    <div class="hint" id="countHint">Positives: 0 / 3 &nbsp; Negatives: 0 / 3</div>
+    <div id="countHint" style="font-size:0.8rem;margin:4px 0">Pos: 0 &nbsp; Neg: 0</div>
 
-    <label>API Key (optional, stored locally)</label>
+    <label>API Key</label>
     <input type="password" id="apiKey" placeholder="sk-...">
 
-    <button id="runExp">Run Experiment Round</button>
-    <button id="clearGallery" class="danger">Clear Samples</button>
-    <button id="clearLedger" class="secondary">Clear Ledger</button>
-
+    <button id="runExp">Run Experiment</button>
+    <button id="download" class="secondary">Download Catalogue</button>
+    <button id="clearSamples" class="danger">Clear Samples</button>
+    <button id="clearAll" class="secondary">Clear Experiments</button>
     <div class="status" id="status"></div>
   </div>
 </div>
 
 <h3>Samples</h3>
 <div class="gallery" id="gallery"></div>
-
-<h3>Experiments</h3>
+<h3>Experiments (applied to image)</h3>
 <div class="experiments" id="experiments"></div>
-
-<h3>Ledger</h3>
+<h3>Ledger / Catalogue</h3>
 <div class="ledger" id="ledger"></div>
 
 <script>
@@ -86,235 +79,267 @@ const ledgerEl = document.getElementById('ledger');
 const statusEl = document.getElementById('status');
 
 let img = new Image();
-let samples = [];
-let sampleId = 0;
-let mode = 'positive';
-let ledger = [];
-let experiments = [];
+let samples = [], sampleId = 0, mode = 'positive';
+let catalogue = [];
 
-const apiKeyInput = document.getElementById('apiKey');
-apiKeyInput.value = localStorage.getItem('vegclass_apikey') || '';
-apiKeyInput.addEventListener('change', () => localStorage.setItem('vegclass_apikey', apiKeyInput.value));
+const keyEl = document.getElementById('apiKey');
+keyEl.value = localStorage.getItem('veg_key') || '';
+keyEl.onchange = () => localStorage.setItem('veg_key', keyEl.value);
 
 img.onload = () => {
-  const maxW = 860;
   let w = img.width, h = img.height;
-  if (w > maxW) { h = Math.round(h * maxW / w); w = maxW; }
+  if (w > 820) { h = Math.round(h * 820 / w); w = 820; }
   mainCanvas.width = w; mainCanvas.height = h;
   ctx.drawImage(img, 0, 0, w, h);
 };
-(function(){ const d = new Image(); d.onload = () => img.src = d.src; d.src = 'ground.png'; })();
+new Image().src = 'ground.png'; // attempt auto
+(function(){ const d=new Image(); d.onload=()=>img.src=d.src; d.src='ground.png'; })();
 
-document.getElementById('fileInput').addEventListener('change', e => {
-  if (e.target.files[0]) {
-    const r = new FileReader();
-    r.onload = ev => img.src = ev.target.result;
-    r.readAsDataURL(e.target.files[0]);
-  }
-});
-
-document.getElementById('modePos').onclick = () => { mode = 'positive'; document.getElementById('modePos').className = 'active'; document.getElementById('modeNeg').className = 'secondary'; };
-document.getElementById('modeNeg').onclick = () => { mode = 'negative'; document.getElementById('modeNeg').className = 'active'; document.getElementById('modePos').className = 'secondary'; };
+document.getElementById('fileInput').onchange = e => {
+  if (!e.target.files[0]) return;
+  const r = new FileReader();
+  r.onload = ev => img.src = ev.target.result;
+  r.readAsDataURL(e.target.files[0]);
+};
 document.getElementById('winSize').oninput = e => document.getElementById('sizeVal').textContent = e.target.value;
+document.getElementById('modePos').onclick = () => { mode='positive'; document.getElementById('modePos').className='active'; document.getElementById('modeNeg').className='secondary'; };
+document.getElementById('modeNeg').onclick = () => { mode='negative'; document.getElementById('modeNeg').className='active'; document.getElementById('modePos').className='secondary'; };
 
-function getSize() { return +document.getElementById('winSize').value; }
+function getSize(){ return +document.getElementById('winSize').value; }
 
-function extract(imageData, w, h) {
-  const gray = new Float32Array(w * h);
+function extractFull(imageData, w, h) {
   const d = imageData.data;
-  for (let i = 0; i < d.length; i += 4) gray[i/4] = 0.299*d[i] + 0.587*d[i+1] + 0.114*d[i+2];
-  let sum = 0; for (let v of gray) sum += v;
-  const mean = sum / gray.length;
-  const binary = [];
-  for (let y = 0; y < h; y++) {
-    const row = [];
-    for (let x = 0; x < w; x++) row.push(gray[y*w+x] > mean ? 1 : 0);
+  const gray = new Float32Array(w*h);
+  const r = new Float32Array(w*h), g = new Float32Array(w*h), b = new Float32Array(w*h);
+  for (let i=0;i<d.length;i+=4) {
+    const idx=i/4;
+    r[idx]=d[i]; g[idx]=d[i+1]; b[idx]=d[i+2];
+    gray[idx]=0.299*d[i]+0.587*d[i+1]+0.114*d[i+2];
+  }
+  let sum=0; for (let v of gray) sum+=v;
+  const mean = sum/(w*h);
+  const binary=[];
+  for (let y=0;y<h;y++){
+    const row=[];
+    for (let x=0;x<w;x++) row.push(gray[y*w+x]>mean?1:0);
     binary.push(row);
   }
-  const rowScores = binary.map(r => { const o = r.reduce((a,b)=>a+b,0); return o - (w - o); });
-  const colScores = [];
-  for (let x = 0; x < w; x++) {
-    let o = 0; for (let y = 0; y < h; y++) o += binary[y][x];
-    colScores.push(o - (h - o));
-  }
-  let edge = 0, ec = 0;
-  for (let y = 1; y < h-1; y++) for (let x = 1; x < w-1; x++) {
-    const i = y*w+x;
-    edge += Math.hypot(gray[i+1]-gray[i-1], gray[i+w]-gray[i-w]); ec++;
-  }
-  return { mean: mean/255, binary, rowScores, colScores, edge: Math.min((ec?edge/ec:0)/40, 1), gray };
+  const rowScores = binary.map(row=>{const o=row.reduce((a,b)=>a+b,0); return o-(w-o);});
+  const colScores=[];
+  for (let x=0;x<w;x++){ let o=0; for(let y=0;y<h;y++) o+=binary[y][x]; colScores.push(o-(h-o)); }
+  return { gray, r, g, b, mean: mean/255, binary, rowScores, colScores, w, h };
 }
 
-function drawCard(s) {
-  const size = s.size, cell = 16, mL = 32, mT = 24;
-  const cvs = document.createElement('canvas');
-  cvs.width = mL + size*cell + 4; cvs.height = mT + size*cell + 4;
-  const c = cvs.getContext('2d');
-  c.fillStyle = '#111'; c.fillRect(0,0,cvs.width,cvs.height);
-  c.font = '10px monospace'; c.textAlign = 'center'; c.textBaseline = 'middle';
-  s.features.colScores.forEach((sc,x) => {
-    c.fillStyle = sc>0?'#0f0':sc<0?'#f66':'#aaa';
-    c.fillText(sc>0?'+'+sc:sc, mL + x*cell + cell/2, 12);
+function drawSample(s) {
+  const size=s.size, cell=14, mL=28, mT=20;
+  const cvs=document.createElement('canvas');
+  cvs.width=mL+size*cell; cvs.height=mT+size*cell;
+  const c=cvs.getContext('2d');
+  c.fillStyle='#111'; c.fillRect(0,0,cvs.width,cvs.height);
+  c.font='9px monospace'; c.textAlign='center'; c.textBaseline='middle';
+  s.feat.colScores.forEach((sc,x)=>{
+    c.fillStyle=sc>0?'#0f0':'#f66';
+    c.fillText(sc>0?'+'+sc:sc, mL+x*cell+cell/2, 10);
   });
-  for (let y = 0; y < size; y++) {
-    const rs = s.features.rowScores[y];
-    c.fillStyle = rs>0?'#0f0':rs<0?'#f66':'#aaa';
-    c.textAlign = 'right';
-    c.fillText(rs>0?'+'+rs:rs, mL-4, mT + y*cell + cell/2);
-    for (let x = 0; x < size; x++) {
-      const px = mL + x*cell, py = mT + y*cell;
-      const g = s.features.gray[y*size+x];
-      c.fillStyle = `rgb(${g|0},${g|0},${g|0})`;
-      c.fillRect(px, py, cell-1, cell-1);
-      c.fillStyle = s.features.binary[y][x] ? 'rgba(0,255,0,.8)' : 'rgba(255,60,60,.8)';
-      c.font = 'bold 12px monospace'; c.textAlign = 'center';
-      c.fillText(s.features.binary[y][x], px+cell/2, py+cell/2);
+  for(let y=0;y<size;y++){
+    const rs=s.feat.rowScores[y];
+    c.fillStyle=rs>0?'#0f0':'#f66'; c.textAlign='right';
+    c.fillText(rs>0?'+'+rs:rs, mL-3, mT+y*cell+cell/2);
+    for(let x=0;x<size;x++){
+      const px=mL+x*cell, py=mT+y*cell;
+      const gv=s.feat.gray[y*size+x]|0;
+      c.fillStyle=`rgb(${gv},${gv},${gv})`;
+      c.fillRect(px,py,cell-1,cell-1);
+      c.fillStyle=s.feat.binary[y][x]?'rgba(0,255,0,.75)':'rgba(255,50,50,.75)';
+      c.font='bold 11px monospace'; c.textAlign='center';
+      c.fillText(s.feat.binary[y][x], px+cell/2, py+cell/2);
     }
   }
-  const card = document.createElement('div');
-  card.className = 'sample-card ' + s.type;
-  const rm = document.createElement('button');
-  rm.className = 'remove-btn'; rm.textContent = '×';
-  rm.onclick = () => { samples = samples.filter(x => x.id !== s.id); render(); };
-  card.appendChild(rm);
-  card.appendChild(cvs);
-  const meta = document.createElement('div');
-  meta.className = 'sample-meta';
-  meta.textContent = s.type + ' · ' + size + 'px';
-  card.appendChild(meta);
+  const card=document.createElement('div');
+  card.className='card '+s.type;
+  const rm=document.createElement('button'); rm.className='remove'; rm.textContent='×';
+  rm.onclick=()=>{ samples=samples.filter(x=>x.id!==s.id); renderSamples(); };
+  card.appendChild(rm); card.appendChild(cvs);
+  const m=document.createElement('div'); m.className='meta'; m.textContent=s.type;
+  card.appendChild(m);
   galleryEl.appendChild(card);
 }
 
-function render() {
-  galleryEl.innerHTML = '';
-  samples.forEach(drawCard);
-  const p = samples.filter(s=>s.type==='positive').length;
-  const n = samples.filter(s=>s.type==='negative').length;
-  document.getElementById('countHint').textContent = `Positives: ${p} / 3    Negatives: ${n} / 3`;
-  redrawMain();
+function renderSamples(){
+  galleryEl.innerHTML='';
+  samples.forEach(drawSample);
+  const p=samples.filter(s=>s.type==='positive').length;
+  const n=samples.filter(s=>s.type==='negative').length;
+  document.getElementById('countHint').textContent=`Pos: ${p}   Neg: ${n}`;
+  if(img.complete){ ctx.drawImage(img,0,0,mainCanvas.width,mainCanvas.height);
+    samples.forEach(s=>{ ctx.strokeStyle=s.type==='positive'?'#0f0':'#f44'; ctx.lineWidth=2; ctx.strokeRect(s.x,s.y,s.size,s.size); });
+  }
 }
 
-function redrawMain() {
-  if (!img.complete) return;
-  ctx.drawImage(img, 0, 0, mainCanvas.width, mainCanvas.height);
-  samples.forEach(s => {
-    ctx.strokeStyle = s.type==='positive' ? '#0f0' : '#f44';
-    ctx.lineWidth = 2;
-    ctx.strokeRect(s.x, s.y, s.size, s.size);
-  });
+function cpos(e){
+  const r=mainCanvas.getBoundingClientRect();
+  return {x:(e.clientX-r.left)*(mainCanvas.width/r.width), y:(e.clientY-r.top)*(mainCanvas.height/r.height)};
 }
+mainCanvas.onclick = e => {
+  if(!img.complete) return;
+  const size=getSize();
+  const p=cpos(e);
+  let x=Math.max(0,Math.min(mainCanvas.width-size, Math.round(p.x-size/2)));
+  let y=Math.max(0,Math.min(mainCanvas.height-size, Math.round(p.y-size/2)));
+  const idata=ctx.getImageData(x,y,size,size);
+  samples.push({id:++sampleId, type:mode, x,y,size, feat:extractFull(idata,size,size)});
+  renderSamples();
+};
+mainCanvas.onmousemove = e => {
+  if(!img.complete) return;
+  const size=getSize();
+  const p=cpos(e);
+  let x=Math.max(0,Math.min(mainCanvas.width-size,Math.round(p.x-size/2)));
+  let y=Math.max(0,Math.min(mainCanvas.height-size,Math.round(p.y-size/2)));
+  renderSamples();
+  ctx.strokeStyle='rgba(0,255,255,.35)'; ctx.strokeRect(x,y,size,size);
+};
 
-function canvasPos(e) {
-  const r = mainCanvas.getBoundingClientRect();
-  return { x: (e.clientX-r.left)*(mainCanvas.width/r.width), y: (e.clientY-r.top)*(mainCanvas.height/r.height) };
-}
+document.getElementById('clearSamples').onclick=()=>{ samples=[]; renderSamples(); };
+document.getElementById('clearAll').onclick=()=>{ catalogue=[]; expEl.innerHTML=''; ledgerEl.innerHTML=''; };
 
-mainCanvas.addEventListener('click', e => {
-  if (!img.complete) return;
-  const size = getSize();
-  const pos = canvasPos(e);
-  let x = Math.max(0, Math.min(mainCanvas.width-size, Math.round(pos.x - size/2)));
-  let y = Math.max(0, Math.min(mainCanvas.height-size, Math.round(pos.y - size/2)));
-  const idata = ctx.getImageData(x, y, size, size);
-  samples.push({ id: ++sampleId, type: mode, x, y, size, features: extract(idata, size, size) });
-  render();
-});
-
-mainCanvas.addEventListener('mousemove', e => {
-  if (!img.complete) return;
-  const size = getSize();
-  const pos = canvasPos(e);
-  let x = Math.max(0, Math.min(mainCanvas.width-size, Math.round(pos.x-size/2)));
-  let y = Math.max(0, Math.min(mainCanvas.height-size, Math.round(pos.y-size/2)));
-  redrawMain();
-  ctx.strokeStyle = 'rgba(0,255,255,.4)';
-  ctx.strokeRect(x, y, size, size);
-});
-
-document.getElementById('clearGallery').onclick = () => { samples = []; render(); };
-document.getElementById('clearLedger').onclick = () => { ledger = []; experiments = []; ledgerEl.innerHTML = ''; expEl.innerHTML = ''; };
-
-function summarize(s) {
+function sampleSummary(s){
   return {
-    type: s.type,
-    mean: +s.features.mean.toFixed(3),
-    edge: +s.features.edge.toFixed(3),
-    rowScores: s.features.rowScores,
-    colScores: s.features.colScores,
-    binaryFrac: +(s.features.binary.flat().reduce((a,b)=>a+b,0) / (s.size*s.size)).toFixed(3)
+    type:s.type,
+    mean:+s.feat.mean.toFixed(3),
+    rowScores:s.feat.rowScores,
+    colScores:s.feat.colScores,
+    binary:s.feat.binary,
+    // small color stats
+    rMean:+(s.feat.r.reduce((a,b)=>a+b,0)/s.feat.r.length/255).toFixed(3),
+    gMean:+(s.feat.g.reduce((a,b)=>a+b,0)/s.feat.g.length/255).toFixed(3),
+    bMean:+(s.feat.b.reduce((a,b)=>a+b,0)/s.feat.b.length/255).toFixed(3)
   };
 }
 
-function separationScore(formulaFn) {
-  const pos = samples.filter(s=>s.type==='positive').map(s => formulaFn(s.features));
-  const neg = samples.filter(s=>s.type==='negative').map(s => formulaFn(s.features));
-  if (!pos.length || !neg.length) return -999;
-  const minP = Math.min(...pos), maxN = Math.max(...neg);
-  return +(minP - maxN).toFixed(3);
-}
-
-async function callModel(prompt) {
-  const key = apiKeyInput.value.trim();
-  if (!key) throw new Error('No API key');
-  const res = await fetch('https://api.openai.com/v1/chat/completions', {
-    method: 'POST',
-    headers: { 'Authorization': 'Bearer ' + key, 'Content-Type': 'application/json' },
-    body: JSON.stringify({
-      model: 'gpt-4o-mini',
-      messages: [
-        { role: 'system', content: 'You invent simple scoring formulas over vegetation patch features. Return ONLY valid JSON: {"name":"...","formula":"expression using mean, edge, rowVar, colVar, binaryFrac, rowScores, colScores","notes":"..."}' },
-        { role: 'user', content: prompt }
-      ],
-      temperature: 0.8
+async function askModel(prompt){
+  const key=keyEl.value.trim();
+  if(!key) throw new Error('Add API key');
+  const res=await fetch('https://api.openai.com/v1/chat/completions',{
+    method:'POST',
+    headers:{'Authorization':'Bearer '+key,'Content-Type':'application/json'},
+    body:JSON.stringify({
+      model:'gpt-4o-mini',
+      temperature:0.9,
+      messages:[
+        {role:'system', content:`You are freely inventing ways to score local image windows so that positive vegetation samples score higher than negative ones.
+You may use any combination of: grayscale values, individual R/G/B bands, the binary 0/1 grid, rowScores, colScores, or new derived numbers.
+You may propose an extra "outer band" of numbers (e.g. differences between row scores, ratios, local contrast measures, color ratios, etc.).
+Do not limit yourself to standard texture formulas. Trial-and-error creativity is encouraged.
+Return ONLY JSON: {"name":"short","approach":"plain description of the idea","formula":"JS expression using f.mean, f.edge, f.binary, f.rowScores, f.colScores, f.r, f.g, f.b, f.gray","notes":"why it might work and what to try next"}`},
+        {role:'user', content:prompt}
+      ]
     })
   });
-  if (!res.ok) throw new Error('API ' + res.status);
-  const data = await res.json();
-  const text = data.choices[0].message.content.trim();
-  const json = JSON.parse(text.replace(/```json|```/g,''));
-  return json;
+  if(!res.ok) throw new Error('API '+res.status);
+  const data=await res.json();
+  let t=data.choices[0].message.content.trim().replace(/```json|```/g,'');
+  return JSON.parse(t);
 }
 
-function compileFormula(expr) {
-  // Very small safe evaluator for the features we expose
+function makeFn(expr){
   return new Function('f', `
-    const mean = f.mean, edge = f.edge;
-    const binaryFrac = f.binary.flat().reduce((a,b)=>a+b,0) / f.binary.length / f.binary[0].length;
-    const rowVar = (() => { const m = f.rowScores.reduce((a,b)=>a+b,0)/f.rowScores.length; return f.rowScores.reduce((a,b)=>a+(b-m)**2,0)/f.rowScores.length; })();
-    const colVar = (() => { const m = f.colScores.reduce((a,b)=>a+b,0)/f.colScores.length; return f.colScores.reduce((a,b)=>a+(b-m)**2,0)/f.colScores.length; })();
-    const rowScores = f.rowScores, colScores = f.colScores;
-    try { return (${expr}); } catch(e) { return 0; }
+    const mean=f.mean;
+    const binary=f.binary, rowScores=f.rowScores, colScores=f.colScores;
+    const gray=f.gray, r=f.r, g=f.g, b=f.b;
+    const binaryFrac = binary.flat().reduce((a,b)=>a+b,0)/(binary.length*binary[0].length);
+    const rowVar = (()=>{const m=rowScores.reduce((a,b)=>a+b,0)/rowScores.length; return rowScores.reduce((a,b)=>a+(b-m)**2,0)/rowScores.length;})();
+    const colVar = (()=>{const m=colScores.reduce((a,b)=>a+b,0)/colScores.length; return colScores.reduce((a,b)=>a+(b-m)**2,0)/colScores.length;})();
+    const rMean=r.reduce((a,b)=>a+b,0)/r.length/255;
+    const gMean=g.reduce((a,b)=>a+b,0)/g.length/255;
+    const bMean=b.reduce((a,b)=>a+b,0)/b.length/255;
+    try { return (${expr}); } catch(e){ return 0; }
   `);
 }
 
-document.getElementById('runExp').onclick = async () => {
-  const pos = samples.filter(s=>s.type==='positive');
-  const neg = samples.filter(s=>s.type==='negative');
-  if (pos.length < 1 || neg.length < 1) { statusEl.textContent = 'Need at least 1 positive and 1 negative.'; return; }
-  statusEl.textContent = 'Asking model...';
-  const tried = ledger.map(l => l.name + ': ' + l.formula).join('\n');
-  const prompt = `Positive patches (same vegetation):\n${JSON.stringify(pos.map(summarize), null, 2)}\n\nNegative patches (different):\n${JSON.stringify(neg.map(summarize), null, 2)}\n\nAlready tried:\n${tried || '(none)'}\n\nInvent a new simple formula that scores positives higher than negatives. You may use mean, edge, binaryFrac, rowVar, colVar, or simple aggregates of rowScores/colScores. Return only JSON.`;
-  try {
-    const idea = await callModel(prompt);
-    const fn = compileFormula(idea.formula);
-    const score = separationScore(fn);
-    const entry = { name: idea.name || 'idea', formula: idea.formula, notes: idea.notes || '', score, time: new Date().toLocaleTimeString() };
-    ledger.push(entry);
-    experiments.push(entry);
-    // Visual card
-    const card = document.createElement('div');
-    card.className = 'exp-card';
-    card.innerHTML = `<strong>${entry.name}</strong><br><code style="font-size:0.75rem">${entry.formula}</code><div class="exp-meta">separation: ${score} ${score>0?'✓':'✗'}<br>${entry.notes}</div>`;
-    expEl.prepend(card);
-    // Ledger
-    const div = document.createElement('div');
-    div.className = 'ledger-entry ' + (score > 0 ? 'good' : 'bad');
-    div.textContent = `[${entry.time}] ${entry.name} → ${score} | ${entry.formula}`;
-    ledgerEl.prepend(div);
-    statusEl.textContent = `Tried "${entry.name}" — separation ${score}`;
-  } catch (err) {
-    statusEl.textContent = 'Error: ' + err.message;
+function scoreIdea(fn){
+  const ps=samples.filter(s=>s.type==='positive').map(s=>fn(s.feat));
+  const ns=samples.filter(s=>s.type==='negative').map(s=>fn(s.feat));
+  if(!ps.length||!ns.length) return -999;
+  return +(Math.min(...ps) - Math.max(...ns)).toFixed(3);
+}
+
+function applyToImage(fn, name){
+  // Produce a small heatmap canvas of the idea applied across the image
+  const size=getSize();
+  const step=Math.max(4, Math.floor(size/3));
+  const w=mainCanvas.width, h=mainCanvas.height;
+  const heat=document.createElement('canvas');
+  heat.width=w; heat.height=h;
+  const hc=heat.getContext('2d');
+  hc.drawImage(mainCanvas,0,0);
+  const overlay=hc.getImageData(0,0,w,h);
+  for(let y=0;y<=h-size;y+=step){
+    for(let x=0;x<=w-size;x+=step){
+      const id=ctx.getImageData(x,y,size,size);
+      const feat=extractFull(id,size,size);
+      const sc=fn(feat);
+      const v=Math.max(0, Math.min(1, (sc+1)/2 )); // rough normalize
+      for(let dy=0;dy<step && y+dy<h;dy++) for(let dx=0;dx<step && x+dx<w;dx++){
+        const i=((y+dy)*w+(x+dx))*4;
+        overlay.data[i]=Math.round(255*(1-v));
+        overlay.data[i+1]=Math.round(255*v);
+        overlay.data[i+2]=40;
+        overlay.data[i+3]=180;
+      }
+    }
   }
+  hc.putImageData(overlay,0,0);
+  return heat.toDataURL('image/jpeg',0.6);
+}
+
+document.getElementById('runExp').onclick = async () => {
+  const pos=samples.filter(s=>s.type==='positive');
+  const neg=samples.filter(s=>s.type==='negative');
+  if(pos.length<1 || neg.length<1){ statusEl.textContent='Need positives and negatives.'; return; }
+  statusEl.textContent='Thinking...';
+  const tried=catalogue.map(c=>c.name+': '+c.approach).join('\n');
+  const prompt=`Positives:\n${JSON.stringify(pos.map(sampleSummary))}\n\nNegatives:\n${JSON.stringify(neg.map(sampleSummary))}\n\nAlready tried:\n${tried||'(none)'}\n\nInvent a fresh approach. You can use grayscale, R/G/B separately, the 0/1 grid, row/column scores, or invent extra outer-band numbers (differences, ratios, contrasts). Return only the JSON.`;
+  try{
+    const idea=await askModel(prompt);
+    const fn=makeFn(idea.formula||'0');
+    const sep=scoreIdea(fn);
+    const imgData=applyToImage(fn, idea.name);
+    const entry={
+      time:new Date().toISOString(),
+      name:idea.name||'untitled',
+      approach:idea.approach||'',
+      formula:idea.formula||'',
+      notes:idea.notes||'',
+      separation:sep,
+      resultImage:imgData
+    };
+    catalogue.push(entry);
+    // visual card
+    const card=document.createElement('div');
+    card.className='card';
+    card.innerHTML=`<strong>${entry.name}</strong> <span style="color:${sep>0?'#0f0':'#f66'}">${sep}</span><br>
+      <div class="meta">${entry.approach}</div>
+      <img class="result-img" src="${imgData}">
+      <div class="meta">${entry.notes}</div>`;
+    expEl.prepend(card);
+    // ledger
+    const d=document.createElement('div');
+    d.className='entry '+(sep>0?'good':'bad');
+    d.textContent=`[${new Date().toLocaleTimeString()}] ${entry.name} (${sep}) — ${entry.approach}`;
+    ledgerEl.prepend(d);
+    statusEl.textContent=`Done: ${entry.name} separation ${sep}`;
+  }catch(err){
+    statusEl.textContent='Error: '+err.message;
+  }
+};
+
+document.getElementById('download').onclick=()=>{
+  const blob=new Blob([JSON.stringify(catalogue,null,2)],{type:'application/json'});
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(blob);
+  a.download='vegclass-catalogue-'+Date.now()+'.json';
+  a.click();
 };
 </script>
 </body>
