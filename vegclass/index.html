@@ -55,6 +55,9 @@
     <label>API Key</label>
     <input type="password" id="apiKey" placeholder="sk-...">
 
+    <label>Talk to the model (targeted guidance)</label>
+    <textarea id="userGuidance" rows="4" style="width:100%;box-sizing:border-box;font-size:0.85rem;" placeholder="e.g. Focus on texture roughness vs smooth surfaces. Try green-dominance ratios. Penalize strong linear features like roads. Run 3 variants."></textarea>
+
     <button id="runExp">Run Experiment</button>
     <button id="saveProj">Save Project</button>
     <button id="download" class="secondary">Download Catalogue</button>
@@ -299,43 +302,47 @@ document.getElementById('runExp').onclick = async () => {
   const pos=samples.filter(s=>s.type==='positive');
   const neg=samples.filter(s=>s.type==='negative');
   if(pos.length<1 || neg.length<1){ statusEl.textContent='Need positives and negatives.'; return; }
-  statusEl.textContent='Thinking...';
-  const tried=catalogue.map(c=>c.name+': '+c.approach).join('\n');
-  const prompt=`Positives:\n${JSON.stringify(pos.map(sampleSummary))}\n\nNegatives:\n${JSON.stringify(neg.map(sampleSummary))}\n\nAlready tried:\n${tried||'(none)'}\n\nInvent a fresh approach. You can use grayscale, R/G/B separately, the 0/1 grid, row/column scores, or invent extra outer-band numbers (differences, ratios, contrasts). Return only the JSON.`;
-  try{
-    const idea=await askModel(prompt);
-    const fn=makeFn(idea.formula||'0');
-    const sep=scoreIdea(fn);
-    const imgData=applyToImage(fn, idea.name);
-    const entry={
-      time:new Date().toISOString(),
-      name:idea.name||'untitled',
-      approach:idea.approach||'',
-      formula:idea.formula||'',
-      notes:idea.notes||'',
-      separation:sep,
-      resultImage:imgData
-    };
-    catalogue.push(entry);
-    // visual card
-    const card=document.createElement('div');
-    card.className='card';
-    card.innerHTML=`<strong>${entry.name}</strong> <span style="color:${sep>0?'#0f0':'#f66'}">${sep}</span><br>
-      <div class="meta">${entry.approach}</div>
-      <img class="result-img" src="${imgData}">
-      <div class="meta">${entry.notes}</div>`;
-    expEl.prepend(card);
-    // ledger
-    const d=document.createElement('div');
-    d.className='entry '+(sep>0?'good':'bad');
-    d.textContent=`[${new Date().toLocaleTimeString()}] ${entry.name} (${sep}) — ${entry.approach}`;
-    ledgerEl.prepend(d);
-    statusEl.textContent=`Done: ${entry.name} separation ${sep}`;
-  }catch(err){
-    statusEl.textContent='Error: '+err.message;
+  const guidance = (document.getElementById('userGuidance').value || '').trim();
+  const m = guidance.match(/\b(\d+)\s*variants?\b/i);
+  const rounds = m ? Math.min(5, Math.max(1, parseInt(m[1],10))) : 1;
+  statusEl.textContent = 'Running ' + rounds + ' variant(s)...';
+  for (let r = 0; r < rounds; r++) {
+    const tried = catalogue.map(c=>c.name+': '+c.approach).join('\n');
+    const prompt = `Positives:\n${JSON.stringify(pos.map(sampleSummary))}\n\nNegatives:\n${JSON.stringify(neg.map(sampleSummary))}\n\nAlready tried:\n${tried||'(none)'}\n\nUser guidance (follow this closely):\n${guidance || '(none)'}\n\nThis is variant ${r+1} of ${rounds}. Stay inside the guidance but try a distinct idea from previous ones. Return only the JSON.`;
+    try {
+      const idea = await askModel(prompt);
+      const fn = makeFn(idea.formula||'0');
+      const sep = scoreIdea(fn);
+      const imgData = applyToImage(fn, idea.name);
+      const entry = {
+        time: new Date().toISOString(),
+        name: idea.name||'untitled',
+        approach: idea.approach||'',
+        formula: idea.formula||'',
+        notes: idea.notes||'',
+        separation: sep,
+        resultImage: imgData
+      };
+      catalogue.push(entry);
+      const card = document.createElement('div');
+      card.className = 'card';
+      card.innerHTML = `<strong>${entry.name}</strong> <span style="color:${sep>0?'#0f0':'#f66'}">${sep}</span><br>
+        <div class="meta">${entry.approach}</div>
+        <img class="result-img" src="${imgData}">
+        <div class="meta">${entry.notes}</div>`;
+      expEl.prepend(card);
+      const d = document.createElement('div');
+      d.className = 'entry '+(sep>0?'good':'bad');
+      d.textContent = `[${new Date().toLocaleTimeString()}] ${entry.name} (${sep}) — ${entry.approach}`;
+      ledgerEl.prepend(d);
+      statusEl.textContent = `Variant ${r+1}/${rounds}: ${entry.name} (${sep})`;
+    } catch(err) {
+      statusEl.textContent = 'Error on variant '+(r+1)+': '+err.message;
+      break;
+    }
   }
+  statusEl.textContent = 'Finished ' + rounds + ' variant(s).';
 };
-
 
 document.getElementById('saveProj').onclick = async () => {
   const payload = {
