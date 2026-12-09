@@ -262,7 +262,7 @@ const groups = {
   cadastre: L.featureGroup().addTo(map),
   contours: L.layerGroup(),  // Don't add to map initially - loads on audit
   veg: L.layerGroup().addTo(map),
-  vegGroups: L.layerGroup().addTo(map),
+  vegGroups: L.layerGroup(),
   mask: L.featureGroup().addTo(map),
   lot: L.featureGroup().addTo(map),
   roads: L.featureGroup().addTo(map),
@@ -1204,8 +1204,7 @@ function updateSpectralExclusionsAndRedraw() {
 
   const exList = computeExcludePolygonList();
   vegLayer.options.excludePolygons = exList.length ? exList : null;
-  if (vegGroupLayer) vegGroupLayer.options.excludePolygons = vegLayer.options.excludePolygons;
-  
+
   // Force a complete redraw by removing all tiles first
   if (vegLayer._tiles) {
     for (const key in vegLayer._tiles) {
@@ -1307,6 +1306,9 @@ document.querySelectorAll('.chk-box').forEach(chk => {
     if (groups[lid]) {
       if (e.target.checked) map.addLayer(groups[lid]);
       else map.removeLayer(groups[lid]);
+    }
+    if (lid === 'vegGroups' && e.target.checked && typeof scheduleVegetationGroups === 'function') {
+      scheduleVegetationGroups();
     }
     const state = {};
     document.querySelectorAll('.chk-box[data-layer]').forEach((box) => {
@@ -1674,6 +1676,7 @@ function scheduleVegetationGroups() {
 const VEG_GROUP_FILLS = ['#d6e26a', '#1d6b3c', '#3dce7a', '#e0b84a', '#7d8f3a', '#2f6f8f', '#c47b3a', '#6aa84f'];
 
 async function rebuildVegetationGroups() {
+  try {
   if (!groups?.vegGroups || !global150m?.geometry || typeof map === 'undefined') return;
   const run = ++vegGroupRun;
   const bounds = L.geoJSON(global150m).getBounds().pad(0.02);
@@ -1897,6 +1900,10 @@ async function rebuildVegetationGroups() {
   log(`🌿 Vegetation groups: ${features.length} pattern patches inside 150 m (smallest kept ${Math.round(getSmallestGroupM2())} m²).`);
   const status = document.getElementById('h-vegGroups');
   if (status) status.classList.toggle('ok', features.length > 0);
+  } catch (err) {
+    console.error(err);
+    log('⚠️ Vegetation groups failed. The red mask was not changed.');
+  }
 }
 
 document.getElementById('vegGroupMin')?.addEventListener('input', () => {
