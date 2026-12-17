@@ -774,8 +774,9 @@ function addAssessmentRingLabel(bufferFeature, text) {
 }
 
 function drawBalRadiusRings(lotFeature) {
-  const ring100 = turf.buffer(lotFeature, 100, { units: 'meters' });
-  const ring150 = turf.buffer(lotFeature, 150, { units: 'meters' });
+  const source = cloneGeo(lotFeature);
+  const ring100 = turf.buffer(cloneGeo(source), 100, { units: 'meters' });
+  const ring150 = turf.buffer(cloneGeo(source), 150, { units: 'meters' });
   global150m = ring150;
   if (ring100) {
     L.geoJSON(ring100, {
@@ -1235,7 +1236,7 @@ function startAuditAt(lat, lng) {
         }).addTo(groups.lot);
 
         const ring150 = drawBalRadiusRings(data);
-        L.geoJSON(turf.mask(global150m), { 
+        L.geoJSON(turf.mask(cloneGeo(global150m)), { 
           style:{ fillColor:'#000', fillOpacity:0.35, weight:0, interactive:false } 
         }).addTo(groups.mask);
 
@@ -1861,11 +1862,42 @@ function plotsTouch(a, b) {
   }
 }
 
+function limitBrushToAllowedGround(brush) {
+  const inside = clipVegetationTo150mBoundary(turf.featureCollection([brush]));
+  const insideParts = explodeToFeatures(inside).filter((f) => f?.geometry);
+  if (!insideParts.length) return { feature: null, reason: 'outside' };
+
+  const offRoad = cutRoadsOutOfVegetation(turf.featureCollection(insideParts));
+  const parts = explodeToFeatures(offRoad).filter((f) => {
+    try { return turf.area(f) >= 12; } catch { return false; }
+  });
+  if (!parts.length) return { feature: null, reason: 'road' };
+
+  let feature = parts[0];
+  for (let i = 1; i < parts.length; i++) {
+    try {
+      const united = turf.union(cloneGeo(feature), cloneGeo(parts[i]));
+      if (united?.geometry) feature = united;
+    } catch {}
+  }
+  return { feature, reason: '' };
+}
+
 function applyBrushToGreenPlots(stroke) {
-  const brush = strokeToBufferedPolygonFeature(stroke);
+  let brush = strokeToBufferedPolygonFeature(stroke);
   if (!brush?.geometry) {
     log('⚠️ That stroke could not be turned into a plot.');
     return;
+  }
+  if (stroke.mode !== 'erase') {
+    const limited = limitBrushToAllowedGround(brush);
+    if (!limited.feature) {
+      log(limited.reason === 'road'
+        ? '🌿 Nothing added. That stroke sits on a road.'
+        : '🌿 Nothing added. That stroke is outside the 150 m circle.');
+      return;
+    }
+    brush = limited.feature;
   }
   const before = explodeToFeatures(lastVegGeo);
   greenPlotUndo.push(JSON.stringify(cloneVegCollection(lastVegGeo)));
@@ -1905,6 +1937,13 @@ function applyBrushToGreenPlots(stroke) {
     }
     next = rest.concat(explodeToFeatures(merged));
   }
+
+  const ruled = applyVegPlacementRules({ type: 'FeatureCollection', features: next });
+  next = explodeToFeatures(ruled).filter((f) => {
+    const t = f?.geometry?.type;
+    if (t !== 'Polygon' && t !== 'MultiPolygon') return false;
+    try { return turf.area(f) >= 12; } catch { return false; }
+  });
 
   publishGreenPlots({ type: 'FeatureCollection', features: next });
   const afterCount = next.length;
@@ -1973,6 +2012,29 @@ function applyManualVegEditsToGeo(geoFC) {
 }
 
 
+function clipOneFeatureToBoundary(feature, boundary) {
+  const tryIntersect = (subject) => {
+    const inter = turf.intersect(cloneGeo(boundary), cloneGeo(subject));
+    if (!inter?.geometry) return [];
+    return explodeToFeatures(inter).filter((part) => {
+      const t = part?.geometry?.type;
+      return t === 'Polygon' || t === 'MultiPolygon';
+    });
+  };
+  try {
+    return tryIntersect(feature);
+  } catch {
+    try {
+      const cleaned = turf.buffer(cloneGeo(feature), 0, { units: 'meters' });
+      if (cleaned?.geometry) return tryIntersect(cleaned);
+    } catch {}
+    try {
+      if (turf.booleanWithin(cloneGeo(feature), cloneGeo(boundary))) return [cloneGeo(feature)];
+    } catch {}
+    return null;
+  }
+}
+
 function clipVegetationTo150mBoundary(geoFC) {
   if (!geoFC?.features) return geoFC;
   if (!global150m?.geometry) {
@@ -1980,23 +2042,34 @@ function clipVegetationTo150mBoundary(geoFC) {
     return geoFC;
   }
 
+  const boundary = cloneGeo(global150m);
   const clipped = [];
-  const features = explodeToFeatures(geoFC);
+  const features = explodeToFeatures(geoFC).filter((f) => {
+    const t = f?.geometry?.type;
+    return t === 'Polygon' || t === 'MultiPolygon';
+  });
   let removed = 0;
+  let failed = 0;
 
   for (const f of features) {
-    if (!f?.geometry) continue;
-    try {
-      const inter = turf.intersect(global150m, f);
-      if (inter?.geometry) clipped.push(...explodeToFeatures(inter));
-      else removed++;
-    } catch {
-      clipped.push(f);
+    const parts = clipOneFeatureToBoundary(f, boundary);
+    if (parts === null) {
+      failed++;
+      continue;
     }
+    if (!parts.length) removed++;
+    else clipped.push(...parts);
   }
 
-  log(`📐 150m clip: kept ${clipped.length}/${features.length} (fully outside: ${removed}).`);
+  log(`📐 150m clip: kept ${clipped.length}/${features.length} (outside the circle: ${removed}${failed ? `, dropped after clip error: ${failed}` : ''}).`);
   return turf.featureCollection(clipped);
+}
+
+function applyVegPlacementRules(geoFC) {
+  let out = geoFC;
+  if (typeof cutRoadsOutOfVegetation === 'function') out = cutRoadsOutOfVegetation(out);
+  out = clipVegetationTo150mBoundary(out);
+  return out;
 }
 
 
@@ -2051,10 +2124,9 @@ document.getElementById('traceBtn').onclick = async () => {
 
     let outGeo = simplifyVegetation(geo);
     outGeo = mergeNearbyVegetation(outGeo, mergeDistM);
-    outGeo = cutRoadsOutOfVegetation(outGeo);
     outGeo = cutSmallLotsOutOfVegetation(outGeo, minLotAreaM2);
     outGeo = applyManualVegEditsToGeo(outGeo);
-    outGeo = clipVegetationTo150mBoundary(outGeo);
+    outGeo = applyVegPlacementRules(outGeo);
     outGeo = filterByMinPolygonArea(outGeo, minVegPlotAreaM2);
 
     groups.vblocks.clearLayers();
@@ -2488,7 +2560,7 @@ async function loadProject(projectName) {
       
       // 100 m and 150 m offsets from the lot edge, as used for the BAL assessment.
       drawBalRadiusRings(mainLotFeature);
-      L.geoJSON(turf.mask(global150m), { 
+      L.geoJSON(turf.mask(cloneGeo(global150m)), { 
         style: { fillColor: '#000', fillOpacity: 0.35, weight: 0, interactive: false } 
       }).addTo(groups.mask);
       
@@ -2596,7 +2668,7 @@ async function loadProject(projectName) {
         properties: { plotNumber: plot.plotNumber, classification: plot.classification }
       }));
       
-      const vegGeo = { type: 'FeatureCollection', features };
+      const vegGeo = applyVegPlacementRules({ type: 'FeatureCollection', features });
       
       // Count total coordinates restored
       const totalCoordinates = features.reduce((sum, f) => {
