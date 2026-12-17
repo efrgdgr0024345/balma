@@ -566,6 +566,19 @@ function createPlotLabels(vegGeoJSON, lotCenterLatLng, circle150mBounds) {
   const lotCenter = [lotCenterLatLng.lng, lotCenterLatLng.lat];
   const lotCenterPoint = turf.point(lotCenter);
 
+  let circleLineString = null;
+  try {
+    const geom = circle150mBounds?.geometry;
+    const ring = geom?.type === 'Polygon'
+      ? geom.coordinates?.[0]
+      : (geom?.type === 'MultiPolygon' ? geom.coordinates?.[0]?.[0] : null);
+    if (Array.isArray(ring) && ring.length >= 4) {
+      circleLineString = turf.lineString(ring.map((c) => [c[0], c[1]]));
+    }
+  } catch (e) {
+    log(`⚠️ 150 m circle line for labels failed: ${e.message}`);
+  }
+
   const baseLabelIconSize = [124, 58];
   const referenceZoom = map.getZoom();
   const getLabelScale = () => {
@@ -627,7 +640,7 @@ function createPlotLabels(vegGeoJSON, lotCenterLatLng, circle150mBounds) {
       // Anchor direction based on shortest plot-edge to 150m-circle distance.
       let best = null;
       for (const c of boundaryCoords) {
-        if (!Array.isArray(c) || c.length < 2) continue;
+        if (!Array.isArray(c) || c.length < 2 || !circleLineString) continue;
         const edgePt = turf.point([c[0], c[1]]);
         const nearestOnCircle = turf.nearestPointOnLine(circleLineString, edgePt, { units: 'meters' });
         const d = Number(nearestOnCircle?.properties?.dist);
@@ -1000,6 +1013,10 @@ function createPlotLabels(vegGeoJSON, lotCenterLatLng, circle150mBounds) {
 // ============================================================================
 // GEOMETRY HELPERS
 // ============================================================================
+function cloneGeo(obj) {
+  return JSON.parse(JSON.stringify(obj));
+}
+
 function unionPolygons(features) {
   let u = null;
   for (const f of features) {
@@ -1084,33 +1101,57 @@ function collectRoadParcelFeatures() {
   return feats;
 }
 
+function subtractCutter(feature, cutter) {
+  const run = (subject) => {
+    const diff = turf.difference(cloneGeo(subject), cloneGeo(cutter));
+    if (!diff?.geometry) return [];
+    return explodeToFeatures(diff).filter((part) => {
+      const t = part?.geometry?.type;
+      return t === 'Polygon' || t === 'MultiPolygon';
+    });
+  };
+  try {
+    return run(feature);
+  } catch {
+    try {
+      const cleaned = turf.buffer(cloneGeo(feature), 0, { units: 'meters' });
+      if (cleaned?.geometry) return run(cleaned);
+    } catch {}
+    return null;
+  }
+}
+
 function cutRoadsOutOfVegetation(vegFC) {
   const roadFeats = collectRoadParcelFeatures();
   if (!roadFeats.length) {
     log('ℹ️ No road parcel polygons found to subtract (skipping road cut).');
     return vegFC;
   }
-  const roadsU = unionPolygons(roadFeats);
-  if (!roadsU) {
+  const roadsU = unionPolygons(roadFeats.map((f) => cloneGeo(f)));
+  if (!roadsU?.geometry) {
     log('⚠️ Road union failed; returning vegetation polygons unchanged.');
     return vegFC;
   }
+  const roadCutter = cloneGeo(roadsU);
 
   const inFeats = explodeToFeatures(vegFC);
   const out = [];
   let dropCount = 0;
+  let failed = 0;
 
   for (const vf of inFeats) {
-    try {
-      const diff = turf.difference(vf, roadsU);
-      if (diff && diff.geometry) out.push(...explodeToFeatures(diff));
-      else dropCount++;
-    } catch {
-      out.push(vf);
+    if (!vf?.geometry) continue;
+    const parts = subtractCutter(vf, roadCutter);
+    if (parts === null) {
+      failed++;
+      out.push(cloneGeo(vf));
+      continue;
     }
+    if (!parts.length) dropCount++;
+    else out.push(...parts);
   }
 
-  log(`✂️ Road cut: kept ${out.length}/${inFeats.length} (fully removed: ${dropCount}).`);
+  log(`✂️ Road cut: kept ${out.length}/${inFeats.length} (fully on a road: ${dropCount}${failed ? `, unchanged after error: ${failed}` : ''}).`);
   return turf.featureCollection(out);
 }
 
