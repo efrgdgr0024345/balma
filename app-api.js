@@ -1980,11 +1980,15 @@ function applyManualVegEditsToGeo(geoFC) {
 }
 
 
+function cloneGeo(feature) {
+  return JSON.parse(JSON.stringify(feature));
+}
+
 function clipPartsToCircle(feature) {
   if (!feature?.geometry) return [];
-  if (!global150m?.geometry) return [feature];
+  if (!global150m?.geometry) return [cloneGeo(feature)];
   try {
-    const inter = turf.intersect(global150m, feature);
+    const inter = turf.intersect(cloneGeo(global150m), cloneGeo(feature));
     if (!inter?.geometry) return [];
     return explodeToFeatures(inter).filter((part) => part?.geometry);
   } catch {
@@ -1993,44 +1997,32 @@ function clipPartsToCircle(feature) {
 }
 
 const CIRCLE_EDGE_FILL_M = 15;
-let circleRimCache = null;
-let circleRimFor = null;
 
 function outerCircleRim() {
   if (!global150m?.geometry) return null;
-  if (circleRimCache && circleRimFor === global150m) return circleRimCache;
-  circleRimFor = global150m;
-  circleRimCache = null;
   try {
-    const inner = turf.buffer(global150m, -CIRCLE_EDGE_FILL_M, { units: 'meters', steps: 48 });
-    if (!inner?.geometry) return null;
-    const rim = turf.difference(global150m, inner);
-    if (rim?.geometry) circleRimCache = rim;
-  } catch {}
-  return circleRimCache;
+    const circle = cloneGeo(global150m);
+    const circleArea = turf.area(circle);
+    const inner = turf.buffer(circle, -CIRCLE_EDGE_FILL_M, { units: 'meters', steps: 32 });
+    if (!inner?.geometry || turf.area(inner) >= circleArea * 0.98) return null;
+    const rim = turf.difference(cloneGeo(global150m), inner);
+    if (!rim?.geometry) return null;
+    if (turf.area(rim) > circleArea * 0.35) return null;
+    return rim;
+  } catch {
+    return null;
+  }
 }
 
-function mergeTouchingPlots(features) {
-  const list = features.slice();
-  let changed = true;
-  while (changed) {
-    changed = false;
-    for (let i = 0; i < list.length && !changed; i++) {
-      for (let j = i + 1; j < list.length; j++) {
-        if (!plotsTouch(list[i], list[j])) continue;
-        try {
-          const united = turf.union(list[i], list[j]);
-          const parts = united?.geometry ? explodeToFeatures(united) : [];
-          if (parts.length !== 1) continue;
-          list.splice(j, 1);
-          list.splice(i, 1, parts[0]);
-          changed = true;
-          break;
-        } catch {}
-      }
-    }
+function withoutMask(feature, mask) {
+  if (!mask?.geometry) return [feature];
+  try {
+    const diff = turf.difference(cloneGeo(feature), cloneGeo(mask));
+    if (!diff?.geometry) return [];
+    return explodeToFeatures(diff).filter((part) => part?.geometry);
+  } catch {
+    return [feature];
   }
-  return list;
 }
 
 function fitVegetationToCircle(geoFC, fillGaps) {
@@ -2039,21 +2031,42 @@ function fitVegetationToCircle(geoFC, fillGaps) {
   const clipped = [];
   for (const feature of source) clipped.push(...clipPartsToCircle(feature));
   if (!fillGaps || !clipped.length) return turf.featureCollection(clipped);
+
   const rim = outerCircleRim();
   if (!rim) return turf.featureCollection(clipped);
+
+  let roads = null;
+  try {
+    const roadFeats = typeof collectRoadParcelFeatures === 'function' ? collectRoadParcelFeatures() : [];
+    if (roadFeats.length) roads = unionPolygons(roadFeats);
+  } catch {}
+
   const fitted = [];
   for (const feature of clipped) {
     try {
-      const reach = turf.buffer(feature, CIRCLE_EDGE_FILL_M, { units: 'meters', steps: 8 });
-      const sliver = reach?.geometry ? turf.intersect(rim, reach) : null;
-      const united = sliver?.geometry ? turf.union(feature, sliver) : null;
-      const parts = united?.geometry ? clipPartsToCircle(united) : clipPartsToCircle(feature);
-      fitted.push(...(parts.length ? parts : clipPartsToCircle(feature)));
+      const reach = turf.buffer(cloneGeo(feature), CIRCLE_EDGE_FILL_M, { units: 'meters', steps: 8 });
+      const sliver = reach?.geometry ? turf.intersect(cloneGeo(rim), reach) : null;
+      let extra = sliver?.geometry ? explodeToFeatures(sliver) : [];
+      if (roads) {
+        const open = [];
+        for (const piece of extra) open.push(...withoutMask(piece, roads));
+        extra = open;
+      }
+      let grown = feature;
+      for (const piece of extra) {
+        const united = turf.union(cloneGeo(grown), cloneGeo(piece));
+        if (united?.geometry) grown = united;
+      }
+      const parts = clipPartsToCircle(grown);
+      fitted.push(...(parts.length ? parts : [feature]));
     } catch {
-      fitted.push(...clipPartsToCircle(feature));
+      fitted.push(feature);
     }
   }
-  return turf.featureCollection(mergeTouchingPlots(fitted));
+
+  let result = turf.featureCollection(fitted);
+  if (typeof cutRoadsOutOfVegetation === 'function') result = cutRoadsOutOfVegetation(result);
+  return result;
 }
 
 function clipVegetationTo150mBoundary(geoFC) {
@@ -2064,7 +2077,7 @@ function clipVegetationTo150mBoundary(geoFC) {
   }
   const before = explodeToFeatures(geoFC).length;
   const fitted = fitVegetationToCircle(geoFC, true);
-  log(`📐 150m clip: kept ${fitted.features.length}/${before}, gaps to the circle filled up to ${CIRCLE_EDGE_FILL_M} m.`);
+  log(`📐 150m clip: kept ${fitted.features.length}/${before}. Gaps to the circle filled up to ${CIRCLE_EDGE_FILL_M} m, roads cut again.`);
   return fitted;
 }
 
@@ -2124,6 +2137,8 @@ document.getElementById('traceBtn').onclick = async () => {
     outGeo = cutSmallLotsOutOfVegetation(outGeo, minLotAreaM2);
     outGeo = applyManualVegEditsToGeo(outGeo);
     outGeo = clipVegetationTo150mBoundary(outGeo);
+    outGeo = cutRoadsOutOfVegetation(outGeo);
+    outGeo = cutSmallLotsOutOfVegetation(outGeo, minLotAreaM2);
     outGeo = filterByMinPolygonArea(outGeo, minVegPlotAreaM2);
 
     groups.vblocks.clearLayers();
