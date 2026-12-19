@@ -53,6 +53,8 @@
       width: 100%;
       height: 100%;
     }
+    .gis-toolbar button.is-on { background: #fff; border-color: #333; }
+    body.label-move .plot-label-box { cursor: grab; outline: 2px solid #2563eb; }
   </style>
 </head>
 <body>
@@ -79,6 +81,7 @@
   <span class="gis-sep"></span>
   <button type="button" data-tool="paint" title="Add vegetation"><svg viewBox="0 0 24 24"><path d="M4 20c4-1 6-4 7-8 1 4 3 7 7 8"/><path d="M12 12V4"/><path d="M12 4c2 2 3 3 3 5"/></svg></button>
   <button type="button" data-tool="erase" title="Erase vegetation"><svg viewBox="0 0 24 24"><path d="M4 16l8-8 6 6-5 5H8z"/><path d="M3 21h18"/></svg></button>
+  <button type="button" data-tool="labels" title="Move plot labels"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="11" height="8" rx="1.4"/><path d="M16 8h5M18.5 5.5 21 8l-2.5 2.5"/><path d="M8.5 14v6M6 17.5 8.5 20 11 17.5"/></svg></button>
   <button type="button" data-tool="help" title="Help"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M9.5 9a2.5 2.5 0 1 1 3.5 2.3c-.8.4-1.5 1-1.5 2.2"/><path d="M12 17h.01"/></svg></button>
   <div class="gis-address">
     <div id="addrPill"></div>
@@ -297,8 +300,8 @@
 
 <!-- Load app modules in dependency order -->
 <script src="./app-core.js?v=34"></script>
-<script src="./app-map.js?v=35"></script>
-<script src="./app-api.js?v=36"></script>
+<script src="./app-map.js?v=37"></script>
+<script src="./app-api.js?v=37"></script>
 
 <script>
 (function () {
