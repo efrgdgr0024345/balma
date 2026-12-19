@@ -3049,8 +3049,17 @@ function initGisToolbar() {
     else if (tool === 'zoom-in' && typeof map !== 'undefined') map.zoomIn();
     else if (tool === 'zoom-out' && typeof map !== 'undefined') map.zoomOut();
     else if (tool === 'layers') openAuditCard('layers');
-    else if (tool === 'paint') { openAuditCard('vegEdit'); press('vegPaintBtn'); }
-    else if (tool === 'erase') { openAuditCard('vegEdit'); press('vegEraseBtn'); }
+    else if (tool === 'paint') {
+      if (typeof setPlotLabelMoveMode === 'function') setPlotLabelMoveMode(false);
+      openAuditCard('vegEdit');
+      press('vegPaintBtn');
+    }
+    else if (tool === 'erase') {
+      if (typeof setPlotLabelMoveMode === 'function') setPlotLabelMoveMode(false);
+      openAuditCard('vegEdit');
+      press('vegEraseBtn');
+    }
+    else if (tool === 'labels' && typeof setPlotLabelMoveMode === 'function') setPlotLabelMoveMode();
     else if (tool === 'help') location.href = 'help.html';
   });
 }
