@@ -553,8 +553,15 @@ function renderPlotLabelHTML(plotNum, classification, slope, balRating, scale = 
 }
 
 let plotLabelPxToMetersCache = { zoom: null, value: null };
+let plotLabelPins = new Map();
+let plotLabelRelayouting = false;
 
-function createPlotLabels(vegGeoJSON, lotCenterLatLng, circle150mBounds) {
+function createPlotLabels(vegGeoJSON, lotCenterLatLng, circle150mBounds, options = {}) {
+  if (!options.keepPins) plotLabelPins.clear();
+  if (window.__plotLabelZoomHandler) map.off('zoomend', window.__plotLabelZoomHandler);
+  if (window.__plotLabelMoveHandler) map.off('moveend', window.__plotLabelMoveHandler);
+  window.__plotLabelZoomHandler = null;
+  window.__plotLabelMoveHandler = null;
   groups.plotLabels.clearLayers();
 
   if (!vegGeoJSON?.features?.length || !lotCenterLatLng) {
@@ -654,7 +661,8 @@ function createPlotLabels(vegGeoJSON, lotCenterLatLng, circle150mBounds) {
         }
       }
 
-      const anchorCoords = best?.circleCoords || centroidCoords;
+      const anchorCoords = best?.edgeCoords || centroidCoords;
+      const anchorLatLng = L.latLng(anchorCoords[1], anchorCoords[0]);
       const angle = Math.atan2(anchorCoords[1] - lotCenter[1], anchorCoords[0] - lotCenter[0]);
 
       plots.push({
@@ -663,7 +671,7 @@ function createPlotLabels(vegGeoJSON, lotCenterLatLng, circle150mBounds) {
         boundaryLine,
         isUpslope,
         distanceM,
-        anchorCoords,
+        anchorLatLng,
         angle,
         feature
       });
@@ -677,13 +685,7 @@ function createPlotLabels(vegGeoJSON, lotCenterLatLng, circle150mBounds) {
     return;
   }
 
-  const labelNodes = plots.map(plot => ({ plot, latLng: null, candidates: [] }));
-
-  const toLatLng = (angle, radiusM) => {
-    const bearing = ((angle * 180 / Math.PI) + 360) % 360;
-    const dest = turf.destination(lotCenterPoint, radiusM / 1000, bearing, { units: 'kilometers' });
-    return L.latLng(dest.geometry.coordinates[1], dest.geometry.coordinates[0]);
-  };
+  const labelNodes = plots.map(plot => ({ plot, latLng: null, outside: true }));
 
   const toContainerRect = (latLng) => {
     const { halfW, halfH } = getLabelMetrics();
@@ -697,21 +699,42 @@ function createPlotLabels(vegGeoJSON, lotCenterLatLng, circle150mBounds) {
     };
   };
 
-  const rectsOverlapPx = (a, b, pad = 8) => (
+  const rectsOverlapPx = (a, b, pad = 10) => (
     a.left < b.right + pad &&
     a.right > b.left - pad &&
     a.top < b.bottom + pad &&
     a.bottom > b.top - pad
   );
 
-  const distancePointToSegmentPx = (p, a, b) => {
-    const dx = b.x - a.x;
-    const dy = b.y - a.y;
-    if (dx === 0 && dy === 0) return Math.hypot(p.x - a.x, p.y - a.y);
-    const t = Math.max(0, Math.min(1, ((p.x - a.x) * dx + (p.y - a.y) * dy) / (dx * dx + dy * dy)));
-    const projX = a.x + t * dx;
-    const projY = a.y + t * dy;
-    return Math.hypot(p.x - projX, p.y - projY);
+  const segmentsCross = (a, b, c, d) => {
+    const side = (p, q, r) => (q.x - p.x) * (r.y - p.y) - (q.y - p.y) * (r.x - p.x);
+    const d1 = side(a, b, c);
+    const d2 = side(a, b, d);
+    const d3 = side(c, d, a);
+    const d4 = side(c, d, b);
+    return ((d1 > 0 && d2 < 0) || (d1 < 0 && d2 > 0)) && ((d3 > 0 && d4 < 0) || (d3 < 0 && d4 > 0));
+  };
+
+  const pointInRect = (p, rect, pad = 0) => (
+    p.x >= rect.left - pad && p.x <= rect.right + pad &&
+    p.y >= rect.top - pad && p.y <= rect.bottom + pad
+  );
+
+  const segmentHitsRect = (a, b, rect, pad = 4) => {
+    const r = {
+      left: rect.left - pad,
+      right: rect.right + pad,
+      top: rect.top - pad,
+      bottom: rect.bottom + pad
+    };
+    if (pointInRect(a, r) || pointInRect(b, r)) return true;
+    const edges = [
+      [{ x: r.left, y: r.top }, { x: r.right, y: r.top }],
+      [{ x: r.right, y: r.top }, { x: r.right, y: r.bottom }],
+      [{ x: r.right, y: r.bottom }, { x: r.left, y: r.bottom }],
+      [{ x: r.left, y: r.bottom }, { x: r.left, y: r.top }]
+    ];
+    return edges.some(([c, d]) => segmentsCross(a, b, c, d));
   };
 
   const flattenLatLngs = (latLngs) => {
@@ -728,166 +751,255 @@ function createPlotLabels(vegGeoJSON, lotCenterLatLng, circle150mBounds) {
     return out;
   };
 
-  const obstaclePointsPx = [];
-  const obstacleSegmentsPx = [];
-
-  for (const layer of groups.photos.getLayers()) {
-    if (typeof layer.getLatLng === 'function') {
-      obstaclePointsPx.push(map.latLngToContainerPoint(layer.getLatLng()));
-    }
-  }
-  for (const grp of [groups.parrows, groups.measurements]) {
-    for (const layer of grp.getLayers()) {
-      if (typeof layer.getLatLngs !== 'function') continue;
-      const pts = flattenLatLngs(layer.getLatLngs()).map(ll => map.latLngToContainerPoint(ll));
-      for (let i = 0; i < pts.length; i++) {
-        obstaclePointsPx.push(pts[i]);
-        if (i > 0) obstacleSegmentsPx.push([pts[i - 1], pts[i]]);
+  const measurePoints = [];
+  const measureSegs = [];
+  const collectGroup = (grp) => {
+    if (!grp || typeof grp.eachLayer !== 'function') return;
+    const walk = (layer) => {
+      if (!layer) return;
+      if (typeof layer.getLatLng === 'function') {
+        const ll = layer.getLatLng();
+        if (ll) measurePoints.push(map.latLngToContainerPoint(ll));
       }
-    }
-  }
-  for (const plot of plots) {
-    const coords = coordsFromLineLike(plot.boundaryLine);
-    for (const c of coords) {
-      if (!Array.isArray(c) || c.length < 2) continue;
-      obstaclePointsPx.push(map.latLngToContainerPoint(L.latLng(c[1], c[0])));
-    }
-  }
-
-  const obstaclePenalty = (rect) => {
-    const center = rect.center;
-    let penalty = 0;
-    for (const op of obstaclePointsPx) {
-      const d = Math.hypot(op.x - center.x, op.y - center.y);
-      if (d < 24) penalty += (24 - d) * 4;
-    }
-    for (const [a, b] of obstacleSegmentsPx) {
-      const d = distancePointToSegmentPx(center, a, b);
-      if (d < 18) penalty += (18 - d) * 5;
-    }
-    return penalty;
-  };
-
-  const nearestPlotEdgeTo = (plot, latLng) => {
-    try {
-      const markerPoint = turf.point([latLng.lng, latLng.lat]);
-      const nearest = turf.nearestPointOnLine(plot.boundaryLine, markerPoint, { units: 'meters' });
-      const c = nearest?.geometry?.coordinates;
-      if (Array.isArray(c) && c.length >= 2) {
-        return L.latLng(c[1], c[0]);
+      if (typeof layer.getLatLngs === 'function') {
+        const pts = flattenLatLngs(layer.getLatLngs()).map((ll) => map.latLngToContainerPoint(ll));
+        for (let i = 1; i < pts.length; i++) measureSegs.push([pts[i - 1], pts[i]]);
       }
-    } catch {}
-    return plot.centroidLatLng;
+      if (typeof layer.eachLayer === 'function') layer.eachLayer(walk);
+    };
+    grp.eachLayer(walk);
+  };
+  collectGroup(groups.measurements);
+  collectGroup(groups.parrows);
+  collectGroup(groups.photos);
+
+  const captionPoints = [];
+  if (groups.lot && typeof groups.lot.eachLayer === 'function') {
+    const walkLot = (layer) => {
+      if (!layer) return;
+      const cls = String(layer.options?.icon?.options?.className || '');
+      if (cls.includes('bal-ring-label') && typeof layer.getLatLng === 'function') {
+        const ll = layer.getLatLng();
+        if (ll) captionPoints.push(map.latLngToContainerPoint(ll));
+      }
+      if (typeof layer.eachLayer === 'function') layer.eachLayer(walkLot);
+    };
+    groups.lot.eachLayer(walkLot);
+  }
+
+  const onScreen = (rect) => {
+    const size = map.getSize();
+    const m = 4;
+    return rect.left >= m && rect.top >= m && rect.right <= size.x - m && rect.bottom <= size.y - m;
   };
 
-  const connectorDistanceM = (plot, labelLatLng) => {
-    const target = nearestPlotEdgeTo(plot, labelLatLng);
-    return map.distance(labelLatLng, target);
-  };
-
-  const segmentsCross = (a, b, c, d) => {
-    const side = (p, q, r) => (q.x - p.x) * (r.y - p.y) - (q.y - p.y) * (r.x - p.x);
-    const d1 = side(a, b, c);
-    const d2 = side(a, b, d);
-    const d3 = side(c, d, a);
-    const d4 = side(c, d, b);
-    return ((d1 > 0 && d2 < 0) || (d1 < 0 && d2 > 0)) && ((d3 > 0 && d4 < 0) || (d3 < 0 && d4 > 0));
-  };
-
-  const pointInPlot = (latLng, feature) => {
+  const pointInside = (latLng, feature) => {
+    if (!feature?.geometry || !latLng) return false;
     try { return turf.booleanPointInPolygon(turf.point([latLng.lng, latLng.lat]), feature); }
     catch { return false; }
   };
 
-  const parkedBeside = (plot, bearing, gapM) => {
-    const origin = turf.point([plot.centroidLatLng.lng, plot.centroidLatLng.lat]);
-    let dist = 6;
-    while (dist < 220) {
-      const step = turf.destination(origin, dist / 1000, bearing, { units: 'kilometers' });
-      const ll = L.latLng(step.geometry.coordinates[1], step.geometry.coordinates[0]);
-      if (!pointInPlot(ll, plot.feature)) {
-        const parked = turf.destination(origin, (dist + gapM) / 1000, bearing, { units: 'kilometers' });
-        return L.latLng(parked.geometry.coordinates[1], parked.geometry.coordinates[0]);
-      }
-      dist += 8;
-    }
-    return plot.centroidLatLng;
+  const rectFeature = (rect) => {
+    try {
+      const corners = [
+        [rect.left, rect.top],
+        [rect.right, rect.top],
+        [rect.right, rect.bottom],
+        [rect.left, rect.bottom]
+      ].map(([x, y]) => {
+        const ll = map.containerPointToLatLng([x, y]);
+        return [ll.lng, ll.lat];
+      });
+      corners.push(corners[0]);
+      return turf.polygon([corners]);
+    } catch { return null; }
   };
 
-  for (const node of labelNodes) {
-    const outward = ((node.plot.angle * 180 / Math.PI) + 360) % 360;
-    const candidates = [];
-    for (let step = 0; step < 12; step++) {
-      const bearing = (outward + step * 30) % 360;
-      for (const gap of [8, 16, 28, 44]) {
-        const latLng = parkedBeside(node.plot, bearing, gap);
-        const rect = toContainerRect(latLng);
-        const connM = connectorDistanceM(node.plot, latLng);
-        const covered = pointInPlot(latLng, node.plot.feature) ? 8000 : 0;
-        const turn = Math.abs(((bearing - outward + 540) % 360) - 180);
-        candidates.push({
-          latLng,
-          rect,
-          score: connM * 2.2 + turn * 0.35 + covered + gap * 0.25 + obstaclePenalty(rect)
-        });
-      }
+  const coversFeature = (rect, feature) => {
+    if (!feature?.geometry) return false;
+    const samples = [
+      [rect.center.x, rect.center.y],
+      [rect.left, rect.top],
+      [rect.right, rect.top],
+      [rect.right, rect.bottom],
+      [rect.left, rect.bottom]
+    ];
+    for (const [x, y] of samples) {
+      if (pointInside(map.containerPointToLatLng([x, y]), feature)) return true;
     }
-    candidates.sort((a, b) => a.score - b.score);
-    node.candidates = candidates.slice(0, 18);
-    node.latLng = node.candidates[0]?.latLng || node.plot.centroidLatLng;
-  }
+    if (feature === mainLotFeature) {
+      const poly = rectFeature(rect);
+      if (!poly) return false;
+      try { return turf.booleanIntersects(poly, feature); } catch { return false; }
+    }
+    return false;
+  };
 
-  const connectorPx = (plot, latLng) => {
-    const target = nearestPlotEdgeTo(plot, latLng);
-    return {
-      a: map.latLngToContainerPoint(latLng),
-      b: map.latLngToContainerPoint(target)
-    };
+  const roadFeatures = (typeof collectRoadParcelFeatures === 'function') ? collectRoadParcelFeatures() : [];
+
+  const ringPointAtBearing = (bearingDeg) => {
+    try {
+      const far = turf.destination(lotCenterPoint, 0.5, bearingDeg, { units: 'kilometers' });
+      const ray = turf.lineString([lotCenter, far.geometry.coordinates]);
+      const boundary = circleLineString || (circle150mBounds ? turf.polygonToLine(circle150mBounds) : null);
+      if (!boundary) return null;
+      const hits = turf.lineIntersect(ray, boundary);
+      let best = null;
+      let bestD = Infinity;
+      for (const f of hits?.features || []) {
+        const c = f.geometry?.coordinates;
+        if (!c) continue;
+        const ll = L.latLng(c[1], c[0]);
+        const d = map.distance(lotCenterLatLng, ll);
+        if (d < bestD) { bestD = d; best = ll; }
+      }
+      return best;
+    } catch { return null; }
+  };
+
+  const offsetAlongRay = (ringLatLng, signedPx) => {
+    const c = map.latLngToContainerPoint(lotCenterLatLng);
+    const p = map.latLngToContainerPoint(ringLatLng);
+    const dx = p.x - c.x;
+    const dy = p.y - c.y;
+    const len = Math.hypot(dx, dy) || 1;
+    const ux = dx / len;
+    const uy = dy / len;
+    const { halfW, halfH } = getLabelMetrics();
+    const radialHalf = Math.abs(ux) * halfW + Math.abs(uy) * halfH;
+    const dist = signedPx >= 0
+      ? len + radialHalf + signedPx
+      : Math.max(28, len - radialHalf + signedPx);
+    return map.containerPointToLatLng(L.point(c.x + ux * dist, c.y + uy * dist));
+  };
+
+  const leaderCrossesLot = (fromLL, toLL) => {
+    if (!mainLotFeature?.geometry) return false;
+    try {
+      const line = turf.lineString([[fromLL.lng, fromLL.lat], [toLL.lng, toLL.lat]]);
+      const hits = turf.lineIntersect(line, mainLotFeature);
+      const anchor = turf.point([toLL.lng, toLL.lat]);
+      for (const f of hits?.features || []) {
+        if (turf.distance(anchor, f, { units: 'meters' }) > 4) return true;
+      }
+      return false;
+    } catch { return false; }
   };
 
   const placed = [];
-  labelNodes.sort((a, b) => a.plot.distanceM - b.plot.distanceM);
-  for (const node of labelNodes) {
-    let best = null;
-    for (const c of node.candidates) {
-      let score = c.score;
-      const conn = connectorPx(node.plot, c.latLng);
-      for (const other of placed) {
-        if (rectsOverlapPx(c.rect, other.rect, 12)) score += 7000;
-        if (segmentsCross(conn.a, conn.b, other.conn.a, other.conn.b)) score += 4000;
-      }
-      if (!best || score < best.score) best = { ...c, score, conn };
-    }
-    node.latLng = best?.latLng || node.latLng;
-    placed.push({
-      node,
-      rect: best?.rect || toContainerRect(node.latLng),
-      conn: best?.conn || connectorPx(node.plot, node.latLng)
-    });
-  }
 
-  for (let pass = 0; pass < 4; pass++) {
-    let moved = 0;
-    for (const item of placed) {
-      let best = null;
-      for (const c of item.node.candidates) {
-        let score = c.score;
-        const conn = connectorPx(item.node.plot, c.latLng);
-        for (const other of placed) {
-          if (other === item) continue;
-          if (rectsOverlapPx(c.rect, other.rect, 12)) score += 7000;
-          if (segmentsCross(conn.a, conn.b, other.conn.a, other.conn.b)) score += 4000;
-        }
-        if (!best || score < best.score) best = { score, latLng: c.latLng, rect: c.rect, conn };
-      }
-      if (best && !best.latLng.equals(item.node.latLng)) moved++;
-      if (best) {
-        item.node.latLng = best.latLng;
-        item.rect = best.rect;
-        item.conn = best.conn;
+  const seatOk = (latLng, anchorLatLng, mode) => {
+    const rect = toContainerRect(latLng);
+    if (mode !== 'force' && !onScreen(rect)) return null;
+    for (const other of placed) {
+      if (rectsOverlapPx(rect, other.rect, 10)) return null;
+    }
+    for (const p of captionPoints) {
+      if (pointInRect(p, rect, 8)) return null;
+    }
+    for (const p of measurePoints) {
+      if (pointInRect(p, rect, 6)) return null;
+    }
+    for (const [a, b] of measureSegs) {
+      if (segmentHitsRect(a, b, rect, 3)) return null;
+    }
+    const inCircle = circle150mBounds ? pointInside(latLng, circle150mBounds) : false;
+    if (mode === 'outside' && inCircle) return null;
+    if (mode === 'inside' && !inCircle) return null;
+    if (mode !== 'force' && coversFeature(rect, mainLotFeature)) return null;
+    if (mode !== 'force') {
+      for (const plot of plots) {
+        if (coversFeature(rect, plot.feature)) return null;
       }
     }
-    if (moved === 0) break;
+    if (mode === 'inside') {
+      for (const road of roadFeatures) {
+        if (pointInside(latLng, road)) return null;
+      }
+    }
+    const a = map.latLngToContainerPoint(latLng);
+    const b = map.latLngToContainerPoint(anchorLatLng);
+    if (mode !== 'force' && leaderCrossesLot(latLng, anchorLatLng)) return null;
+    if (mode !== 'force') {
+      for (const other of placed) {
+        if (segmentsCross(a, b, other.a, other.b)) return null;
+        if (segmentHitsRect(a, b, other.rect, 2)) return null;
+      }
+    }
+    return { rect, a, b };
+  };
+
+  const findSeat = (plot) => {
+    const pin = plotLabelPins.get(plot.number);
+    if (pin) {
+      const latLng = L.latLng(pin.lat, pin.lng);
+      const rect = toContainerRect(latLng);
+      return {
+        latLng,
+        rect,
+        a: map.latLngToContainerPoint(latLng),
+        b: map.latLngToContainerPoint(plot.anchorLatLng),
+        outside: circle150mBounds ? !pointInside(latLng, circle150mBounds) : true
+      };
+    }
+
+    const home = ((plot.angle * 180 / Math.PI) + 360) % 360;
+    const sample = ringPointAtBearing(home);
+    const centerPt = map.latLngToContainerPoint(lotCenterLatLng);
+    const ringPx = sample
+      ? Math.hypot(map.latLngToContainerPoint(sample).x - centerPt.x, map.latLngToContainerPoint(sample).y - centerPt.y)
+      : 220;
+    const { halfW } = getLabelMetrics();
+    const stepDeg = Math.min(16, Math.max(8, ((halfW * 2 + 20) / Math.max(120, ringPx)) * (180 / Math.PI)));
+    const maxK = Math.ceil(170 / stepDeg);
+
+    const search = (mode, gaps) => {
+      for (const gap of gaps) {
+        for (let k = 0; k <= maxK; k++) {
+          const signs = k === 0 ? [0] : [1, -1];
+          for (const sign of signs) {
+            const bearing = (home + sign * k * stepDeg + 360) % 360;
+            const ringPt = ringPointAtBearing(bearing);
+            if (!ringPt) continue;
+            const latLng = offsetAlongRay(ringPt, mode === 'outside' ? gap : -gap);
+            const seat = seatOk(latLng, plot.anchorLatLng, mode);
+            if (!seat) continue;
+            return { latLng, rect: seat.rect, a: seat.a, b: seat.b, outside: mode === 'outside' };
+          }
+        }
+      }
+      return null;
+    };
+
+    const outside = search('outside', [16, 42, 76]);
+    if (outside) return outside;
+    const inside = search('inside', [20, 48, 90, 140]);
+    if (inside) return inside;
+
+    const ringPt = ringPointAtBearing(home);
+    const latLng = ringPt ? offsetAlongRay(ringPt, 16) : plot.anchorLatLng;
+    const rect = toContainerRect(latLng);
+    return {
+      latLng,
+      rect,
+      a: map.latLngToContainerPoint(latLng),
+      b: map.latLngToContainerPoint(plot.anchorLatLng),
+      outside: true
+    };
+  };
+
+  const pinnedNodes = [];
+  const freeNodes = [];
+  for (const node of labelNodes) {
+    if (plotLabelPins.has(node.plot.number)) pinnedNodes.push(node);
+    else freeNodes.push(node);
+  }
+  freeNodes.sort((a, b) => a.plot.angle - b.plot.angle);
+  for (const node of pinnedNodes.concat(freeNodes)) {
+    const seat = findSeat(node.plot);
+    node.latLng = seat.latLng;
+    node.outside = seat.outside;
+    placed.push(seat);
   }
 
   const getLabelEdgeAnchor = (labelMarker, targetLatLng) => {
@@ -904,6 +1016,8 @@ function createPlotLabels(vegGeoJSON, lotCenterLatLng, circle150mBounds) {
     const edgePt = L.point(centerPt.x + dx * scale, centerPt.y + dy * scale);
     return map.containerPointToLatLng(edgePt);
   };
+
+  const bindings = [];
 
   for (const n of labelNodes) {
     const plot = n.plot;
@@ -943,26 +1057,17 @@ function createPlotLabels(vegGeoJSON, lotCenterLatLng, circle150mBounds) {
       icon: createLabelIcon(classification, slope, balRating, getLabelScale()),
       interactive: true,
       draggable: true,
-      autoPan: false
+      autoPan: true
     });
 
-    const line = L.polyline([labelLatLng, plot.centroidLatLng], {
+    const line = L.polyline([labelLatLng, plot.anchorLatLng], {
       color: '#ffffff',
       weight: 2.1,
       opacity: 0.78,
       dashArray: '3,6',
-      className: 'plot-label-line'
+      className: 'plot-label-line',
+      interactive: false
     }).addTo(groups.plotLabels);
-
-    const getNearestPlotEdgeLatLng = () => {
-      try {
-        const markerPoint = turf.point([labelMarker.getLatLng().lng, labelMarker.getLatLng().lat]);
-        const nearest = turf.nearestPointOnLine(plot.boundaryLine, markerPoint, { units: 'meters' });
-        const c = nearest?.geometry?.coordinates;
-        if (Array.isArray(c) && c.length >= 2) return L.latLng(c[1], c[0]);
-      } catch {}
-      return plot.centroidLatLng;
-    };
 
     let lastScale = null;
     const refreshLabelPresentation = (force = false) => {
@@ -980,18 +1085,20 @@ function createPlotLabels(vegGeoJSON, lotCenterLatLng, circle150mBounds) {
 
     const updateConnector = () => {
       refreshLabelPresentation();
-      const target = getNearestPlotEdgeLatLng();
+      const target = plot.anchorLatLng || plot.centroidLatLng;
       const fromEdge = getLabelEdgeAnchor(labelMarker, target);
       line.setLatLngs([fromEdge, target]);
     };
 
     labelMarker.on('drag', updateConnector);
-    labelMarker.on('dragend', updateConnector);
-    map.on('zoomend', updateConnector);
-    map.on('moveend', updateConnector);
-
+    labelMarker.on('dragend', () => {
+      const ll = labelMarker.getLatLng();
+      plotLabelPins.set(plot.number, { lat: ll.lat, lng: ll.lng });
+      updateConnector();
+    });
     labelMarker.on('dblclick', (e) => {
       L.DomEvent.stopPropagation(e);
+      if (!plotLabelMoveOn) return;
       bindPlotEditor(plot, (changes) => {
         plot.feature.properties = { ...plot.feature.properties, ...changes };
         refreshLabelPresentation(true);
@@ -1000,12 +1107,58 @@ function createPlotLabels(vegGeoJSON, lotCenterLatLng, circle150mBounds) {
     });
 
     labelMarker.addTo(groups.plotLabels);
+    if (!plotLabelMoveOn && labelMarker.dragging) labelMarker.dragging.disable();
+    applyPlotLabelPointer(labelMarker);
     updateConnector();
+    bindings.push({ updateConnector });
   }
 
+  window.__plotLabelMoveHandler = () => {
+    for (const b of bindings) b.updateConnector();
+  };
+  window.__plotLabelZoomHandler = () => {
+    if (plotLabelRelayouting) return;
+    plotLabelRelayouting = true;
+    setTimeout(() => {
+      try {
+        createPlotLabels(vegGeoJSON, lotCenterLatLng, circle150mBounds, { keepPins: true });
+      } finally {
+        plotLabelRelayouting = false;
+      }
+    }, 40);
+  };
+  map.on('moveend', window.__plotLabelMoveHandler);
+  map.on('zoomend', window.__plotLabelZoomHandler);
+
+  const outsideCount = labelNodes.filter((n) => n.outside).length;
+  const insideCount = labelNodes.length - outsideCount;
   const excludedCount = labelNodes.filter(lp => lp.plot.distanceM > 100).length;
   const normalCount = labelNodes.length - excludedCount;
-  log(`🏷️ Created ${plots.length} plot labels (${normalCount} Class A Forest, ${excludedCount} Exclusion 2.2.3.2 A)`);
+  log(`🏷️ Created ${plots.length} plot labels (${normalCount} Class A Forest, ${excludedCount} Exclusion 2.2.3.2 A, ${outsideCount} outside the circle${insideCount ? `, ${insideCount} inside` : ''}).`);
+}
+
+let plotLabelMoveOn = false;
+
+function applyPlotLabelPointer(marker) {
+  const el = marker?.getElement?.();
+  if (!el) return;
+  el.style.pointerEvents = plotLabelMoveOn ? 'auto' : 'none';
+}
+
+function setPlotLabelMoveMode(on) {
+  plotLabelMoveOn = typeof on === 'boolean' ? on : !plotLabelMoveOn;
+  document.body.classList.toggle('label-move', plotLabelMoveOn);
+  document.querySelector('[data-tool="labels"]')?.classList.toggle('is-on', plotLabelMoveOn);
+  if (plotLabelMoveOn && typeof setVegEditMode === 'function') setVegEditMode('off');
+  if (groups?.plotLabels) {
+    groups.plotLabels.eachLayer((layer) => {
+      if (!(layer instanceof L.Marker) || !layer.dragging) return;
+      if (plotLabelMoveOn) layer.dragging.enable();
+      else layer.dragging.disable();
+      applyPlotLabelPointer(layer);
+    });
+  }
+  if (plotLabelMoveOn) log('✋ Drag a plot label. Where you drop it is where it stays.');
 }
 
 // Initialize contour layer on page load - wait for audit click
