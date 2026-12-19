@@ -76,6 +76,12 @@ function parseNumberFromTextbox(id, fallback) {
 function getMinLotAreaM2() { return parseNumberFromTextbox('minLotArea', 1200); }
 function getMinVegPlotAreaM2() { return parseNumberFromTextbox('minVegPlotArea', 300); }
 function getMergeDistM() { return parseNumberFromTextbox('mergeDistM', 15); }
+function getCircleHugM() {
+  const raw = (document.getElementById('circleHugM')?.value || '').trim();
+  const n = Number(raw);
+  if (!Number.isFinite(n) || n < 0) return 4;
+  return Math.min(20, n);
+}
 function getPhotoMaxDistM() { return parseNumberFromTextbox('photoMaxDistM', 200); }
 function getPhotoSearchRM() { return parseNumberFromTextbox('photoSearchRM', 300); }
 function getPhotoAutoPop() { return (String(document.getElementById('photoAutoPop')?.value||'0').trim() === '1'); }
@@ -123,6 +129,9 @@ window.addEventListener('DOMContentLoaded', () => {
   const savedMerge = localStorage.getItem('gis_pro_merge_dist_m');
   if (savedMerge) document.getElementById('mergeDistM').value = savedMerge;
 
+  const savedHug = localStorage.getItem('gis_pro_circle_hug_m');
+  if (savedHug && document.getElementById('circleHugM')) document.getElementById('circleHugM').value = savedHug;
+
   const savedPhotoMax = localStorage.getItem('gis_pro_photo_max_dist_m');
   if (savedPhotoMax) document.getElementById('photoMaxDistM').value = savedPhotoMax;
 
@@ -153,6 +162,7 @@ window.addEventListener('DOMContentLoaded', () => {
     ['minLotArea', 'minLotAreaSlider'],
     ['minVegPlotArea', 'minVegPlotAreaSlider'],
     ['mergeDistM', 'mergeDistMSlider'],
+    ['circleHugM', 'circleHugMSlider'],
     ['photoMaxDistM', 'photoMaxDistMSlider'],
     ['photoSearchRM', 'photoSearchRMSlider'],
     ['photoAutoPop', 'photoAutoPopSlider'],
@@ -184,6 +194,7 @@ window.addEventListener('DOMContentLoaded', () => {
 persistBox('minLotArea', 'gis_pro_min_lot_area_m2', getMinLotAreaM2);
 persistBox('minVegPlotArea', 'gis_pro_min_veg_plot_area_m2', getMinVegPlotAreaM2);
 persistBox('mergeDistM', 'gis_pro_merge_dist_m', getMergeDistM);
+persistBox('circleHugM', 'gis_pro_circle_hug_m', getCircleHugM);
 persistBox('photoMaxDistM', 'gis_pro_photo_max_dist_m', getPhotoMaxDistM);
 persistBox('photoSearchRM', 'gis_pro_photo_search_r_m', getPhotoSearchRM);
 persistBox('photoAutoPop', 'gis_pro_photo_auto_pop', () => (document.getElementById('photoAutoPop')?.value || '0').trim());
@@ -946,6 +957,7 @@ function initVegEditOverlay() {
     ['minLotAreaSlider', 'minLotArea'],
     ['minVegPlotAreaSlider', 'minVegPlotArea'],
     ['mergeDistMSlider', 'mergeDistM'],
+    ['circleHugMSlider', 'circleHugM'],
     ['photoMaxDistMSlider', 'photoMaxDistM'],
     ['photoSearchRMSlider', 'photoSearchRM'],
     ['photoAutoPopSlider', 'photoAutoPop'],
