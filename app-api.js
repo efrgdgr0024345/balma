@@ -1702,6 +1702,7 @@ function collectManifestData() {
         minLotArea: getMinLotAreaM2(),
         minVegPlotArea: getMinVegPlotAreaM2(),
         mergeDistM: getMergeDistM(),
+        circleHugM: (typeof getCircleHugM === 'function') ? getCircleHugM() : 4,
         vegSensitivity: document.getElementById('sensSlider').value,
         photoMaxDistM: getPhotoMaxDistM(),
         photoSearchRM: getPhotoSearchRM()
@@ -2065,19 +2066,22 @@ function clipVegetationTo150mBoundary(geoFC) {
   return turf.featureCollection(clipped);
 }
 
-const CIRCLE_HUG_M = 4;
-
 function hugVegetationTo150mLine(geoFC) {
   if (!geoFC?.features || !global150m?.geometry) return geoFC;
+  const hugM = (typeof getCircleHugM === 'function') ? getCircleHugM() : 4;
+  if (!(hugM > 0)) {
+    log('📐 150m hug: off.');
+    return geoFC;
+  }
 
   const boundary = cloneGeo(global150m);
   let band = null;
   try {
-    const inner = turf.buffer(cloneGeo(boundary), -CIRCLE_HUG_M, { units: 'meters' });
+    const inner = turf.buffer(cloneGeo(boundary), -hugM, { units: 'meters' });
     if (inner?.geometry) band = turf.difference(cloneGeo(boundary), cloneGeo(inner));
   } catch {}
   if (!band?.geometry) {
-    log('⚠️ 150m hug skipped: the 4m strip inside the circle could not be built.');
+    log(`⚠️ 150m hug skipped: the ${hugM}m strip inside the circle could not be built.`);
     return geoFC;
   }
 
@@ -2101,7 +2105,7 @@ function hugVegetationTo150mLine(geoFC) {
     }
     checked++;
     try {
-      const reach = turf.buffer(cloneGeo(f), CIRCLE_HUG_M, { units: 'meters' });
+      const reach = turf.buffer(cloneGeo(f), hugM, { units: 'meters' });
       if (!reach?.geometry) throw new Error('reach');
       let touch = turf.intersect(cloneGeo(band), cloneGeo(reach));
       if (!touch?.geometry) throw new Error('apart');
@@ -2135,9 +2139,16 @@ function hugVegetationTo150mLine(geoFC) {
     }
   }
 
-  log(`📐 150m hug: ${extended}/${checked} plots were within ${CIRCLE_HUG_M}m of the circle and now meet that line.`);
+  log(`📐 150m hug: ${extended}/${checked} plots were within ${hugM}m of the circle and now meet that line.`);
   return turf.featureCollection(out);
 }
+
+document.getElementById('circleHugM')?.addEventListener('input', () => {
+  const hug = getCircleHugM();
+  log(hug > 0
+    ? `🔄 CIRCLE HUG set to ${hug} m. Click Calculate to apply it.`
+    : '🔄 CIRCLE HUG is off. Click Calculate to leave the gaps as they are.');
+});
 
 function applyVegPlacementRules(geoFC) {
   let out = geoFC;
@@ -2192,7 +2203,7 @@ document.getElementById('traceBtn').onclick = async () => {
       return;
     }
 
-    log(`🧪 Settings: merge=${mergeDistM}m, minLot=${Math.round(minLotAreaM2)}m², minVeg=${Math.round(minVegPlotAreaM2)}m²`);
+    log(`🧪 Settings: merge=${mergeDistM}m, hug=${(typeof getCircleHugM === 'function') ? getCircleHugM() : 4}m, minLot=${Math.round(minLotAreaM2)}m², minVeg=${Math.round(minVegPlotAreaM2)}m²`);
     if (hasEdits) {
       log(`🖍 Manual veg edits active: add=${editStats.addStrokeCount}, erase=${editStats.eraseStrokeCount} (export minArea set to 1m² for hull extraction).`);
     }
@@ -2796,6 +2807,13 @@ async function loadProject(projectName) {
         }
         if (document.getElementById('mergeDistM')) {
           document.getElementById('mergeDistM').value = manifest.settings.mergeDistM || 15;
+        }
+        if (document.getElementById('circleHugM')) {
+          const hug = Number(manifest.settings.circleHugM);
+          const hugValue = Number.isFinite(hug) ? hug : 4;
+          document.getElementById('circleHugM').value = hugValue;
+          const hugSlider = document.getElementById('circleHugMSlider');
+          if (hugSlider) hugSlider.value = String(hugValue);
         }
         const sensValue = manifest.settings.vegSensitivity || 18;
         if (document.getElementById('sensSlider')) {
