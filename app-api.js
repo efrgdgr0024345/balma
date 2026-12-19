@@ -2065,10 +2065,85 @@ function clipVegetationTo150mBoundary(geoFC) {
   return turf.featureCollection(clipped);
 }
 
+const CIRCLE_HUG_M = 4;
+
+function hugVegetationTo150mLine(geoFC) {
+  if (!geoFC?.features || !global150m?.geometry) return geoFC;
+
+  const boundary = cloneGeo(global150m);
+  let band = null;
+  try {
+    const inner = turf.buffer(cloneGeo(boundary), -CIRCLE_HUG_M, { units: 'meters' });
+    if (inner?.geometry) band = turf.difference(cloneGeo(boundary), cloneGeo(inner));
+  } catch {}
+  if (!band?.geometry) {
+    log('⚠️ 150m hug skipped: the 4m strip inside the circle could not be built.');
+    return geoFC;
+  }
+
+  let roadCutter = null;
+  if (typeof collectRoadParcelFeatures === 'function' && typeof unionPolygons === 'function') {
+    const roads = collectRoadParcelFeatures();
+    if (roads.length) {
+      const roadsU = unionPolygons(roads.map((f) => cloneGeo(f)));
+      if (roadsU?.geometry) roadCutter = cloneGeo(roadsU);
+    }
+  }
+
+  const out = [];
+  let extended = 0;
+  let checked = 0;
+  for (const f of explodeToFeatures(geoFC)) {
+    const t = f?.geometry?.type;
+    if (t !== 'Polygon' && t !== 'MultiPolygon') {
+      out.push(f);
+      continue;
+    }
+    checked++;
+    try {
+      const reach = turf.buffer(cloneGeo(f), CIRCLE_HUG_M, { units: 'meters' });
+      if (!reach?.geometry) throw new Error('reach');
+      let touch = turf.intersect(cloneGeo(band), cloneGeo(reach));
+      if (!touch?.geometry) throw new Error('apart');
+
+      let pieces = explodeToFeatures(touch);
+      if (roadCutter && typeof subtractCutter === 'function') {
+        const cleared = [];
+        for (const part of pieces) {
+          const bits = subtractCutter(part, roadCutter);
+          if (bits?.length) cleared.push(...bits);
+        }
+        pieces = cleared;
+      }
+      const attached = pieces.filter((part) => {
+        try { return turf.booleanIntersects(cloneGeo(part), cloneGeo(f)); }
+        catch { return false; }
+      });
+      if (!attached.length) throw new Error('detached');
+
+      let grown = cloneGeo(f);
+      for (const part of attached) {
+        const next = turf.union(cloneGeo(grown), cloneGeo(part));
+        if (next?.geometry) grown = next;
+      }
+      const clipped = clipOneFeatureToBoundary(grown, boundary);
+      if (!clipped?.length) throw new Error('clip');
+      out.push(...clipped);
+      extended++;
+    } catch {
+      out.push(f);
+    }
+  }
+
+  log(`📐 150m hug: ${extended}/${checked} plots were within ${CIRCLE_HUG_M}m of the circle and now meet that line.`);
+  return turf.featureCollection(out);
+}
+
 function applyVegPlacementRules(geoFC) {
   let out = geoFC;
   if (typeof cutRoadsOutOfVegetation === 'function') out = cutRoadsOutOfVegetation(out);
   out = clipVegetationTo150mBoundary(out);
+  out = hugVegetationTo150mLine(out);
   return out;
 }
 
