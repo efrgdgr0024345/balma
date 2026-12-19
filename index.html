@@ -181,6 +181,10 @@
         <input type="range" id="mergeDistMSlider" min="5" max="60" step="1" value="15">
       </div>
       <div class="slider-row">
+        <div class="slider-top"><label for="circleHugMSlider">CIRCLE HUG (m)</label><input type="text" id="circleHugM" value="4" readonly></div>
+        <input type="range" id="circleHugMSlider" min="0" max="20" step="1" value="4">
+      </div>
+      <div class="slider-row">
         <div class="slider-top"><label for="photoMaxDistMSlider">PHOTO EDGE MAX (m)</label><input type="text" id="photoMaxDistM" value="200" readonly></div>
         <input type="range" id="photoMaxDistMSlider" min="50" max="500" step="10" value="200">
       </div>
@@ -299,9 +303,9 @@
 <script src="https://unpkg.com/esri-leaflet@3.0.10/dist/esri-leaflet.js"></script>
 
 <!-- Load app modules in dependency order -->
-<script src="./app-core.js?v=34"></script>
+<script src="./app-core.js?v=35"></script>
 <script src="./app-map.js?v=37"></script>
-<script src="./app-api.js?v=38"></script>
+<script src="./app-api.js?v=39"></script>
 
 <script>
 (function () {
