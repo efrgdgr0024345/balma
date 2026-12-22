@@ -308,3 +308,9 @@ Requires modern browser with:
 - State is managed through global variables
 - Event handlers are attached directly to DOM elements
 - Debouncing is used for expensive operations (spectral updates, photo filtering)
+
+## Send vegetation to Survey Desk
+
+Calculate or load the plots. Finish any brush edits with **Update vegetation plots**. Choose **Drone planner** on the toolbar or **Plan drone routes** in Vegetation. The new tab opens the Survey Desk 2.1 installation on easyai.com.au. Sign in there if prompted. The default export includes every plot. Select a plot for a separate KML file.
+
+The HTTPS form in drone-planner.js sends the current polygon coordinates, plot numbers, vegetation classifications and World Imagery reference. It omits the address, photos, PIN and other project fields. Only send assessments you are authorised to share with that host. The planner requests imagery tiles from Esri and creates a ground-track preview for pilot review. No aircraft commands are issued.
