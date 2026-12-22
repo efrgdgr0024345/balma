@@ -62,6 +62,7 @@
 <div class="gis-toolbar" id="gisToolbar" role="toolbar" aria-label="Project tools">
   <nav class="gis-menu" aria-label="Panels">
     <button type="button" data-menu="vegEdit">Vegetation</button>
+    <button type="button" data-drone-plan title="Send vegetation plots to Survey Desk in a new tab">Drone planner</button>
     <button type="button" data-menu="layers">Layers</button>
     <button type="button" data-menu="sitePhotos">Photos</button>
     <button type="button" data-menu="debug">Debug</button>
@@ -136,6 +137,7 @@
     </div>
     <div class="card-content" data-content="vegEdit" id="card-content-vegEdit" style="display:none">
       <button class="gis-tool gis-tool-wide" id="updatePlotsBtn" type="button">Update vegetation plots</button>
+      <button class="gis-tool gis-tool-wide" type="button" data-drone-plan>Plan drone routes</button>
       <button class="gis-tool gis-tool-quiet" id="showSettingsBtn" type="button">Adjust settings</button>
       <div class="gis-tool-grid">
         <button class="gis-tool" id="vegPaintBtn" type="button">Add vegetation</button>
@@ -306,6 +308,7 @@
 <script src="./app-core.js?v=35"></script>
 <script src="./app-map.js?v=37"></script>
 <script src="./app-api.js?v=39"></script>
+<script src="./drone-planner.js?v=1"></script>
 
 <script>
 (function () {
